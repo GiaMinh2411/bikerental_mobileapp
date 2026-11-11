@@ -57,3 +57,4 @@ export function getImageUrl(path: string | null | undefined): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   return `${cleanBase}${cleanPath}`;
 }
+

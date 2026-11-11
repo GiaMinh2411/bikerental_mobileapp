@@ -96,3 +96,4 @@ export interface AdviceResponse {
   explanation: string;
   models: BikeModel[];
 }
+

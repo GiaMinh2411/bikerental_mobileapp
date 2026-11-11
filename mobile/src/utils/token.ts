@@ -45,3 +45,4 @@ export async function removeToken(): Promise<void> {
     console.warn("Error removing token:", err);
   }
 }
+
