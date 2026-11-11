@@ -4,10 +4,10 @@
 
 ## Chạy trên Windows / VS Code
 
-Cài Node.js LTS 22 hoặc 24, npm và VS Code. Mở thư mục `D:\bike_rental_app`. Các lệnh sau chạy ở PowerShell.
+Cài Node.js LTS 22 hoặc 24, npm và VS Code. Mở thư mục dự án (`D:\BaiTapLonDiDong\bikerental_mobileapp`). Các lệnh sau chạy ở PowerShell.
 
 ```powershell
-cd D:\bike_rental_app\backend
+cd backend
 npm ci
 Copy-Item .env.example .env
 # Mở .env: thay JWT_SECRET bằng chuỗi ngẫu nhiên ít nhất 32 ký tự.
@@ -23,7 +23,7 @@ API lắng nghe `0.0.0.0:4000`. Mở `http://localhost:4000/health` phải thấ
 Terminal thứ hai:
 
 ```powershell
-cd D:\bike_rental_app\mobile
+cd mobile
 npm ci
 Copy-Item .env.example .env
 npm run web
@@ -45,14 +45,12 @@ Mở URL Expo in ra (mặc định `http://localhost:8081`). Nếu Expo đổi c
 ## Lệnh kiểm tra
 
 ```powershell
-cd D:\bike_rental_app\backend
+cd backend
 npm run typecheck
 npm run lint
 npm test
 cd ..\mobile
 npm run typecheck
-npm run lint
-npx expo install --check
 npx expo export --platform web
 ```
 
