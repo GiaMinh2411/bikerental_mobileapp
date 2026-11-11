@@ -295,6 +295,11 @@ export const BikeCard: React.FC<{
       ? model.images[0].path
       : `/media/bike-${model.id}.webp`;
 
+  const stationName =
+    model.bikes && model.bikes.length > 0 && model.bikes[0].station
+      ? model.bikes[0].station.name
+      : "Trạm Trung tâm";
+
   return (
     <Card style={[styles.bikeCard, style]}>
       <View style={styles.bikeImageWrapper}>
@@ -325,10 +330,25 @@ export const BikeCard: React.FC<{
       </View>
 
       <View style={styles.bikeInfo}>
-        <Text style={styles.bikeBrand}>{model.brand}</Text>
+        <View style={styles.bikeMetaHeader}>
+          <Text style={styles.bikeBrand}>{model.brand}</Text>
+          <View style={styles.ratingBadge}>
+            <Ionicons name="star" size={12} color="#F59E0B" />
+            <Text style={styles.ratingText}>5.0</Text>
+            <Text style={styles.tripsText}>(40+ chuyến)</Text>
+          </View>
+        </View>
+
         <Text style={styles.bikeName} numberOfLines={1}>
           {model.name}
         </Text>
+
+        <View style={styles.bikeLocationRow}>
+          <Ionicons name="location-outline" size={13} color={colors.textSubtle} />
+          <Text style={styles.bikeLocationText} numberOfLines={1}>
+            {stationName}
+          </Text>
+        </View>
 
         <View style={styles.priceRow}>
           <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
@@ -441,7 +461,7 @@ export const EmptyState: React.FC<{
 
 const styles = StyleSheet.create({
   buttonBase: {
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -454,22 +474,23 @@ const styles = StyleSheet.create({
   buttonText: {
     fontWeight: "700",
     textAlign: "center",
+    letterSpacing: 0.2,
   },
   inputContainer: {
     marginBottom: 16,
     width: "100%",
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
     color: colors.text,
     marginBottom: 6,
   },
   textInput: {
-    height: 48,
-    borderRadius: 10,
+    height: 50,
+    borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     fontSize: 15,
     color: colors.text,
   },
@@ -481,36 +502,50 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: "#E8EDE9",
     padding: 16,
     marginBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   badge: {
-    borderRadius: 6,
+    borderRadius: 20,
     alignSelf: "flex-start",
   },
   badgeText: {
     fontWeight: "700",
   },
   bikeCard: {
-    padding: 12,
+    padding: 14,
+    borderRadius: 20,
     marginBottom: 16,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#E8EDE9",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   bikeImageWrapper: {
     width: "100%",
-    aspectRatio: 1.4,
-    backgroundColor: colors.borderLight,
-    borderRadius: 10,
+    aspectRatio: 1.45,
+    backgroundColor: "#F7FAF8",
+    borderRadius: 14,
     overflow: "hidden",
     position: "relative",
     justifyContent: "center",
     alignItems: "center",
   },
   bikeImage: {
-    width: "90%",
-    height: "90%",
+    width: "88%",
+    height: "88%",
   },
   favButton: {
     position: "absolute",
@@ -520,18 +555,18 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 6,
     shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 3,
   },
   typeTag: {
     position: "absolute",
     bottom: 8,
     left: 8,
-    backgroundColor: "rgba(22, 77, 60, 0.85)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: "rgba(0, 165, 80, 0.9)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
   typeTagText: {
     color: colors.white,
@@ -540,6 +575,25 @@ const styles = StyleSheet.create({
   },
   bikeInfo: {
     marginTop: 10,
+  },
+  bikeMetaHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  ratingBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  ratingText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  tripsText: {
+    fontSize: 11,
+    color: colors.textSubtle,
   },
   bikeBrand: {
     fontSize: 12,
@@ -552,6 +606,17 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: colors.text,
     marginTop: 2,
+  },
+  bikeLocationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+    gap: 4,
+  },
+  bikeLocationText: {
+    fontSize: 12,
+    color: colors.textMuted,
+    fontWeight: "500",
   },
   priceRow: {
     flexDirection: "row",
