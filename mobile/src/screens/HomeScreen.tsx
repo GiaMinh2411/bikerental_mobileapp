@@ -31,9 +31,8 @@ export const HomeScreen: React.FC = () => {
   const [activeRentalTab, setActiveRentalTab] = useState<"self" | "electric" | "ai">(
     "self"
   );
-  const [selectedStationName, setSelectedStationName] = useState(
-    "TP. Hồ Chí Minh (6 trạm)"
-  );
+  const [selectedStationIndex, setSelectedStationIndex] = useState(0);
+  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -55,9 +54,66 @@ export const HomeScreen: React.FC = () => {
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
+  const currentStationName =
+    stations.length > 0
+      ? stations[selectedStationIndex % stations.length]?.name
+      : "TP. Hồ Chí Minh (6 trạm)";
+
+  const toggleStation = () => {
+    if (stations.length > 0) {
+      setSelectedStationIndex((prev) => (prev + 1) % stations.length);
+    }
+  };
+
+  const FAQS = [
+    {
+      q: "Tôi cần những giấy tờ gì để bắt đầu thuê xe?",
+      a: "Bạn chỉ cần có tài khoản Bike Rental đã đăng ký số điện thoại và email. Toàn bộ thủ tục nhận và trả xe đều được thực hiện mô phỏng nhanh chóng trên ứng dụng mà không cần giữ lại giấy tờ tùy thân hay đặt cọc tiền mặt lớn.",
+    },
+    {
+      q: "Thời gian thuê tối thiểu và cách tính cước như thế nào?",
+      a: "Hệ thống áp dụng thời gian thuê tối thiểu là 1 giờ. Thời lượng thuê được làm tròn lên theo mốc giờ tiếp theo và đơn giá được chốt cố định (snapshot) tại thời điểm bạn đặt xe.",
+    },
+    {
+      q: "Nếu tôi trả xe muộn hơn giờ dự kiến thì sao?",
+      a: "Nếu trả xe sau thời gian kết thúc dự kiến, thời gian quá hạn sẽ được tính với phụ phí 120% đơn giá. Chi phí thực tế được tính toán minh bạch và hiển thị chi tiết khi bạn hoàn tất trả xe.",
+    },
+    {
+      q: "Trợ lý AI giúp tôi chọn xe như thế nào?",
+      a: "Trợ lý AI của Bike Rental sẽ phân tích mục đích chuyến đi (đi làm, dạo phố, thể thao, đi hai người...), thời lượng và ngân sách của bạn để đề xuất những mẫu xe tối ưu và phù hợp nhất từ kho xe tại trạm.",
+    },
+  ];
+
+  const TESTIMONIALS = [
+    {
+      name: "Nguyễn Tuấn Anh",
+      role: "Khách thuê cuối tuần",
+      station: "Trạm Công viên 23/9, Q.1",
+      avatar: "NA",
+      comment:
+        "Dịch vụ thuê xe rất tiện lợi, xe đời mới phanh đĩa êm ái, đạp nhẹ nhàng vòng quanh phố đi bộ. Đặt xe trên app chưa tới 1 phút là có xe ngay!",
+    },
+    {
+      name: "Trần Minh Thảo",
+      role: "Sinh viên ĐH Quốc Gia",
+      station: "Trạm Thảo Cầm Viên, Q.1",
+      avatar: "TM",
+      comment:
+        "Rất thích tính năng AI tư vấn xe. Mình nhập muốn chở bạn gái đi dạo công viên, AI gợi ý ngay mẫu xe đạp đôi với ngân sách cực kỳ hợp lý.",
+    },
+    {
+      name: "Lê Hoàng Nam",
+      role: "Nhân viên văn phòng",
+      station: "Trạm Bến Bạch Đằng, Q.1",
+      avatar: "HN",
+      comment:
+        "Đơn giá chốt cố định rất minh bạch, giao diện mượt mà giống hệt Mioto. Thói quen đạp xe mỗi chiều sau giờ làm giúp mình thư giãn hơn rất nhiều.",
+    },
+  ];
+
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: "#F9FAFB" }}
+      style={{ flex: 1, backgroundColor: "#F8FAF9" }}
       contentContainerStyle={[styles.scrollContainer, { alignItems: "center" }]}
     >
       <Animated.View
@@ -84,7 +140,7 @@ export const HomeScreen: React.FC = () => {
                 </Text>
               </View>
 
-              {/* SEARCH BOX TABS (MIOTO TABS ON TOP OF SEARCH BOX) */}
+              {/* SEARCH BOX TABS */}
               <View style={styles.searchTabsRow}>
                 <TouchableOpacity
                   accessibilityRole="button"
@@ -171,14 +227,14 @@ export const HomeScreen: React.FC = () => {
                 </TouchableOpacity>
               </View>
 
-              {/* MIOTO-STYLE MAIN SEARCH BOX */}
+              {/* MAIN SEARCH BOX */}
               <View style={styles.searchCard}>
                 <View style={styles.searchInputsGrid}>
                   {/* FIELD 1: LOCATION */}
                   <TouchableOpacity
                     accessibilityRole="button"
                     style={styles.searchField}
-                    onPress={() => navigation.navigate("StationsTab")}
+                    onPress={toggleStation}
                   >
                     <View style={styles.fieldIcon}>
                       <Ionicons
@@ -188,15 +244,15 @@ export const HomeScreen: React.FC = () => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
+                      <Text style={styles.fieldLabel}>Địa điểm nhận xe (Bấm đổi)</Text>
                       <Text style={styles.fieldValue} numberOfLines={1}>
-                        {selectedStationName}
+                        {currentStationName}
                       </Text>
                     </View>
                     <Ionicons
-                      name="chevron-down"
-                      size={16}
-                      color={colors.textSubtle}
+                      name="swap-horizontal"
+                      size={18}
+                      color={colors.primary}
                     />
                   </TouchableOpacity>
 
@@ -218,7 +274,7 @@ export const HomeScreen: React.FC = () => {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.fieldLabel}>Thời gian thuê</Text>
                       <Text style={styles.fieldValue} numberOfLines={1}>
-                        Hôm nay: 08:00 - 18:00 (Thuê theo giờ)
+                        Hôm nay: 08:00 - 18:00 (Theo giờ)
                       </Text>
                     </View>
                     <Ionicons
@@ -228,13 +284,20 @@ export const HomeScreen: React.FC = () => {
                     />
                   </TouchableOpacity>
 
-                  {/* SUBMIT BUTTON: TÌM XE ĐẠP */}
+                  {/* SUBMIT BUTTON */}
                   <View style={styles.searchButtonWrapper}>
                     <Button
                       title="Tìm xe đạp"
                       icon="search"
                       size="lg"
-                      onPress={() => navigation.navigate("ModelsTab")}
+                      onPress={() =>
+                        navigation.navigate("ModelsTab", {
+                          selectedStation:
+                            stations.length > 0
+                              ? stations[selectedStationIndex % stations.length]?.id
+                              : undefined,
+                        })
+                      }
                       style={styles.searchSubmitBtn}
                     />
                   </View>
@@ -244,9 +307,9 @@ export const HomeScreen: React.FC = () => {
           </ImageBackground>
         </View>
 
-        {/* AI BANNER SHORTCUT (MIOTO-STYLE PROMO BAR) */}
+        {/* AI PROMO BANNER */}
         <TouchableOpacity
-          activeOpacity={0.85}
+          activeOpacity={0.88}
           onPress={() => navigation.navigate("Advice")}
           style={styles.aiPromoBanner}
         >
@@ -259,7 +322,7 @@ export const HomeScreen: React.FC = () => {
                 Trợ lý AI tư vấn chọn xe thông minh
               </Text>
               <Text style={styles.aiPromoDesc}>
-                Nhập lộ trình & ngân sách, AI sẽ gợi ý chiếc xe hoàn hảo nhất cho bạn!
+                Nhập mục đích & ngân sách, AI sẽ chọn chiếc xe tối ưu nhất cho bạn!
               </Text>
             </View>
           </View>
@@ -272,7 +335,7 @@ export const HomeScreen: React.FC = () => {
           />
         </TouchableOpacity>
 
-        {/* MIOTO PROMO CARDS (ƯU ĐÃI HIỆN CÓ) */}
+        {/* PROMO CAROUSEL */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
           <TouchableOpacity
@@ -291,7 +354,7 @@ export const HomeScreen: React.FC = () => {
           <View
             style={[
               styles.promoCard,
-              { backgroundColor: "#E8F5EE", borderColor: "#C8E6D9" },
+              { backgroundColor: "#E8F7EE", borderColor: "#C6ECD4" },
             ]}
           >
             <Ionicons name="gift" size={24} color={colors.primary} />
@@ -305,14 +368,14 @@ export const HomeScreen: React.FC = () => {
           <View
             style={[
               styles.promoCard,
-              { backgroundColor: "#FEF3EB", borderColor: "#FAD8C3" },
+              { backgroundColor: "#FEF4EB", borderColor: "#FCD6BD" },
             ]}
           >
-            <Ionicons name="flame" size={24} color="#C26D00" />
+            <Ionicons name="flame" size={24} color="#DD6B20" />
             <Text
               style={[
                 styles.promoCardBadge,
-                { backgroundColor: "#FDE0CC", color: "#C26D00" },
+                { backgroundColor: "#FEEBC8", color: "#DD6B20" },
               ]}
             >
               CUỐI TUẦN
@@ -327,11 +390,11 @@ export const HomeScreen: React.FC = () => {
               { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" },
             ]}
           >
-            <Ionicons name="school" size={24} color="#1D4ED8" />
+            <Ionicons name="school" size={24} color="#2563EB" />
             <Text
               style={[
                 styles.promoCardBadge,
-                { backgroundColor: "#DBEAFE", color: "#1D4ED8" },
+                { backgroundColor: "#DBEAFE", color: "#2563EB" },
               ]}
             >
               HỌC SINH · SINH VIÊN
@@ -343,7 +406,7 @@ export const HomeScreen: React.FC = () => {
           </View>
         </ScrollView>
 
-        {/* QUICK STATS */}
+        {/* 4 QUICK STATS */}
         <View style={styles.statsRow}>
           <Card style={styles.statCard}>
             <Ionicons name="bicycle" size={22} color={colors.primary} />
@@ -360,6 +423,60 @@ export const HomeScreen: React.FC = () => {
             <Text style={styles.statNumber}>100%</Text>
             <Text style={styles.statLabel}>Bảo dưỡng định kỳ</Text>
           </Card>
+          <Card style={styles.statCard}>
+            <Ionicons name="leaf" size={22} color={colors.primary} />
+            <Text style={styles.statNumber}>0g CO2</Text>
+            <Text style={styles.statLabel}>Di chuyển xanh</Text>
+          </Card>
+        </View>
+
+        {/* HOW IT WORKS (HƯỚNG DẪN 4 BƯỚC THUÊ XE) */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Quy trình thuê xe đơn giản</Text>
+        </View>
+
+        <View style={styles.stepsContainer}>
+          {[
+            {
+              step: "1",
+              icon: "search-outline",
+              title: "Chọn xe & trạm",
+              desc: "Tìm mẫu xe yêu thích và chọn trạm nhận xe thuận tiện gần bạn nhất.",
+            },
+            {
+              step: "2",
+              icon: "calendar-outline",
+              title: "Kiểm tra & đặt trước",
+              desc: "Chọn giờ thuê, hệ thống kiểm tra lịch tức thì và snapshot cố định giá.",
+            },
+            {
+              step: "3",
+              icon: "bicycle-outline",
+              title: "Nhận xe tại trạm",
+              desc: "Đến trạm trong khung giờ, bấm nhận xe mô phỏng và bắt đầu chuyến đi.",
+            },
+            {
+              step: "4",
+              icon: "checkmark-circle-outline",
+              title: "Trả xe & hoàn tất",
+              desc: "Đưa xe về trạm, bấm trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
+            },
+          ].map((item, idx) => (
+            <Card key={idx} style={styles.stepCard}>
+              <View style={styles.stepBadge}>
+                <Text style={styles.stepBadgeText}>Bước {item.step}</Text>
+              </View>
+              <View style={styles.stepIconWrap}>
+                <Ionicons
+                  name={item.icon as any}
+                  size={26}
+                  color={colors.primary}
+                />
+              </View>
+              <Text style={styles.stepTitle}>{item.title}</Text>
+              <Text style={styles.stepDesc}>{item.desc}</Text>
+            </Card>
+          ))}
         </View>
 
         {/* CATEGORIES */}
@@ -392,7 +509,7 @@ export const HomeScreen: React.FC = () => {
           ))}
         </ScrollView>
 
-        {/* FEATURED BIKES (MIOTO CATALOG GRID) */}
+        {/* FEATURED BIKES */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Mẫu xe đạp nổi bật</Text>
           <TouchableOpacity
@@ -449,7 +566,37 @@ export const HomeScreen: React.FC = () => {
           ))}
         </View>
 
-        {/* WHY CHOOSE BIKE RENTAL (MIOTO VALUE PROPOSITIONS) */}
+        {/* GREEN IMPACT BANNER */}
+        <View style={styles.greenImpactBanner}>
+          <View style={styles.greenImpactContent}>
+            <View style={styles.greenImpactTag}>
+              <Ionicons name="planet" size={16} color={colors.primary} />
+              <Text style={styles.greenImpactTagText}>Vì một đô thị không khói bụi</Text>
+            </View>
+            <Text style={styles.greenImpactHeading}>
+              Mỗi vòng đạp là một hành động bảo vệ môi trường
+            </Text>
+            <Text style={styles.greenImpactDesc}>
+              Đạp xe không chỉ giúp bạn rèn luyện sức khỏe, giảm căng thẳng mà còn góp phần giảm thiểu ùn tắc giao thông và khí thải carbon cho thành phố.
+            </Text>
+            <View style={styles.greenImpactStatsRow}>
+              <View style={styles.greenStatItem}>
+                <Text style={styles.greenStatNum}>300+</Text>
+                <Text style={styles.greenStatLabel}>Kcal đốt cháy/giờ</Text>
+              </View>
+              <View style={styles.greenStatItem}>
+                <Text style={styles.greenStatNum}>0%</Text>
+                <Text style={styles.greenStatLabel}>Khí thải độc hại</Text>
+              </View>
+              <View style={styles.greenStatItem}>
+                <Text style={styles.greenStatNum}>80%</Text>
+                <Text style={styles.greenStatLabel}>Tiết kiệm chi phí</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* VALUE PROPOSITIONS */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Ưu điểm của Bike Rental</Text>
         </View>
@@ -494,6 +641,103 @@ export const HomeScreen: React.FC = () => {
               Đơn giá chốt cố định khi đặt xe, không phát sinh chi phí ẩn ngoài giờ.
             </Text>
           </Card>
+        </View>
+
+        {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS) */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Khách hàng nói gì về chúng tôi?</Text>
+        </View>
+
+        <View style={styles.testimonialsGrid}>
+          {TESTIMONIALS.map((item, idx) => (
+            <Card key={idx} style={styles.testimonialCard}>
+              <View style={styles.testimonialHeader}>
+                <View style={styles.avatarWrap}>
+                  <Text style={styles.avatarTxt}>{item.avatar}</Text>
+                </View>
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={styles.testimonialName}>{item.name}</Text>
+                  <Text style={styles.testimonialStation}>{item.station}</Text>
+                </View>
+              </View>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Ionicons key={s} name="star" size={14} color="#F59E0B" />
+                ))}
+              </View>
+              <Text style={styles.testimonialComment}>"{item.comment}"</Text>
+            </Card>
+          ))}
+        </View>
+
+        {/* FAQ SECTION */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
+        </View>
+
+        <View style={styles.faqContainer}>
+          {FAQS.map((faq, idx) => {
+            const isExpanded = expandedFaq === idx;
+            return (
+              <TouchableOpacity
+                key={idx}
+                activeOpacity={0.85}
+                onPress={() => setExpandedFaq(isExpanded ? null : idx)}
+                style={styles.faqCard}
+              >
+                <View style={styles.faqQuestionRow}>
+                  <Text style={styles.faqQuestionText}>{faq.q}</Text>
+                  <Ionicons
+                    name={isExpanded ? "chevron-up" : "chevron-down"}
+                    size={18}
+                    color={colors.primary}
+                  />
+                </View>
+                {isExpanded && (
+                  <Text style={styles.faqAnswerText}>{faq.a}</Text>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* FOOTER SECTION */}
+        <View style={styles.footerContainer}>
+          <View style={styles.footerTop}>
+            <View style={styles.footerBrand}>
+              <View style={styles.footerLogoBadge}>
+                <Ionicons name="bicycle" size={24} color={colors.primary} />
+              </View>
+              <Text style={styles.footerBrandName}>Bike Rental</Text>
+              <Text style={styles.footerBrandDesc}>
+                Ứng dụng thuê xe đạp công cộng thông minh cho đô thị xanh TP. Hồ Chí Minh.
+              </Text>
+            </View>
+
+            <View style={styles.footerLinksGrid}>
+              <View style={styles.footerCol}>
+                <Text style={styles.footerColTitle}>Về Bike Rental</Text>
+                <Text style={styles.footerLink}>Giới thiệu dịch vụ</Text>
+                <Text style={styles.footerLink}>Bảng giá thuê xe</Text>
+                <Text style={styles.footerLink}>Chính sách bảo mật</Text>
+              </View>
+
+              <View style={styles.footerCol}>
+                <Text style={styles.footerColTitle}>Hỗ trợ khách hàng</Text>
+                <Text style={styles.footerLink}>Hotline: 1900 6868</Text>
+                <Text style={styles.footerLink}>Email: hotro@bikerental.vn</Text>
+                <Text style={styles.footerLink}>Hướng dẫn giải quyết sự cố</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.footerDivider} />
+
+          <View style={styles.footerBottom}>
+            <Text style={styles.footerCopyright}>
+              © 2026 Bike Rental Vietnam. Đồ án môn Lập trình Di động.
+            </Text>
+          </View>
         </View>
       </Animated.View>
     </ScrollView>
@@ -650,15 +894,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
+    borderColor: "#EAEFEA",
+    padding: 16,
     marginHorizontal: 16,
     marginBottom: 24,
     shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 2,
   },
   aiPromoLeft: {
@@ -667,9 +912,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   aiPromoIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
@@ -690,7 +935,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     marginBottom: 14,
-    marginTop: 8,
+    marginTop: 14,
   },
   sectionTitle: {
     fontSize: 20,
@@ -773,6 +1018,55 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: "center",
   },
+  stepsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 20,
+  },
+  stepCard: {
+    width: "48.5%",
+    padding: 18,
+    borderRadius: 20,
+    marginBottom: 12,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+  },
+  stepBadge: {
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  stepBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  stepIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primaryLighter,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 10,
+  },
+  stepTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  stepDesc: {
+    fontSize: 12,
+    color: colors.textMuted,
+    lineHeight: 18,
+    marginTop: 4,
+  },
   categoryScroll: {
     paddingHorizontal: 16,
     gap: 8,
@@ -801,6 +1095,65 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     paddingHorizontal: 16,
+  },
+  greenImpactBanner: {
+    marginHorizontal: 16,
+    marginVertical: 20,
+    borderRadius: 22,
+    backgroundColor: "#E8F7EE",
+    borderWidth: 1,
+    borderColor: "#C6ECD4",
+    padding: 22,
+  },
+  greenImpactContent: {},
+  greenImpactTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginBottom: 10,
+    gap: 6,
+  },
+  greenImpactTagText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.primary,
+  },
+  greenImpactHeading: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: colors.text,
+    lineHeight: 26,
+  },
+  greenImpactDesc: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 20,
+    marginTop: 6,
+  },
+  greenImpactStatsRow: {
+    flexDirection: "row",
+    marginTop: 16,
+    gap: 16,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0, 165, 80, 0.15)",
+    paddingTop: 14,
+  },
+  greenStatItem: {
+    flex: 1,
+  },
+  greenStatNum: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: colors.primary,
+  },
+  greenStatLabel: {
+    fontSize: 11,
+    color: colors.textMuted,
+    marginTop: 2,
   },
   valuePropsGrid: {
     flexDirection: "row",
@@ -841,5 +1194,154 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     lineHeight: 18,
     marginTop: 4,
+  },
+  testimonialsGrid: {
+    paddingHorizontal: 16,
+    gap: 12,
+    marginBottom: 16,
+  },
+  testimonialCard: {
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+  },
+  testimonialHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  avatarWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarTxt: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  testimonialName: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  testimonialStation: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    marginTop: 1,
+  },
+  starsRow: {
+    flexDirection: "row",
+    gap: 2,
+    marginVertical: 8,
+  },
+  testimonialComment: {
+    fontSize: 13,
+    color: colors.text,
+    fontStyle: "italic",
+    lineHeight: 19,
+  },
+  faqContainer: {
+    paddingHorizontal: 16,
+    gap: 10,
+    marginBottom: 24,
+  },
+  faqCard: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    padding: 16,
+  },
+  faqQuestionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  faqQuestionText: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+    flex: 1,
+    paddingRight: 10,
+  },
+  faqAnswerText: {
+    fontSize: 13,
+    color: colors.textMuted,
+    marginTop: 10,
+    lineHeight: 20,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+    paddingTop: 10,
+  },
+  footerContainer: {
+    marginTop: 20,
+    marginHorizontal: 16,
+    backgroundColor: colors.white,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    padding: 24,
+  },
+  footerTop: {
+    gap: 20,
+  },
+  footerBrand: {},
+  footerLogoBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  footerBrandName: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: colors.primary,
+  },
+  footerBrandDesc: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 4,
+    lineHeight: 18,
+    maxWidth: 420,
+  },
+  footerLinksGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 24,
+  },
+  footerCol: {
+    minWidth: 140,
+  },
+  footerColTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.text,
+    marginBottom: 8,
+  },
+  footerLink: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginBottom: 6,
+  },
+  footerDivider: {
+    height: 1,
+    backgroundColor: "#EAEFEA",
+    marginVertical: 16,
+  },
+  footerBottom: {
+    alignItems: "center",
+  },
+  footerCopyright: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    textAlign: "center",
   },
 });
