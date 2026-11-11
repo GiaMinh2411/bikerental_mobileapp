@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
   mainImage: {
     width: "100%",
     aspectRatio: 1.5,
+    resizeMode: "contain",
   },
   favFloatingBtn: {
     position: "absolute",
@@ -278,6 +279,7 @@ const styles = StyleSheet.create({
   thumbnailImg: {
     width: "100%",
     height: "100%",
+    resizeMode: "contain",
   },
   infoCard: {
     marginBottom: 16,

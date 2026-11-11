@@ -128,6 +128,7 @@ export const HomeScreen: React.FC = () => {
             source={{ uri: HERO_BG }}
             style={styles.heroBg}
             imageStyle={styles.heroBgImage}
+            resizeMode="cover"
           >
             <View style={styles.heroOverlay}>
               <View style={styles.heroTextContainer}>
@@ -768,6 +769,7 @@ const styles = StyleSheet.create({
   },
   heroBgImage: {
     opacity: 0.82,
+    resizeMode: "cover",
   },
   heroOverlay: {
     flex: 1,

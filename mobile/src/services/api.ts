@@ -1,8 +1,31 @@
 import axios, { AxiosError } from "axios";
+import Constants from "expo-constants";
+import { Platform } from "react-native";
 import { getToken } from "../utils/token";
 
-export const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000";
+export function getResolvedApiBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    return envUrl;
+  }
+
+  // On Web, localhost connects to backend directly
+  if (Platform.OS === "web") {
+    return envUrl || "http://localhost:4000";
+  }
+
+  // In Expo Go or Native device, dynamically discover computer's LAN IP from Metro hostUri
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const hostIp = hostUri.split(":")[0];
+    return `http://${hostIp}:4000`;
+  }
+
+  // Local fallback Wi-Fi IP
+  return "http://192.168.110.184:4000";
+}
+
+export const API_BASE_URL = getResolvedApiBaseUrl();
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

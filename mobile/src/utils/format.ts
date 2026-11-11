@@ -49,6 +49,25 @@ export function formatTime(iso: string | null | undefined): string {
   }
 }
 
+import Constants from "expo-constants";
+import { Platform } from "react-native";
+
+export function getResolvedApiBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    return envUrl;
+  }
+  if (Platform.OS === "web") {
+    return envUrl || "http://localhost:4000";
+  }
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const hostIp = hostUri.split(":")[0];
+    return `http://${hostIp}:4000`;
+  }
+  return "http://192.168.110.184:4000";
+}
+
 export function getImageUrl(
   path: string | null | undefined,
   thumbnail = false
@@ -67,7 +86,7 @@ export function getImageUrl(
   if (finalPath.startsWith("http://") || finalPath.startsWith("https://")) {
     return finalPath;
   }
-  const baseUrl = process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000";
+  const baseUrl = getResolvedApiBaseUrl();
   const cleanBase = baseUrl.replace(/\/+$/, "");
   const cleanPath = finalPath.startsWith("/") ? finalPath : `/${finalPath}`;
   return `${cleanBase}${cleanPath}`;

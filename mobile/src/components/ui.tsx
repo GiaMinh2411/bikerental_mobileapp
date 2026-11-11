@@ -535,17 +535,19 @@ const styles = StyleSheet.create({
   },
   bikeImageWrapper: {
     width: "100%",
-    aspectRatio: 1.45,
+    aspectRatio: 1.5,
     backgroundColor: "#F7FAF8",
     borderRadius: 14,
     overflow: "hidden",
     position: "relative",
     justifyContent: "center",
     alignItems: "center",
+    padding: 6,
   },
   bikeImage: {
-    width: "88%",
-    height: "88%",
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
   },
   favButton: {
     position: "absolute",

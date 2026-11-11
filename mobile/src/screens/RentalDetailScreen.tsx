@@ -336,9 +336,11 @@ const styles = StyleSheet.create({
   },
   bikeThumb: {
     width: 80,
-    height: 60,
-    backgroundColor: colors.borderLight,
+    height: 56,
+    aspectRatio: 1.43,
+    backgroundColor: "#F7FAF8",
     borderRadius: 8,
+    resizeMode: "contain",
   },
   bikeName: {
     fontSize: 16,
