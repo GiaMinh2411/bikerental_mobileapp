@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Bike Rental",
+    "slug": "bikerental-mobileapp",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#164D3C"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bikerental.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#164D3C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.bikerental.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    }
+  }
+}
+
