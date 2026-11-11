@@ -25,6 +25,7 @@ export const ModelsScreen: React.FC = () => {
     useAppSelector((state) => state.data);
 
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedType, setSelectedType] = useState<number | undefined>(
     route.params?.selectedType
   );
@@ -34,6 +35,13 @@ export const ModelsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "name">(
     "price_asc"
   );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   useEffect(() => {
     if (route.params?.selectedType !== undefined) {
@@ -47,13 +55,13 @@ export const ModelsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(
       fetchModels({
-        q: query ? query : undefined,
+        q: debouncedQuery ? debouncedQuery : undefined,
         type: selectedType,
         station: selectedStation,
         sort: sortBy,
       })
     );
-  }, [dispatch, query, selectedType, selectedStation, sortBy]);
+  }, [dispatch, debouncedQuery, selectedType, selectedStation, sortBy]);
 
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =

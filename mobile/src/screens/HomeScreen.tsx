@@ -15,9 +15,9 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { fetchModels, fetchStations, fetchTypes, toggleFavorite } from "../slices/data";
 import { Button, BikeCard, StationCard, Card } from "../components/ui";
 import { colors } from "../theme/config";
+import { getImageUrl } from "../utils/format";
 
-const HERO_BG =
-  "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=1600&q=80";
+const HERO_BG = getImageUrl("/media/hero-banner.webp");
 
 export const HomeScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -37,16 +37,16 @@ export const HomeScreen: React.FC = () => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    dispatch(fetchTypes());
-    dispatch(fetchModels());
-    dispatch(fetchStations());
+    if (types.length === 0) dispatch(fetchTypes());
+    if (models.length === 0) dispatch(fetchModels());
+    if (stations.length === 0) dispatch(fetchStations());
 
     Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 400,
+      duration: 300,
       useNativeDriver: true,
     }).start();
-  }, [dispatch]);
+  }, [dispatch, types.length, models.length, stations.length]);
 
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =

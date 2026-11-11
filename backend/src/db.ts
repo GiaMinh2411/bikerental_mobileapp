@@ -5,6 +5,9 @@ export async function initialize() {
   await db.$executeRawUnsafe("PRAGMA foreign_keys = ON");
   await db.$queryRawUnsafe("PRAGMA journal_mode = WAL");
   await db.$queryRawUnsafe("PRAGMA busy_timeout = 5000");
+  await db.$executeRawUnsafe("PRAGMA synchronous = NORMAL");
+  await db.$executeRawUnsafe("PRAGMA cache_size = -64000");
+  await db.$executeRawUnsafe("PRAGMA temp_store = MEMORY");
 }
 // SQLite serializes writers. Retry the ENTIRE transaction after a lock conflict.
 export async function transaction<T>(

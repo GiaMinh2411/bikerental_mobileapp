@@ -42,7 +42,14 @@ app.use((req, _res, next) => {
     );
   next(invalid ? new AppError(400, "ID phải là số nguyên dương.") : undefined);
 });
-app.use("/media", express.static(path.resolve("media")));
+app.use(
+  "/media",
+  express.static(path.resolve("media"), {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    etag: true,
+    immutable: true,
+  }),
+);
 const limit = rateLimit({
   windowMs: 60000,
   limit: 20,
@@ -133,15 +140,20 @@ app.patch("/me", auth, async (req, res) => {
     }),
   );
 });
-app.get("/types", async (_req, res) => res.json(await db.bikeType.findMany()));
-app.get("/stations", async (_req, res) =>
+app.get("/types", async (_req, res) => {
+  res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+  res.json(await db.bikeType.findMany());
+});
+app.get("/stations", async (_req, res) => {
+  res.set("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
   res.json(
     await db.station.findMany({
       include: { _count: { select: { bikes: true } } },
     }),
-  ),
-);
+  );
+});
 app.get("/stations/:id", async (req, res) => {
+  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
   const s = await db.station.findUnique({
     where: { id: Number(req.params.id) },
     include: {
@@ -152,6 +164,7 @@ app.get("/stations/:id", async (req, res) => {
   res.json(s);
 });
 app.get("/models", async (req, res) => {
+  res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
   const q = z
     .object({
       q: z.string().max(100).optional(),
@@ -187,6 +200,7 @@ app.get("/models", async (req, res) => {
   res.json(models);
 });
 app.get("/models/:id", async (req, res) => {
+  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
   const m = await db.bikeModel.findUnique({
     where: { id: Number(req.params.id) },
     include: modelInclude,

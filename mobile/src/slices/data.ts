@@ -49,10 +49,21 @@ const initialState: DataState = {
   actionSuccessMessage: null,
 };
 
-export const fetchTypes = createAsyncThunk("data/fetchTypes", async () => {
-  const res = await api.get<BikeType[]>("/types");
-  return res.data;
-});
+export const fetchTypes = createAsyncThunk(
+  "data/fetchTypes",
+  async () => {
+    const res = await api.get<BikeType[]>("/types");
+    return res.data;
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const state = getState() as { data: DataState };
+      if (state.data?.types && state.data.types.length > 0) {
+        return false;
+      }
+    },
+  }
+);
 
 export const fetchModels = createAsyncThunk(
   "data/fetchModels",
@@ -80,9 +91,18 @@ export const fetchModelDetail = createAsyncThunk(
 
 export const fetchStations = createAsyncThunk(
   "data/fetchStations",
-  async () => {
+  async (force?: boolean) => {
     const res = await api.get<Station[]>("/stations");
     return res.data;
+  },
+  {
+    condition: (force, { getState }) => {
+      if (force) return true;
+      const state = getState() as { data: DataState };
+      if (state.data?.stations && state.data.stations.length > 0) {
+        return false;
+      }
+    },
   }
 );
 

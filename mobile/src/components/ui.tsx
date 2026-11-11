@@ -282,7 +282,7 @@ export const BikeCard: React.FC<{
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   style?: StyleProp<ViewStyle>;
-}> = ({ model, onPress, isFavorite = false, onToggleFavorite, style }) => {
+}> = React.memo(({ model, onPress, isFavorite = false, onToggleFavorite, style }) => {
   const minPrice =
     model.matched_rate !== undefined
       ? model.matched_rate
@@ -304,7 +304,7 @@ export const BikeCard: React.FC<{
     <Card style={[styles.bikeCard, style]}>
       <View style={styles.bikeImageWrapper}>
         <Image
-          source={{ uri: getImageUrl(imagePath) }}
+          source={{ uri: getImageUrl(imagePath, true) }}
           style={styles.bikeImage}
           resizeMode="contain"
         />
@@ -366,13 +366,13 @@ export const BikeCard: React.FC<{
       </View>
     </Card>
   );
-};
+});
 
 export const StationCard: React.FC<{
   station: Station;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
-}> = ({ station, onPress, style }) => {
+}> = React.memo(({ station, onPress, style }) => {
   const bikeCount = station._count?.bikes ?? (station.bikes?.length || 0);
 
   return (
@@ -404,7 +404,7 @@ export const StationCard: React.FC<{
       />
     </Card>
   );
-};
+});
 
 export const ErrorBanner: React.FC<{
   message: string;

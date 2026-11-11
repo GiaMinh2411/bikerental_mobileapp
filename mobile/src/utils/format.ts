@@ -49,12 +49,27 @@ export function formatTime(iso: string | null | undefined): string {
   }
 }
 
-export function getImageUrl(path: string | null | undefined): string {
-  if (!path) return "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80";
-  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+export function getImageUrl(
+  path: string | null | undefined,
+  thumbnail = false
+): string {
+  if (!path) {
+    return "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=70";
+  }
+  let finalPath = path;
+  if (
+    thumbnail &&
+    finalPath.endsWith(".webp") &&
+    !finalPath.endsWith("-thumb.webp")
+  ) {
+    finalPath = finalPath.replace(/\.webp$/, "-thumb.webp");
+  }
+  if (finalPath.startsWith("http://") || finalPath.startsWith("https://")) {
+    return finalPath;
+  }
   const baseUrl = process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000";
   const cleanBase = baseUrl.replace(/\/+$/, "");
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const cleanPath = finalPath.startsWith("/") ? finalPath : `/${finalPath}`;
   return `${cleanBase}${cleanPath}`;
 }
 
