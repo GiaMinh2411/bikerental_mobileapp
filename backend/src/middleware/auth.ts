@@ -19,3 +19,17 @@ export const auth: RequestHandler = (req, res, next) => {
     next(new AppError(401, "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."));
   }
 };
+export const optionalAuth: RequestHandler = (req, res, next) => {
+  try {
+    const token = req.headers.authorization?.replace(/^Bearer /, "");
+    if (token) {
+      const data = jwt.verify(token, secret()) as jwt.JwtPayload;
+      if (data.sub && /^\d+$/.test(data.sub)) {
+        res.locals.user = Number(data.sub);
+      }
+    }
+  } catch {
+    // Guest access
+  }
+  next();
+};

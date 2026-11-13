@@ -7,7 +7,7 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import path from "node:path";
 import { db } from "./db.js";
-import { auth, secret } from "./middleware/auth.js";
+import { auth, optionalAuth, secret } from "./middleware/auth.js";
 import {
   AppError,
   book,
@@ -271,8 +271,8 @@ app.post("/rentals/:id/:action", auth, async (req, res) =>
 );
 app.post(
   "/advice",
-  auth,
-  rateLimit({ windowMs: 60000, limit: 10 }),
+  optionalAuth,
+  rateLimit({ windowMs: 60000, limit: 20 }),
   async (req, res) => {
     const d = booking
       .omit({ model_id: true })

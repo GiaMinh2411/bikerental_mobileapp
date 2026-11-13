@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "../store";
 import { fetchModels, fetchStations, fetchTypes, toggleFavorite } from "../slices/data";
 import { Button, BikeCard, StationCard, Card } from "../components/ui";
+import { AiChatBox } from "../components/AiChatBox";
 import { colors } from "../theme/config";
 import { getImageUrl } from "../utils/format";
 
@@ -32,6 +33,7 @@ export const HomeScreen: React.FC = () => {
   const [activeRentalTab, setActiveRentalTab] = useState<"self" | "electric" | "ai">(
     "self"
   );
+  const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [selectedStationIndex, setSelectedStationIndex] = useState(0);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
@@ -113,16 +115,18 @@ export const HomeScreen: React.FC = () => {
   ];
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: "#F8FAF9" }}
-      contentContainerStyle={[styles.scrollContainer, { alignItems: "center" }]}
-    >
-      <Animated.View
-        style={[
-          styles.contentWrapper,
-          { opacity: fadeAnim, width: "100%", maxWidth: 1160 },
-        ]}
+    <View style={{ flex: 1, backgroundColor: "#F8FAF9" }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[styles.scrollContainer, { alignItems: "center" }]}
+        keyboardShouldPersistTaps="handled"
       >
+        <Animated.View
+          style={[
+            styles.contentWrapper,
+            { opacity: fadeAnim, width: "100%", maxWidth: 1160 },
+          ]}
+        >
         {/* MIOTO-STYLE TOP NAVBAR */}
         <View style={styles.topNav}>
           <TouchableOpacity
@@ -148,7 +152,7 @@ export const HomeScreen: React.FC = () => {
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
-                  onPress={() => navigation.navigate("Advice")}
+                  onPress={() => setIsAiChatOpen(true)}
                   style={styles.navLinkItem}
                 >
                   <Text style={styles.navLinkText}>Tư vấn AI</Text>
@@ -287,7 +291,7 @@ export const HomeScreen: React.FC = () => {
                   ]}
                   onPress={() => {
                     setActiveRentalTab("ai");
-                    navigation.navigate("Advice");
+                    setIsAiChatOpen(true);
                   }}
                 >
                   <Ionicons
@@ -391,7 +395,7 @@ export const HomeScreen: React.FC = () => {
         {/* AI PROMO BANNER */}
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => navigation.navigate("Advice")}
+          onPress={() => setIsAiChatOpen(true)}
           style={styles.aiPromoBanner}
         >
           <View style={styles.aiPromoLeft}>
@@ -403,7 +407,7 @@ export const HomeScreen: React.FC = () => {
                 Trợ lý AI tư vấn chọn xe thông minh
               </Text>
               <Text style={styles.aiPromoDesc}>
-                Nhập mục đích & ngân sách, AI sẽ chọn chiếc xe tối ưu nhất cho bạn!
+                Chat trực tiếp với AI để nhận gợi ý mẫu xe tối ưu nhất cho bạn!
               </Text>
             </View>
           </View>
@@ -411,7 +415,7 @@ export const HomeScreen: React.FC = () => {
             title="Nhờ AI chọn xe"
             size="sm"
             variant="secondary"
-            onPress={() => navigation.navigate("Advice")}
+            onPress={() => setIsAiChatOpen(true)}
             style={{ marginLeft: 8 }}
           />
         </TouchableOpacity>
@@ -829,10 +833,56 @@ export const HomeScreen: React.FC = () => {
         </View>
       </Animated.View>
     </ScrollView>
+
+    {/* FLOATING AI CHAT LAUNCHER BUTTON */}
+    {!isAiChatOpen && (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Mở trợ lý AI"
+        style={styles.floatingAiButton}
+        onPress={() => setIsAiChatOpen(true)}
+        activeOpacity={0.88}
+      >
+        <Ionicons name="sparkles" size={18} color={colors.white} />
+        <Text style={styles.floatingAiText}>Trợ lý AI</Text>
+      </TouchableOpacity>
+    )}
+
+    {/* FLOATING AI CHAT BOX WIDGET */}
+    <AiChatBox
+      isOpen={isAiChatOpen}
+      onClose={() => setIsAiChatOpen(false)}
+      mode="floating"
+    />
+  </View>
   );
 };
 
 const styles = StyleSheet.create({
+  floatingAiButton: {
+    position: "absolute",
+    bottom: 24,
+    right: 20,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    elevation: 8,
+    zIndex: 9998,
+    gap: 6,
+  },
+  floatingAiText: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.white,
+  },
   scrollContainer: {
     paddingBottom: 40,
   },
