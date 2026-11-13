@@ -17,7 +17,7 @@ import { formatDateTime } from "../utils/format";
 export const AccountScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const dispatch = useAppDispatch();
-  const { user, isLoading, error } = useAppSelector((state) => state.session);
+  const { user, token, isLoading, error } = useAppSelector((state) => state.session);
 
   const [fullName, setFullName] = useState(user?.full_name || "");
   const [phone, setPhone] = useState(user?.phone || "");
@@ -47,6 +47,60 @@ export const AccountScreen: React.FC = () => {
   const handleLogout = () => {
     dispatch(logoutUser());
   };
+
+  if (!token || !user) {
+    return (
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        contentContainerStyle={[styles.container, { alignItems: "center" }]}
+      >
+        <View style={{ width: "100%", maxWidth: 520, paddingTop: 20 }}>
+          <Card style={styles.guestCard}>
+            <View style={styles.guestAvatar}>
+              <Ionicons
+                name="person-circle-outline"
+                size={80}
+                color={colors.primary}
+              />
+            </View>
+            <Text style={styles.guestTitle}>
+              Chào mừng bạn đến với Bike Rental
+            </Text>
+            <Text style={styles.guestSubtitle}>
+              Đăng nhập hoặc đăng ký tài khoản để quản lý chuyến đi, đơn thuê và hưởng các ưu đãi thành viên.
+            </Text>
+
+            <Button
+              title="Đăng nhập"
+              size="lg"
+              onPress={() =>
+                navigation.navigate("Auth", { initialMode: "login" })
+              }
+              style={{ marginTop: 16 }}
+            />
+
+            <Button
+              title="Đăng ký tài khoản"
+              variant="secondary"
+              size="lg"
+              onPress={() =>
+                navigation.navigate("Auth", { initialMode: "register" })
+              }
+              style={{ marginTop: 10 }}
+            />
+          </Card>
+
+          <Button
+            title="Cài đặt và thông tin"
+            variant="ghost"
+            icon="settings-outline"
+            onPress={() => navigation.navigate("Settings")}
+            style={{ marginTop: 16 }}
+          />
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView
@@ -202,6 +256,30 @@ const styles = StyleSheet.create({
   },
   actionsCard: {
     padding: 16,
+  },
+  guestCard: {
+    padding: 24,
+    alignItems: "center",
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  guestAvatar: {
+    marginBottom: 12,
+  },
+  guestTitle: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: colors.text,
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  guestSubtitle: {
+    fontSize: 14,
+    color: colors.textSubtle,
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 8,
   },
 });
 

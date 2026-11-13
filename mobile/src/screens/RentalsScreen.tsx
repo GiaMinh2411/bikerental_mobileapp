@@ -22,11 +22,43 @@ export const RentalsScreen: React.FC = () => {
   const dispatch = useAppDispatch();
 
   const { rentals, isLoadingRentals } = useAppSelector((state) => state.data);
+  const { token } = useAppSelector((state) => state.session);
   const [activeTab, setActiveTab] = useState<"ongoing" | "history">("ongoing");
 
   useEffect(() => {
-    dispatch(fetchRentals());
-  }, [dispatch]);
+    if (token) {
+      dispatch(fetchRentals());
+    }
+  }, [dispatch, token]);
+
+  if (!token) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: 24,
+        }}
+      >
+        <View style={{ width: "100%", maxWidth: 500 }}>
+          <EmptyState
+            title="Bạn chưa đăng nhập"
+            description="Vui lòng đăng nhập hoặc tạo tài khoản để theo dõi các chuyến đi đang diễn ra và lịch sử thuê xe."
+            icon="calendar-outline"
+            actionText="Đăng nhập ngay"
+            onAction={() =>
+              navigation.navigate("Auth", {
+                promptMessage:
+                  "Vui lòng đăng nhập để xem danh sách chuyến đi của bạn.",
+              })
+            }
+          />
+        </View>
+      </View>
+    );
+  }
 
   const ongoingRentals = rentals.filter(
     (r) => r.status === "BOOKED" || r.status === "ONGOING"

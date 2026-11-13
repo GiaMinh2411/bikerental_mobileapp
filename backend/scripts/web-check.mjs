@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
     res.end();
   }
 });
-await new Promise((r) => server.listen(8081, "127.0.0.1", r));
+await new Promise((r) => server.listen(8085, "127.0.0.1", r));
 const browser = await chromium.launch({
   executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
@@ -43,8 +43,7 @@ try {
     viewport: { width: 1440, height: 900 },
   });
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://localhost:8081");
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await page.goto("http://localhost:8085");
   await page
     .getByRole("button", { name: "Tìm xe đạp", exact: true })
     .waitFor({ timeout: 30000 });
@@ -86,9 +85,18 @@ try {
     );
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Guest clicks "Chọn giờ thuê" -> redirected to AuthScreen to log in
   await page
     .getByRole("button", { name: "Chọn giờ thuê", exact: true })
     .click();
+  await page
+    .getByRole("button", { name: "Đăng nhập", exact: true })
+    .waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  // Logged in user arrives at Booking screen
+  await page
+    .getByRole("button", { name: "Kiểm tra lịch và giá", exact: true })
+    .waitFor({ timeout: 15000 });
   await page
     .getByRole("button", { name: "Kiểm tra lịch và giá", exact: true })
     .click();
@@ -120,7 +128,7 @@ try {
     .getByRole("button", { name: "Trả xe và thanh toán mô phỏng", exact: true })
     .click();
   await page.getByText("Đã thanh toán mô phỏng", { exact: true }).waitFor();
-  await page.goto("http://localhost:8081");
+  await page.goto("http://localhost:8085");
   await page
     .getByRole("button", { name: "Nhờ AI chọn xe", exact: true })
     .click();
@@ -128,8 +136,8 @@ try {
     .getByRole("button", { name: "Tìm xe phù hợp", exact: true })
     .click();
   await page.getByText("Gợi ý theo bộ lọc", { exact: true }).waitFor();
-  await page.goto("http://localhost:8081");
-  await page.getByText("Trạm xe", { exact: true }).click();
+  await page.goto("http://localhost:8085");
+  await page.getByRole("tab", { name: "Trạm xe" }).click();
   await page
     .getByRole("button", { name: "Xem trạm và xe", exact: true })
     .first()
@@ -137,13 +145,13 @@ try {
   await page
     .getByRole("button", { name: "Lọc xe tại trạm này", exact: true })
     .waitFor();
-  await page.goto("http://localhost:8081");
-  await page.getByText("Yêu thích", { exact: true }).click();
+  await page.goto("http://localhost:8085");
+  await page.getByRole("tab", { name: "Yêu thích" }).click();
   await page
     .getByRole("button", { name: /Xem xe / })
     .first()
     .waitFor();
-  await page.getByText("Tài khoản", { exact: true }).click();
+  await page.getByRole("tab", { name: "Tài khoản" }).click();
   await page.getByLabel("Họ tên", { exact: true }).fill("Người dùng demo 1");
   await page.getByRole("button", { name: "Lưu hồ sơ", exact: true }).click();
   await page.getByText("Đã lưu hồ sơ.", { exact: true }).waitFor();
@@ -151,8 +159,8 @@ try {
     .getByRole("button", { name: "Cài đặt và thông tin", exact: true })
     .click();
   await page.getByText("Bike Rental · 1.0.0", { exact: true }).waitFor();
-  await page.goto("http://localhost:8081");
-  await page.getByText("Tài khoản", { exact: true }).click();
+  await page.goto("http://localhost:8085");
+  await page.getByRole("tab", { name: "Tài khoản" }).click();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).waitFor();
   assert.deepEqual(errors, []);

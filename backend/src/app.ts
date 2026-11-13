@@ -25,7 +25,8 @@ app.use(
       cb(
         null,
         !origin ||
-          (process.env.CORS_ORIGINS ?? "http://localhost:8081")
+          /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+          (process.env.CORS_ORIGINS ?? "http://localhost:8081,http://localhost:8085")
             .split(",")
             .includes(origin),
       ),

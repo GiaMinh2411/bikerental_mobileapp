@@ -25,6 +25,7 @@ export const ModelDetailScreen: React.FC = () => {
   const { currentModel, favorites, isActionLoading } = useAppSelector(
     (state) => state.data
   );
+  const { token } = useAppSelector((state) => state.session);
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -90,11 +91,18 @@ export const ModelDetailScreen: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel="Yêu thích xe này"
               style={styles.favFloatingBtn}
-              onPress={() =>
+              onPress={() => {
+                if (!token) {
+                  navigation.navigate("Auth", {
+                    promptMessage:
+                      "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
+                  });
+                  return;
+                }
                 dispatch(
                   toggleFavorite({ model: currentModel, isFavorite: isFav })
-                )
-              }
+                );
+              }}
             >
               <Ionicons
                 name={isFav ? "heart" : "heart-outline"}
@@ -200,12 +208,22 @@ export const ModelDetailScreen: React.FC = () => {
           <Button
             title="Chọn giờ thuê"
             size="lg"
-            onPress={() =>
+            onPress={() => {
+              if (!token) {
+                navigation.navigate("Auth", {
+                  returnTo: "Booking",
+                  modelId: currentModel.id,
+                  stationId: defaultStationId,
+                  promptMessage:
+                    "Vui lòng đăng nhập hoặc tạo tài khoản để tiếp tục đặt thuê chiếc xe này.",
+                });
+                return;
+              }
               navigation.navigate("Booking", {
                 modelId: currentModel.id,
                 stationId: defaultStationId,
-              })
-            }
+              });
+            }}
             style={{ minWidth: 180 }}
           />
         </View>

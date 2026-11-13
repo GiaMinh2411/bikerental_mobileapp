@@ -132,6 +132,7 @@ export function RootNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator
+        initialRouteName="Main"
         screenOptions={{
           headerStyle: { backgroundColor: colors.white },
           headerTintColor: colors.primary,
@@ -139,66 +140,64 @@ export function RootNavigator() {
           headerBackTitle: "Quay lại",
         }}
       >
-        {!token ? (
-          <Stack.Screen
-            name="Auth"
-            component={AuthScreen}
-            options={{ headerShown: false }}
-          />
-        ) : (
-          <>
-            <Stack.Screen
-              name="Main"
-              component={MainTabs}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="ModelsTab"
-              component={ModelsScreen}
-              options={{ title: "Danh sách xe đạp" }}
-            />
-            <Stack.Screen
-              name="StationsTab"
-              component={StationsScreen}
-              options={{ title: "Trạm xe đạp" }}
-            />
-            <Stack.Screen
-              name="ModelDetail"
-              component={ModelDetailScreen}
-              options={{ title: "Chi tiết xe đạp" }}
-            />
-            <Stack.Screen
-              name="StationDetail"
-              component={StationDetailScreen}
-              options={{ title: "Chi tiết trạm xe" }}
-            />
-            <Stack.Screen
-              name="Booking"
-              component={BookingScreen}
-              options={{ title: "Đặt thuê xe" }}
-            />
-            <Stack.Screen
-              name="ConfirmRental"
-              component={ConfirmRentalScreen}
-              options={{ title: "Xác nhận đặt thuê" }}
-            />
-            <Stack.Screen
-              name="RentalDetail"
-              component={RentalDetailScreen}
-              options={{ title: "Chi tiết đơn thuê" }}
-            />
-            <Stack.Screen
-              name="Advice"
-              component={AdviceScreen}
-              options={{ title: "AI tư vấn chọn xe" }}
-            />
-            <Stack.Screen
-              name="Settings"
-              component={SettingsScreen}
-              options={{ title: "Cài đặt & Thông tin" }}
-            />
-          </>
-        )}
+        <Stack.Screen
+          name="Main"
+          component={MainTabs}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Auth"
+          component={AuthScreen}
+          options={{
+            title: "Tài khoản Bike Rental",
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen
+          name="ModelsTab"
+          component={ModelsScreen}
+          options={{ title: "Danh sách xe đạp" }}
+        />
+        <Stack.Screen
+          name="StationsTab"
+          component={StationsScreen}
+          options={{ title: "Trạm xe đạp" }}
+        />
+        <Stack.Screen
+          name="ModelDetail"
+          component={ModelDetailScreen}
+          options={{ title: "Chi tiết xe đạp" }}
+        />
+        <Stack.Screen
+          name="StationDetail"
+          component={StationDetailScreen}
+          options={{ title: "Chi tiết trạm xe" }}
+        />
+        <Stack.Screen
+          name="Booking"
+          component={BookingScreen}
+          options={{ title: "Đặt thuê xe" }}
+        />
+        <Stack.Screen
+          name="ConfirmRental"
+          component={ConfirmRentalScreen}
+          options={{ title: "Xác nhận đặt thuê" }}
+        />
+        <Stack.Screen
+          name="RentalDetail"
+          component={RentalDetailScreen}
+          options={{ title: "Chi tiết đơn thuê" }}
+        />
+        <Stack.Screen
+          name="Advice"
+          component={AdviceScreen}
+          options={{ title: "AI tư vấn chọn xe" }}
+        />
+        <Stack.Screen
+          name="Settings"
+          component={SettingsScreen}
+          options={{ title: "Cài đặt & Thông tin" }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

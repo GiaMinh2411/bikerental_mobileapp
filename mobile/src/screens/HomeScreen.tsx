@@ -27,6 +27,7 @@ export const HomeScreen: React.FC = () => {
   const { models, stations, types, favorites } = useAppSelector(
     (state) => state.data
   );
+  const { token, user } = useAppSelector((state) => state.session);
 
   const [activeRentalTab, setActiveRentalTab] = useState<"self" | "electric" | "ai">(
     "self"
@@ -122,6 +123,85 @@ export const HomeScreen: React.FC = () => {
           { opacity: fadeAnim, width: "100%", maxWidth: 1160 },
         ]}
       >
+        {/* MIOTO-STYLE TOP NAVBAR */}
+        <View style={styles.topNav}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.navBrand}
+            onPress={() => navigation.navigate("HomeTab")}
+          >
+            <View style={styles.navLogoIcon}>
+              <Ionicons name="bicycle" size={20} color={colors.primary} />
+            </View>
+            <Text style={styles.navBrandText}>BIKE RENTAL</Text>
+          </TouchableOpacity>
+
+          <View style={styles.navRight}>
+            {width >= 768 && (
+              <View style={styles.navDesktopLinks}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => navigation.navigate("StationsTab")}
+                  style={styles.navLinkItem}
+                >
+                  <Text style={styles.navLinkText}>Trạm xe</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => navigation.navigate("Advice")}
+                  style={styles.navLinkItem}
+                >
+                  <Text style={styles.navLinkText}>Tư vấn AI</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {token && user ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.userProfilePill}
+                onPress={() => navigation.navigate("AccountTab")}
+              >
+                <View style={styles.userAvatarSm}>
+                  <Text style={styles.userAvatarSmText}>
+                    {user.full_name?.charAt(0)?.toUpperCase() || "U"}
+                  </Text>
+                </View>
+                <Text style={styles.userGreetingText} numberOfLines={1}>
+                  {user.full_name?.split(" ").slice(-1)[0] || "Tôi"}
+                </Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={14}
+                  color={colors.textSubtle}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.authButtonsRow}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.registerNavBtn}
+                  onPress={() =>
+                    navigation.navigate("Auth", { initialMode: "register" })
+                  }
+                >
+                  <Text style={styles.registerNavText}>Đăng ký</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.loginNavBtn}
+                  onPress={() =>
+                    navigation.navigate("Auth", { initialMode: "login" })
+                  }
+                >
+                  <Text style={styles.loginNavText}>Đăng nhập</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+
         {/* MIOTO-STYLE HERO BANNER */}
         <View style={styles.heroOuter}>
           <ImageBackground
@@ -527,11 +607,18 @@ export const HomeScreen: React.FC = () => {
               <BikeCard
                 model={model}
                 isFavorite={isFav(model.id)}
-                onToggleFavorite={() =>
+                onToggleFavorite={() => {
+                  if (!token) {
+                    navigation.navigate("Auth", {
+                      promptMessage:
+                        "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
+                    });
+                    return;
+                  }
                   dispatch(
                     toggleFavorite({ model, isFavorite: isFav(model.id) })
-                  )
-                }
+                  );
+                }}
                 onPress={() =>
                   navigation.navigate("ModelDetail", { id: model.id })
                 }
@@ -751,6 +838,114 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     width: "100%",
+  },
+  topNav: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EAEFEA",
+    marginBottom: 12,
+  },
+  navBrand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  navLogoIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  navBrandText: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: colors.primary,
+    letterSpacing: 0.5,
+  },
+  navRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  navDesktopLinks: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    marginRight: 8,
+  },
+  navLinkItem: {
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  navLinkText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  authButtonsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  registerNavBtn: {
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+  },
+  registerNavText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  loginNavBtn: {
+    paddingVertical: 7,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: colors.text,
+    backgroundColor: colors.white,
+  },
+  loginNavText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  userProfilePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    backgroundColor: colors.cardBg,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+  },
+  userAvatarSm: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  userAvatarSmText: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: colors.white,
+  },
+  userGreetingText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.text,
+    maxWidth: 90,
   },
   heroOuter: {
     width: "100%",

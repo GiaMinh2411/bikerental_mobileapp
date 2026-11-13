@@ -31,12 +31,24 @@ export const ConfirmRentalScreen: React.FC = () => {
   const { currentModel, stations, isActionLoading, error } = useAppSelector(
     (state) => state.data
   );
+  const { token } = useAppSelector((state) => state.session);
 
   const [paymentMethod, setPaymentMethod] = useState("momo");
 
   const station = stations.find((s) => s.id === stationId);
 
   const handleConfirm = async () => {
+    if (!token) {
+      navigation.navigate("Auth", {
+        returnTo: "Booking",
+        modelId,
+        stationId,
+        promptMessage:
+          "Vui lòng đăng nhập hoặc tạo tài khoản để hoàn tất đặt xe.",
+      });
+      return;
+    }
+
     const resultAction = await dispatch(
       createRental({
         model_id: modelId,

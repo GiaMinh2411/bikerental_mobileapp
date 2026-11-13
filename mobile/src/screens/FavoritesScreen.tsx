@@ -18,14 +18,45 @@ export const FavoritesScreen: React.FC = () => {
   const { width } = useWindowDimensions();
 
   const { favorites } = useAppSelector((state) => state.data);
+  const { token } = useAppSelector((state) => state.session);
 
   useEffect(() => {
-    dispatch(fetchFavorites());
-  }, [dispatch]);
+    if (token) {
+      dispatch(fetchFavorites());
+    }
+  }, [dispatch, token]);
 
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =
     numColumns === 1 ? "100%" : numColumns === 2 ? "48.5%" : "31.8%";
+
+  if (!token) {
+    return (
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        contentContainerStyle={[styles.container, { alignItems: "center" }]}
+      >
+        <View style={{ width: "100%", maxWidth: 1120 }}>
+          <Text style={styles.title}>Danh sách xe yêu thích</Text>
+          <Text style={styles.subtitle}>
+            Lưu lại những chiếc xe đạp bạn quan tâm để đặt nhanh chóng
+          </Text>
+          <EmptyState
+            title="Chưa đăng nhập"
+            description="Vui lòng đăng nhập hoặc tạo tài khoản để xem và quản lý danh sách xe yêu thích của bạn."
+            icon="heart-outline"
+            actionText="Đăng nhập ngay"
+            onAction={() =>
+              navigation.navigate("Auth", {
+                promptMessage:
+                  "Vui lòng đăng nhập để xem danh sách xe yêu thích của bạn.",
+              })
+            }
+          />
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView

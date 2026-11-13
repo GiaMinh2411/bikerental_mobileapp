@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "../store";
 import { loginUser, registerUser, clearError } from "../slices/session";
@@ -15,26 +16,50 @@ import { Button, Input, ErrorBanner } from "../components/ui";
 import { colors } from "../theme/config";
 
 export const AuthScreen: React.FC = () => {
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const dispatch = useAppDispatch();
-  const { isLoading, error } = useAppSelector((state) => state.session);
+  const { isLoading, error, token } = useAppSelector((state) => state.session);
 
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(
+    route.params?.initialMode || "login"
+  );
   const [email, setEmail] = useState("demo1@bike.example");
   const [password, setPassword] = useState("Demo12345!");
   const [fullName, setFullName] = useState("");
 
-  const handleSubmit = () => {
+  const promptMessage =
+    route.params?.promptMessage ||
+    (route.params?.returnTo === "Booking"
+      ? "Vui lòng đăng nhập hoặc tạo tài khoản để tiếp tục đặt thuê xe."
+      : null);
+
+  const handleSubmit = async () => {
     dispatch(clearError());
+    let result;
     if (mode === "login") {
-      dispatch(loginUser({ email: email.trim(), password }));
+      result = await dispatch(loginUser({ email: email.trim(), password }));
     } else {
-      dispatch(
+      result = await dispatch(
         registerUser({
           email: email.trim(),
           password,
           full_name: fullName.trim(),
         })
       );
+    }
+
+    if (loginUser.fulfilled.match(result) || registerUser.fulfilled.match(result)) {
+      if (route.params?.returnTo === "Booking" && route.params?.modelId) {
+        navigation.replace("Booking", {
+          modelId: route.params.modelId,
+          stationId: route.params.stationId,
+        });
+      } else if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.navigate("Main");
+      }
     }
   };
 
@@ -43,6 +68,14 @@ export const AuthScreen: React.FC = () => {
     setEmail(demoEmail);
     setPassword("Demo12345!");
     dispatch(clearError());
+  };
+
+  const handleDismiss = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate("Main");
+    }
   };
 
   return (
@@ -64,6 +97,13 @@ export const AuthScreen: React.FC = () => {
               Ứng dụng thuê xe đạp thông minh cho đô thị xanh
             </Text>
           </View>
+
+          {promptMessage && (
+            <View style={styles.promptBanner}>
+              <Ionicons name="information-circle" size={20} color={colors.primary} />
+              <Text style={styles.promptText}>{promptMessage}</Text>
+            </View>
+          )}
 
           <View style={styles.tabRow}>
             <TouchableOpacity
@@ -168,6 +208,14 @@ export const AuthScreen: React.FC = () => {
             </View>
             <Text style={styles.demoNote}>Mật khẩu chung: Demo12345!</Text>
           </View>
+
+          <Button
+            title="Tiếp tục khám phá xe (Chưa đăng nhập)"
+            variant="ghost"
+            size="sm"
+            onPress={handleDismiss}
+            style={{ marginTop: 14 }}
+          />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -180,6 +228,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+  },
+  promptBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.primaryLighter,
+    borderColor: colors.primaryLight,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
+  },
+  promptText: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.primary,
+    fontWeight: "600",
+    lineHeight: 18,
   },
   card: {
     backgroundColor: colors.cardBg,
