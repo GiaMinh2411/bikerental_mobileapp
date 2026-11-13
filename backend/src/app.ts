@@ -170,15 +170,25 @@ app.get("/models", async (req, res) => {
     .object({
       q: z.string().max(100).optional(),
       type: z.coerce.number().int().positive().optional(),
+      category: z.enum(["self", "electric", "all"]).optional(),
       station: z.coerce.number().int().positive().optional(),
       max: z.coerce.number().int().nonnegative().optional(),
       sort: z.enum(["price_asc", "price_desc", "name"]).optional(),
     })
     .parse(req.query);
+
+  const typeFilter = q.type
+    ? q.type
+    : q.category === "electric"
+      ? 6
+      : q.category === "self"
+        ? { not: 6 }
+        : undefined;
+
   const models = await db.bikeModel.findMany({
     where: {
       name: { contains: q.q ?? "" },
-      type_id: q.type,
+      type_id: typeFilter,
       bikes: {
         some: {
           status: "ACTIVE",
