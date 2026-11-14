@@ -30,11 +30,14 @@ export interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
-  { label: "🚴 Đi làm hàng ngày", text: "Đi làm hàng ngày dưới 30k" },
-  { label: "🌸 Dạo phố cuối tuần", text: "Đi dạo phố, ngắm cảnh cuối tuần" },
   { label: "⚡ Xe trợ lực điện", text: "Xe trợ lực điện leo dốc nhẹ nhàng" },
-  { label: "⛰️ Thể thao tốc độ", text: "Rèn luyện thể thao tốc độ" },
+  { label: "💰 Bảng giá thuê xe", text: "Bảng giá thuê xe bao nhiêu một tiếng?" },
+  { label: "📍 6 Trạm xe TP.HCM", text: "Có những trạm thuê xe nào ở TP.HCM?" },
+  { label: "🚴 Cách thuê xe", text: "Quy trình thuê xe và nhận xe như thế nào, có cần cọc không?" },
+  { label: "⏱️ Phí trả trễ hạn", text: "Nếu trả xe trễ thì tính phí phạt thế nào?" },
   { label: "👫 Xe đạp đôi 2 người", text: "Thuê xe đạp đôi đi hai người" },
+  { label: "🌸 Dạo phố cuối tuần", text: "Đi dạo phố, ngắm cảnh cuối tuần" },
+  { label: "🎓 Học sinh - Sinh viên", text: "Xe đạp tiết kiệm cho học sinh sinh viên đi học đi làm" },
 ];
 
 interface AiChatBoxProps {
@@ -134,28 +137,31 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
 
       if (fetchAdvice.fulfilled.match(resultAction)) {
         const advice = resultAction.payload;
+        const botReplyText =
+          advice.reply ||
+          advice.explanation ||
+          (advice.models && advice.models.length > 0
+            ? `Mình đã tìm thấy ${advice.models.length} mẫu xe phù hợp nhất với bạn:`
+            : "Rất tiếc hiện chưa có xe nào phù hợp hoàn toàn với tiêu chí này tại trạm. Bạn thử điều chỉnh mức giá hoặc chọn mục đích khác nhé!");
+
         const botReply: ChatMessage = {
           id: `bot-${Date.now()}`,
           sender: "bot",
-          text:
-            advice.models && advice.models.length > 0
-              ? `Mình đã tìm thấy ${advice.models.length} mẫu xe phù hợp nhất với bạn:`
-              : "Rất tiếc hiện chưa có xe nào phù hợp hoàn toàn với tiêu chí này tại trạm. Bạn thử điều chỉnh mức giá hoặc chọn mục đích khác nhé!",
+          text: botReplyText,
           timestamp: "Bây giờ",
           mode: advice.mode,
           models: advice.models || [],
         };
         setMessages((prev) => [...prev, botReply]);
       } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `bot-err-${Date.now()}`,
-            sender: "bot",
-            text: "Có lỗi khi kết nối với máy chủ AI. Bạn hãy thử lại sau ít phút nhé!",
-            timestamp: "Bây giờ",
-          },
-        ]);
+        const botReply: ChatMessage = {
+          id: `bot-fallback-${Date.now()}`,
+          sender: "bot",
+          text:
+            "Mình là Trợ lý AI Bike Rental 🚴. Bạn có thể hỏi mình về giá thuê xe (15k-60k/h), 6 trạm trung tâm TP.HCM, quy trình nhận/trả xe hoặc bấm các gợi ý nhanh bên dưới để mình đề xuất xe ngay nhé!",
+          timestamp: "Bây giờ",
+        };
+        setMessages((prev) => [...prev, botReply]);
       }
     } catch {
       setMessages((prev) => [
@@ -163,7 +169,8 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
         {
           id: `bot-err-${Date.now()}`,
           sender: "bot",
-          text: "Không thể lấy gợi ý vào lúc này. Vui lòng thử lại sau.",
+          text:
+            "Mình là Trợ lý AI Bike Rental 🚴. Bạn có thể hỏi về giá thuê xe, 6 trạm trung tâm hoặc chọn các gợi ý nhanh bên dưới để xem xe nhé!",
           timestamp: "Bây giờ",
         },
       ]);
@@ -420,7 +427,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
         <TextInput
           value={inputMessage}
           onChangeText={setInputMessage}
-          placeholder="Hỏi AI tư vấn xe (VD: xe đi dạo dưới 30k)..."
+          placeholder="Hỏi giá, trạm xe, cách thuê, tìm xe..."
           placeholderTextColor={colors.textSubtle}
           style={styles.textInput}
           onSubmitEditing={() => handleSendQuery()}

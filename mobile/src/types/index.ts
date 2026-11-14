@@ -94,6 +94,7 @@ export interface AvailabilityQuote {
 export interface AdviceResponse {
   mode: "Gợi ý AI" | "Gợi ý theo bộ lọc" | string;
   explanation: string;
+  reply?: string;
   models: BikeModel[];
 }
 
