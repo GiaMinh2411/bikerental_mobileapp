@@ -71,6 +71,7 @@ export const fetchModels = createAsyncThunk(
     params?: {
       q?: string;
       type?: number;
+      category?: "all" | "self" | "electric";
       station?: number;
       max?: number;
       sort?: "price_asc" | "price_desc" | "name";

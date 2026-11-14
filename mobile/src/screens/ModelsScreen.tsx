@@ -26,6 +26,14 @@ export const ModelsScreen: React.FC = () => {
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | "self" | "electric">(
+    route.params?.category ||
+      (route.params?.selectedType === 6
+        ? "electric"
+        : route.params?.selectedType
+        ? "self"
+        : "all")
+  );
   const [selectedType, setSelectedType] = useState<number | undefined>(
     route.params?.selectedType
   );
@@ -44,6 +52,13 @@ export const ModelsScreen: React.FC = () => {
   }, [query]);
 
   useEffect(() => {
+    if (route.params?.category !== undefined) {
+      setSelectedCategory(route.params.category);
+    } else if (route.params?.selectedType === 6) {
+      setSelectedCategory("electric");
+    } else if (route.params?.selectedType !== undefined) {
+      setSelectedCategory("self");
+    }
     if (route.params?.selectedType !== undefined) {
       setSelectedType(route.params.selectedType);
     }
@@ -56,12 +71,19 @@ export const ModelsScreen: React.FC = () => {
     dispatch(
       fetchModels({
         q: debouncedQuery ? debouncedQuery : undefined,
+        category: selectedCategory,
         type: selectedType,
         station: selectedStation,
         sort: sortBy,
       })
     );
-  }, [dispatch, debouncedQuery, selectedType, selectedStation, sortBy]);
+  }, [dispatch, debouncedQuery, selectedCategory, selectedType, selectedStation, sortBy]);
+
+  const displayedTypes = types.filter((t) => {
+    if (selectedCategory === "electric") return t.id === 6;
+    if (selectedCategory === "self") return t.id !== 6;
+    return true;
+  });
 
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =
@@ -81,6 +103,87 @@ export const ModelsScreen: React.FC = () => {
             style={{ marginBottom: 10 }}
           />
 
+          {/* CATEGORY TABS: TẤT CẢ XE / XE TỰ ĐẠP / XE TRỢ LỰC ĐIỆN */}
+          <View style={styles.categorySegmentRow}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[
+                styles.categorySegmentBtn,
+                selectedCategory === "all" && styles.categorySegmentBtnActive,
+              ]}
+              onPress={() => {
+                setSelectedCategory("all");
+                setSelectedType(undefined);
+              }}
+            >
+              <Ionicons
+                name="apps"
+                size={14}
+                color={selectedCategory === "all" ? colors.white : colors.text}
+              />
+              <Text
+                style={[
+                  styles.categorySegmentText,
+                  selectedCategory === "all" && styles.categorySegmentTextActive,
+                ]}
+              >
+                Tất cả xe
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[
+                styles.categorySegmentBtn,
+                selectedCategory === "self" && styles.categorySegmentBtnActive,
+              ]}
+              onPress={() => {
+                setSelectedCategory("self");
+                if (selectedType === 6) setSelectedType(undefined);
+              }}
+            >
+              <Ionicons
+                name="bicycle"
+                size={15}
+                color={selectedCategory === "self" ? colors.white : colors.text}
+              />
+              <Text
+                style={[
+                  styles.categorySegmentText,
+                  selectedCategory === "self" && styles.categorySegmentTextActive,
+                ]}
+              >
+                Xe tự đạp
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[
+                styles.categorySegmentBtn,
+                selectedCategory === "electric" && styles.categorySegmentBtnActive,
+              ]}
+              onPress={() => {
+                setSelectedCategory("electric");
+                setSelectedType(6);
+              }}
+            >
+              <Ionicons
+                name="flash"
+                size={14}
+                color={selectedCategory === "electric" ? colors.white : colors.text}
+              />
+              <Text
+                style={[
+                  styles.categorySegmentText,
+                  selectedCategory === "electric" && styles.categorySegmentTextActive,
+                ]}
+              >
+                Xe trợ lực điện
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           {/* TYPE CHIPS */}
           <ScrollView
             horizontal
@@ -91,21 +194,33 @@ export const ModelsScreen: React.FC = () => {
               accessibilityRole="button"
               style={[
                 styles.chip,
-                selectedType === undefined && styles.chipActive,
+                (selectedType === undefined ||
+                  (selectedCategory === "electric" && selectedType === 6)) &&
+                  styles.chipActive,
               ]}
-              onPress={() => setSelectedType(undefined)}
+              onPress={() =>
+                setSelectedType(
+                  selectedCategory === "electric" ? 6 : undefined
+                )
+              }
             >
               <Text
                 style={[
                   styles.chipText,
-                  selectedType === undefined && styles.chipTextActive,
+                  (selectedType === undefined ||
+                    (selectedCategory === "electric" && selectedType === 6)) &&
+                    styles.chipTextActive,
                 ]}
               >
-                Tất cả loại
+                {selectedCategory === "electric"
+                  ? "Tất cả xe trợ lực (3)"
+                  : selectedCategory === "self"
+                  ? "Tất cả xe tự đạp (21)"
+                  : "Tất cả loại"}
               </Text>
             </TouchableOpacity>
 
-            {types.map((t) => (
+            {displayedTypes.map((t) => (
               <TouchableOpacity
                 key={t.id}
                 accessibilityRole="button"
@@ -123,7 +238,7 @@ export const ModelsScreen: React.FC = () => {
                     selectedType === t.id && styles.chipTextActive,
                   ]}
                 >
-                  {t.name}
+                  {t.name === "Xe điện" ? "Xe trợ lực điện" : t.name}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -194,6 +309,7 @@ export const ModelsScreen: React.FC = () => {
               actionText="Xóa bộ lọc"
               onAction={() => {
                 setQuery("");
+                setSelectedCategory("all");
                 setSelectedType(undefined);
                 setSelectedStation(undefined);
               }}
@@ -235,6 +351,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
+  },
+  categorySegmentRow: {
+    flexDirection: "row",
+    backgroundColor: "#F1F5F9",
+    borderRadius: 12,
+    padding: 3,
+    marginBottom: 10,
+    gap: 4,
+  },
+  categorySegmentBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 7,
+    paddingHorizontal: 8,
+    borderRadius: 9,
+    gap: 6,
+  },
+  categorySegmentBtnActive: {
+    backgroundColor: colors.primary,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  categorySegmentText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.textMuted,
+  },
+  categorySegmentTextActive: {
+    color: colors.white,
+    fontWeight: "800",
   },
   chipRow: {
     gap: 8,

@@ -32,7 +32,7 @@ const types = [
   },
   {
     id: 6,
-    name: "Xe điện",
+    name: "Xe trợ lực điện",
     description: "Xe đạp trợ lực điện (E-Bike) với động cơ thông minh và pin Lithium di chuyển xa không tốn sức.",
   },
   {

@@ -258,10 +258,7 @@ export const HomeScreen: React.FC = () => {
                     styles.searchTab,
                     activeRentalTab === "electric" && styles.searchTabActive,
                   ]}
-                  onPress={() => {
-                    setActiveRentalTab("electric");
-                    navigation.navigate("ModelsTab", { selectedType: 6 });
-                  }}
+                  onPress={() => setActiveRentalTab("electric")}
                 >
                   <Ionicons
                     name="flash"
@@ -373,10 +370,17 @@ export const HomeScreen: React.FC = () => {
                   <View style={styles.searchButtonWrapper}>
                     <Button
                       title="Tìm xe đạp"
+                      accessibilityLabel="Tìm xe đạp"
                       icon="search"
                       size="lg"
                       onPress={() =>
                         navigation.navigate("ModelsTab", {
+                          category:
+                            activeRentalTab === "electric"
+                              ? "electric"
+                              : "self",
+                          selectedType:
+                            activeRentalTab === "electric" ? 6 : undefined,
                           selectedStation:
                             stations.length > 0
                               ? stations[selectedStationIndex % stations.length]?.id
@@ -586,10 +590,15 @@ export const HomeScreen: React.FC = () => {
               accessibilityRole="button"
               style={styles.categoryChip}
               onPress={() =>
-                navigation.navigate("ModelsTab", { selectedType: type.id })
+                navigation.navigate("ModelsTab", {
+                  selectedType: type.id,
+                  category: type.id === 6 ? "electric" : "self",
+                })
               }
             >
-              <Text style={styles.categoryChipText}>{type.name}</Text>
+              <Text style={styles.categoryChipText}>
+                {type.id === 6 ? "Xe trợ lực điện" : type.name}
+              </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
