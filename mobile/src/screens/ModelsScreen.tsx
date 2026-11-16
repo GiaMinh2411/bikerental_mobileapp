@@ -40,6 +40,10 @@ export const ModelsScreen: React.FC = () => {
   const [selectedStation, setSelectedStation] = useState<number | undefined>(
     route.params?.selectedStation
   );
+  const [priceRange, setPriceRange] = useState<"all" | "under25" | "25to40" | "above40">(
+    "all"
+  );
+  const [hasBasketOnly, setHasBasketOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "name">(
     "price_asc"
   );
@@ -85,138 +89,300 @@ export const ModelsScreen: React.FC = () => {
     return true;
   });
 
+  const currentStationObj = stations.find((s) => s.id === selectedStation);
+  const stationDisplayName = currentStationObj
+    ? currentStationObj.name
+    : "TP. Hồ Chí Minh (Tất cả trạm)";
+
+  const toggleNextStation = () => {
+    if (stations.length === 0) return;
+    if (!selectedStation) {
+      setSelectedStation(stations[0].id);
+    } else {
+      const idx = stations.findIndex((s) => s.id === selectedStation);
+      if (idx === -1 || idx === stations.length - 1) {
+        setSelectedStation(undefined);
+      } else {
+        setSelectedStation(stations[idx + 1].id);
+      }
+    }
+  };
+
+  // Client-side additional filtering (Price range & basket)
+  const filteredModels = useMemo(() => {
+    return models.filter((m) => {
+      const minPrice =
+        m.matched_rate !== undefined
+          ? m.matched_rate
+          : m.bikes && m.bikes.length > 0
+          ? Math.min(...m.bikes.map((b) => b.price_per_hour))
+          : 20000;
+
+      if (priceRange === "under25" && minPrice > 25000) return false;
+      if (priceRange === "25to40" && (minPrice <= 25000 || minPrice > 40000)) return false;
+      if (priceRange === "above40" && minPrice <= 40000) return false;
+
+      if (hasBasketOnly) {
+        const hasBasket =
+          m.type_id === 1 ||
+          m.type_id === 7 ||
+          m.type_id === 8 ||
+          /giỏ|baga/i.test(m.specifications || "");
+        if (!hasBasket) return false;
+      }
+
+      return true;
+    });
+  }, [models, priceRange, hasBasketOnly]);
+
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =
     numColumns === 1 ? "100%" : numColumns === 2 ? "48.5%" : "31.8%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
+  const resetAllFilters = () => {
+    setQuery("");
+    setSelectedCategory("all");
+    setSelectedType(undefined);
+    setSelectedStation(undefined);
+    setPriceRange("all");
+    setHasBasketOnly(false);
+    setSortBy("price_asc");
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* SEARCH AND FILTER BAR */}
-      <View style={styles.filterBar}>
+      {/* 1. TOP MIOTO-STYLE HEADER BAR */}
+      <View style={styles.topHeaderBar}>
+        <View style={styles.topHeaderInner}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+          >
+            <Ionicons name="chevron-back" size={20} color={colors.text} />
+          </TouchableOpacity>
+
+          {/* LOCATION CHIP */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Đổi trạm nhận xe"
+            onPress={toggleNextStation}
+            style={styles.locationPill}
+          >
+            <Ionicons name="location" size={15} color={colors.primary} />
+            <Text style={styles.locationPillText} numberOfLines={1}>
+              {stationDisplayName}
+            </Text>
+            <Ionicons name="swap-horizontal" size={14} color={colors.primary} style={{ marginLeft: 4 }} />
+          </TouchableOpacity>
+
+          {/* TIME CHIP */}
+          <View style={styles.timePill}>
+            <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
+            <Text style={styles.timePillText} numberOfLines={1}>
+              Hôm nay: 08:00 - 18:00
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 2. HORIZONTAL FILTER PILLS ROW (MIOTO BENCHMARK) */}
+      <View style={styles.filterPillsContainer}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterPillsScroll}
+        >
+          {/* RESET BUTTON */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Đặt lại bộ lọc"
+            style={styles.resetFilterBtn}
+            onPress={resetAllFilters}
+          >
+            <Ionicons name="refresh" size={14} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          {/* CATEGORY SWITCHER (TẤT CẢ / TỰ ĐẠP / TRỢ LỰC ĐIỆN) */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.filterPill,
+              selectedCategory === "all" && styles.filterPillActive,
+            ]}
+            onPress={() => {
+              setSelectedCategory("all");
+              setSelectedType(undefined);
+            }}
+          >
+            <Ionicons
+              name="apps"
+              size={13}
+              color={selectedCategory === "all" ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.filterPillText,
+                selectedCategory === "all" && styles.filterPillTextActive,
+              ]}
+            >
+              Tất cả xe
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.filterPill,
+              selectedCategory === "self" && styles.filterPillActive,
+            ]}
+            onPress={() => {
+              setSelectedCategory("self");
+              if (selectedType === 6) setSelectedType(undefined);
+            }}
+          >
+            <Ionicons
+              name="bicycle"
+              size={14}
+              color={selectedCategory === "self" ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.filterPillText,
+                selectedCategory === "self" && styles.filterPillTextActive,
+              ]}
+            >
+              Xe tự đạp (21)
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.filterPill,
+              selectedCategory === "electric" && styles.filterPillActive,
+            ]}
+            onPress={() => {
+              setSelectedCategory("electric");
+              setSelectedType(6);
+            }}
+          >
+            <Ionicons
+              name="flash"
+              size={13}
+              color={selectedCategory === "electric" ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.filterPillText,
+                selectedCategory === "electric" && styles.filterPillTextActive,
+              ]}
+            >
+              Xe trợ lực điện (3)
+            </Text>
+          </TouchableOpacity>
+
+          {/* PRICE RANGE TOGGLE */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.filterPill,
+              priceRange !== "all" && styles.filterPillActive,
+            ]}
+            onPress={() => {
+              if (priceRange === "all") setPriceRange("under25");
+              else if (priceRange === "under25") setPriceRange("25to40");
+              else if (priceRange === "25to40") setPriceRange("above40");
+              else setPriceRange("all");
+            }}
+          >
+            <Ionicons
+              name="pricetag-outline"
+              size={13}
+              color={priceRange !== "all" ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.filterPillText,
+                priceRange !== "all" && styles.filterPillTextActive,
+              ]}
+            >
+              {priceRange === "all"
+                ? "Mọi mức giá"
+                : priceRange === "under25"
+                ? "Dưới 25k/h"
+                : priceRange === "25to40"
+                ? "25k - 40k/h"
+                : "Trên 40k/h"}
+            </Text>
+          </TouchableOpacity>
+
+          {/* BASKET TOGGLE */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.filterPill,
+              hasBasketOnly && styles.filterPillActive,
+            ]}
+            onPress={() => setHasBasketOnly((prev) => !prev)}
+          >
+            <Ionicons
+              name="basket-outline"
+              size={13}
+              color={hasBasketOnly ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.filterPillText,
+                hasBasketOnly && styles.filterPillTextActive,
+              ]}
+            >
+              Có giỏ xe
+            </Text>
+          </TouchableOpacity>
+
+          {/* MIỄN CỌC BADGE */}
+          <View style={styles.verifiedFilterPill}>
+            <Ionicons name="shield-checkmark" size={13} color="#008E44" />
+            <Text style={styles.verifiedFilterPillText}>Miễn cọc tiền mặt</Text>
+          </View>
+        </ScrollView>
+      </View>
+
+      {/* 3. SEARCH INPUT & SUB-TYPE CHIPS ROW */}
+      <View style={styles.searchRowWrapper}>
         <View style={{ maxWidth: 1120, width: "100%", alignSelf: "center" }}>
           <Input
             value={query}
             onChangeText={setQuery}
-            placeholder="Tìm theo tên xe, thương hiệu..."
-            style={{ marginBottom: 10 }}
+            placeholder="Tìm theo tên xe, thương hiệu (Giant, Trek, Thống Nhất...)"
+            style={{ marginBottom: 8 }}
           />
 
-          {/* CATEGORY TABS: TẤT CẢ XE / XE TỰ ĐẠP / XE TRỢ LỰC ĐIỆN */}
-          <View style={styles.categorySegmentRow}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[
-                styles.categorySegmentBtn,
-                selectedCategory === "all" && styles.categorySegmentBtnActive,
-              ]}
-              onPress={() => {
-                setSelectedCategory("all");
-                setSelectedType(undefined);
-              }}
-            >
-              <Ionicons
-                name="apps"
-                size={14}
-                color={selectedCategory === "all" ? colors.white : colors.text}
-              />
-              <Text
-                style={[
-                  styles.categorySegmentText,
-                  selectedCategory === "all" && styles.categorySegmentTextActive,
-                ]}
-              >
-                Tất cả xe
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[
-                styles.categorySegmentBtn,
-                selectedCategory === "self" && styles.categorySegmentBtnActive,
-              ]}
-              onPress={() => {
-                setSelectedCategory("self");
-                if (selectedType === 6) setSelectedType(undefined);
-              }}
-            >
-              <Ionicons
-                name="bicycle"
-                size={15}
-                color={selectedCategory === "self" ? colors.white : colors.text}
-              />
-              <Text
-                style={[
-                  styles.categorySegmentText,
-                  selectedCategory === "self" && styles.categorySegmentTextActive,
-                ]}
-              >
-                Xe tự đạp
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[
-                styles.categorySegmentBtn,
-                selectedCategory === "electric" && styles.categorySegmentBtnActive,
-              ]}
-              onPress={() => {
-                setSelectedCategory("electric");
-                setSelectedType(6);
-              }}
-            >
-              <Ionicons
-                name="flash"
-                size={14}
-                color={selectedCategory === "electric" ? colors.white : colors.text}
-              />
-              <Text
-                style={[
-                  styles.categorySegmentText,
-                  selectedCategory === "electric" && styles.categorySegmentTextActive,
-                ]}
-              >
-                Xe trợ lực điện
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* TYPE CHIPS */}
+          {/* SUB-TYPES HORIZONTAL CHIPS */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipRow}
+            contentContainerStyle={styles.typeChipRow}
           >
             <TouchableOpacity
               accessibilityRole="button"
               style={[
-                styles.chip,
-                (selectedType === undefined ||
-                  (selectedCategory === "electric" && selectedType === 6)) &&
-                  styles.chipActive,
+                styles.subTypeChip,
+                selectedType === undefined && styles.subTypeChipActive,
               ]}
-              onPress={() =>
-                setSelectedType(
-                  selectedCategory === "electric" ? 6 : undefined
-                )
-              }
+              onPress={() => setSelectedType(undefined)}
             >
               <Text
                 style={[
-                  styles.chipText,
-                  (selectedType === undefined ||
-                    (selectedCategory === "electric" && selectedType === 6)) &&
-                    styles.chipTextActive,
+                  styles.subTypeChipText,
+                  selectedType === undefined && styles.subTypeChipTextActive,
                 ]}
               >
-                {selectedCategory === "electric"
-                  ? "Tất cả xe trợ lực (3)"
-                  : selectedCategory === "self"
-                  ? "Tất cả xe tự đạp (21)"
-                  : "Tất cả loại"}
+                Tất cả loại
               </Text>
             </TouchableOpacity>
 
@@ -225,8 +391,8 @@ export const ModelsScreen: React.FC = () => {
                 key={t.id}
                 accessibilityRole="button"
                 style={[
-                  styles.chip,
-                  selectedType === t.id && styles.chipActive,
+                  styles.subTypeChip,
+                  selectedType === t.id && styles.subTypeChipActive,
                 ]}
                 onPress={() =>
                   setSelectedType(selectedType === t.id ? undefined : t.id)
@@ -234,8 +400,8 @@ export const ModelsScreen: React.FC = () => {
               >
                 <Text
                   style={[
-                    styles.chipText,
-                    selectedType === t.id && styles.chipTextActive,
+                    styles.subTypeChipText,
+                    selectedType === t.id && styles.subTypeChipTextActive,
                   ]}
                 >
                   {t.name === "Xe điện" ? "Xe trợ lực điện" : t.name}
@@ -244,51 +410,36 @@ export const ModelsScreen: React.FC = () => {
             ))}
           </ScrollView>
 
-          {/* SORT AND STATION BAR */}
-          <View style={styles.sortBar}>
-            <View style={styles.sortItem}>
-              <Text style={styles.sortLabel}>Sắp xếp: </Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                onPress={() => {
-                  if (sortBy === "price_asc") setSortBy("price_desc");
-                  else if (sortBy === "price_desc") setSortBy("name");
-                  else setSortBy("price_asc");
-                }}
-                style={styles.sortButton}
-              >
-                <Text style={styles.sortButtonText}>
-                  {sortBy === "price_asc"
-                    ? "Giá tăng dần"
-                    : sortBy === "price_desc"
-                      ? "Giá giảm dần"
-                      : "Tên A-Z"}
-                </Text>
-                <Ionicons
-                  name="swap-vertical"
-                  size={14}
-                  color={colors.primary}
-                  style={{ marginLeft: 4 }}
-                />
-              </TouchableOpacity>
-            </View>
+          {/* RESULTS COUNTER & SORT CONTROLS */}
+          <View style={styles.resultsHeaderRow}>
+            <Text style={styles.resultsCountText}>
+              Tìm thấy <Text style={{ color: colors.primary, fontWeight: "800" }}>{filteredModels.length}</Text> mẫu xe đạp sẵn sàng
+            </Text>
 
-            {selectedStation && (
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.clearStationChip}
-                onPress={() => setSelectedStation(undefined)}
-              >
-                <Text style={styles.clearStationText}>
-                  Trạm #{selectedStation} ✕
-                </Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Sắp xếp danh sách"
+              onPress={() => {
+                if (sortBy === "price_asc") setSortBy("price_desc");
+                else if (sortBy === "price_desc") setSortBy("name");
+                else setSortBy("price_asc");
+              }}
+              style={styles.sortPillBtn}
+            >
+              <Ionicons name="swap-vertical" size={13} color={colors.primary} />
+              <Text style={styles.sortPillBtnText}>
+                {sortBy === "price_asc"
+                  ? "Giá: Thấp đến cao"
+                  : sortBy === "price_desc"
+                  ? "Giá: Cao đến thấp"
+                  : "Tên: A-Z"}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
 
-      {/* BIKE LIST */}
+      {/* 4. BIKE LIST GRID */}
       <ScrollView
         contentContainerStyle={[
           styles.listContainer,
@@ -302,21 +453,16 @@ export const ModelsScreen: React.FC = () => {
               color={colors.primary}
               style={{ marginTop: 40 }}
             />
-          ) : models.length === 0 ? (
+          ) : filteredModels.length === 0 ? (
             <EmptyState
               title="Không tìm thấy xe phù hợp"
-              description="Hãy thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác."
+              description="Hãy thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc mức giá / dòng xe khác."
               actionText="Xóa bộ lọc"
-              onAction={() => {
-                setQuery("");
-                setSelectedCategory("all");
-                setSelectedType(undefined);
-                setSelectedStation(undefined);
-              }}
+              onAction={resetAllFilters}
             />
           ) : (
             <View style={styles.gridContainer}>
-              {models.map((model) => (
+              {filteredModels.map((model) => (
                 <View key={model.id} style={{ width: cardWidth }}>
                   <BikeCard
                     model={model}
@@ -339,121 +485,234 @@ export const ModelsScreen: React.FC = () => {
           )}
         </View>
       </ScrollView>
+
+      {/* 5. FLOATING MAP BUTTON - MIOTO BENCHMARK */}
+      <View style={styles.floatingMapWrapper}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Xem bản đồ trạm xe"
+          style={styles.floatingMapBtn}
+          onPress={() => navigation.navigate("StationsTab")}
+        >
+          <Ionicons name="map" size={15} color={colors.white} />
+          <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  filterBar: {
+  topHeaderBar: {
     backgroundColor: colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: "#F1F5F9",
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
+    paddingVertical: 10,
   },
-  categorySegmentRow: {
+  topHeaderInner: {
+    maxWidth: 1120,
+    width: "100%",
+    alignSelf: "center",
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
-    borderRadius: 12,
-    padding: 3,
-    marginBottom: 10,
-    gap: 4,
+    alignItems: "center",
+    gap: 10,
+    flexWrap: "wrap",
   },
-  categorySegmentBtn: {
-    flex: 1,
-    flexDirection: "row",
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F8FAF9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    borderRadius: 9,
-    gap: 6,
   },
-  categorySegmentBtnActive: {
-    backgroundColor: colors.primary,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  categorySegmentText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.textMuted,
-  },
-  categorySegmentTextActive: {
-    color: colors.white,
-    fontWeight: "800",
-  },
-  chipRow: {
-    gap: 8,
-    paddingBottom: 6,
-  },
-  chip: {
-    backgroundColor: colors.borderLight,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  chipActive: {
-    backgroundColor: colors.primary,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: colors.textMuted,
-  },
-  chipTextActive: {
-    color: colors.white,
-  },
-  sortBar: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 6,
-  },
-  sortItem: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  sortLabel: {
-    fontSize: 12,
-    color: colors.textSubtle,
-  },
-  sortButton: {
+  locationPill: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#C6ECD4",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    maxWidth: 240,
   },
-  sortButtonText: {
+  locationPillText: {
     fontSize: 12,
     fontWeight: "700",
     color: colors.primary,
+    marginLeft: 6,
   },
-  clearStationChip: {
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+  timePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F8FAF9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
   },
-  clearStationText: {
+  timePillText: {
     fontSize: 12,
     fontWeight: "600",
+    color: colors.textMuted,
+    marginLeft: 6,
+  },
+  filterPillsContainer: {
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EAEFEA",
+    paddingVertical: 8,
+  },
+  filterPillsScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
+    alignItems: "center",
+  },
+  resetFilterBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F1F5F9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F8FAF9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 18,
+    gap: 5,
+  },
+  filterPillActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterPillText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  filterPillTextActive: {
+    color: colors.white,
+    fontWeight: "700",
+  },
+  verifiedFilterPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E8F7EE",
+    borderWidth: 1,
+    borderColor: "#C6ECD4",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 18,
+    gap: 4,
+  },
+  verifiedFilterPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#008E44",
+  },
+  searchRowWrapper: {
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EAEFEA",
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 8,
+  },
+  typeChipRow: {
+    gap: 8,
+    paddingBottom: 8,
+  },
+  subTypeChip: {
+    backgroundColor: "#F8FAF9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+  },
+  subTypeChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  subTypeChipText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  subTypeChipTextActive: {
+    color: colors.white,
+    fontWeight: "700",
+  },
+  resultsHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: 4,
+  },
+  resultsCountText: {
+    fontSize: 13,
+    color: colors.textMuted,
+    fontWeight: "500",
+  },
+  sortPillBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F1F5F9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    gap: 4,
+  },
+  sortPillBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
     color: colors.primary,
   },
   listContainer: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 80,
   },
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
   },
+  floatingMapWrapper: {
+    position: "absolute",
+    bottom: 20,
+    alignSelf: "center",
+  },
+  floatingMapBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0F172A",
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  floatingMapBtnText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "800",
+  },
 });
-

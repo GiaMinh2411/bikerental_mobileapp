@@ -152,6 +152,13 @@ export const HomeScreen: React.FC = () => {
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
+                  onPress={() => navigation.navigate("Partner")}
+                  style={styles.navLinkItem}
+                >
+                  <Text style={styles.navLinkText}>Đối tác điểm trạm</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
                   onPress={() => setIsAiChatOpen(true)}
                   style={styles.navLinkItem}
                 >
@@ -800,6 +807,48 @@ export const HomeScreen: React.FC = () => {
               </TouchableOpacity>
             );
           })}
+        </View>
+
+        {/* MIOTO-STYLE PARTNER BANNER */}
+        <View style={styles.partnerBannerCard}>
+          <ImageBackground
+            source={{ uri: HERO_BG }}
+            style={styles.partnerBannerBg}
+            imageStyle={{ borderRadius: 20 }}
+            resizeMode="cover"
+          >
+            <View style={styles.partnerBannerOverlay}>
+              <View style={styles.partnerBannerContent}>
+                <View style={styles.partnerTag}>
+                  <Text style={styles.partnerTagText}>ĐỐI TÁC ĐIỂM TRẠM</Text>
+                </View>
+                <Text style={styles.partnerBannerTitle}>
+                  Hợp Tác Mở Điểm Trạm & Ký Gửi Xe Đạp Để Gia Tăng Thu Nhập Đến 15tr/Tháng!
+                </Text>
+                <Text style={styles.partnerBannerDesc}>
+                  Bike Rental hỗ trợ 100% chi phí lắp đặt trụ khóa thông minh QR và bảo hiểm phương tiện. Tận dụng mặt bằng quán cafe, khách sạn, toà nhà để nhận chia sẻ 15-25% doanh thu hàng tháng.
+                </Text>
+                <View style={styles.partnerBtnRow}>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.partnerActionBtn}
+                    onPress={() => navigation.navigate("Partner")}
+                  >
+                    <Text style={styles.partnerActionBtnText}>Đăng ký điểm trạm ngay</Text>
+                    <Ionicons
+                      name="arrow-forward"
+                      size={16}
+                      color={colors.white}
+                      style={{ marginLeft: 6 }}
+                    />
+                  </TouchableOpacity>
+                  <Text style={styles.partnerHotlineText}>
+                    Hotline: 1900 6868 (7AM - 10PM)
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </ImageBackground>
         </View>
 
         {/* FOOTER SECTION */}
@@ -1599,5 +1648,84 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSubtle,
     textAlign: "center",
+  },
+  partnerBannerCard: {
+    marginHorizontal: 16,
+    marginVertical: 24,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  partnerBannerBg: {
+    minHeight: 280,
+    justifyContent: "center",
+  },
+  partnerBannerOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(15, 23, 42, 0.72)",
+    justifyContent: "center",
+    padding: 24,
+    borderRadius: 20,
+  },
+  partnerBannerContent: {
+    maxWidth: 620,
+  },
+  partnerTag: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  partnerTagText: {
+    color: colors.white,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  partnerBannerTitle: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: "900",
+    lineHeight: 30,
+  },
+  partnerBannerDesc: {
+    color: "#E2E8F0",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 8,
+    marginBottom: 16,
+  },
+  partnerBtnRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 14,
+  },
+  partnerActionBtn: {
+    backgroundColor: colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  partnerActionBtnText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  partnerHotlineText: {
+    color: "#94A3B8",
+    fontSize: 12,
+    fontWeight: "600",
   },
 });

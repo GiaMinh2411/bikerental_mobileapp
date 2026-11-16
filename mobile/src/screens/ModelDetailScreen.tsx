@@ -138,16 +138,54 @@ export const ModelDetailScreen: React.FC = () => {
           <Card style={styles.infoCard}>
             <View style={styles.titleRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandText}>{currentModel.brand}</Text>
+                <Text style={styles.brandText}>{currentModel.brand.toUpperCase()}</Text>
                 <Text style={styles.titleText}>{currentModel.name}</Text>
               </View>
               <Badge label={currentModel.type?.name || "Xe đạp"} />
             </View>
 
+            {/* MIOTO-STYLE HIGHLIGHT TAGS */}
+            <View style={styles.featurePillsRow}>
+              <View style={styles.featureGreenPill}>
+                <Ionicons name="shield-checkmark" size={13} color="#008E44" />
+                <Text style={styles.featureGreenPillText}>Miễn cọc tiền mặt</Text>
+              </View>
+              <View style={styles.featureMutedPill}>
+                <Ionicons name="qr-code-outline" size={13} color="#475569" />
+                <Text style={styles.featureMutedPillText}>Khóa QR tự động</Text>
+              </View>
+              <View style={styles.featureMutedPill}>
+                <Ionicons name="checkmark-done" size={13} color="#475569" />
+                <Text style={styles.featureMutedPillText}>Kèm nón bảo hiểm</Text>
+              </View>
+            </View>
+
             <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Giá thuê tham khảo: </Text>
+              <Text style={styles.priceLabel}>Giá thuê snapshot: </Text>
               <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
               <Text style={styles.priceUnit}>/giờ</Text>
+            </View>
+
+            {/* PACKAGE DISCOUNTS ROW */}
+            <View style={styles.packagesCard}>
+              <View style={styles.packageItem}>
+                <Text style={styles.packageTitle}>Thuê 1 giờ</Text>
+                <Text style={styles.packagePrice}>{formatVND(minPrice)}</Text>
+              </View>
+              <View style={styles.packageDivider} />
+              <View style={styles.packageItem}>
+                <Text style={styles.packageTitle}>Gói 4 giờ (-15%)</Text>
+                <Text style={[styles.packagePrice, { color: colors.primary }]}>
+                  {formatVND(Math.round(minPrice * 4 * 0.85))}
+                </Text>
+              </View>
+              <View style={styles.packageDivider} />
+              <View style={styles.packageItem}>
+                <Text style={styles.packageTitle}>Gói 1 ngày (-25%)</Text>
+                <Text style={[styles.packagePrice, { color: "#EA580C" }]}>
+                  {formatVND(Math.round(minPrice * 8 * 0.75))}
+                </Text>
+              </View>
             </View>
 
             <Text style={styles.descriptionText}>{currentModel.description}</Text>
@@ -318,6 +356,72 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: colors.text,
     marginTop: 2,
+  },
+  featurePillsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 10,
+    flexWrap: "wrap",
+  },
+  featureGreenPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E8F7EE",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  featureGreenPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#008E44",
+    marginLeft: 4,
+  },
+  featureMutedPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  featureMutedPillText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#475569",
+    marginLeft: 4,
+  },
+  packagesCard: {
+    flexDirection: "row",
+    backgroundColor: "#F8FAF9",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    padding: 12,
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  packageItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  packageTitle: {
+    fontSize: 11,
+    color: colors.textMuted,
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  packagePrice: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  packageDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: "#CBD5E1",
   },
   priceRow: {
     flexDirection: "row",

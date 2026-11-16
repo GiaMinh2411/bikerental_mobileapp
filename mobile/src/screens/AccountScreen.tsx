@@ -90,6 +90,24 @@ export const AccountScreen: React.FC = () => {
             />
           </Card>
 
+          <Card style={{ marginTop: 16 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
+              <Ionicons name="business" size={20} color={colors.primary} />
+              <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginLeft: 8 }}>
+                Đối tác mở trạm Bike Rental
+              </Text>
+            </View>
+            <Text style={{ fontSize: 13, color: colors.textMuted, marginBottom: 12, lineHeight: 18 }}>
+              Hợp tác đặt trạm xe đạp tại quán cafe, khách sạn, toà nhà để gia tăng thu nhập từ 5-15 triệu/tháng.
+            </Text>
+            <Button
+              title="Đăng ký điểm trạm ngay"
+              variant="secondary"
+              icon="arrow-forward"
+              onPress={() => navigation.navigate("Partner")}
+            />
+          </Card>
+
           <Button
             title="Cài đặt và thông tin"
             variant="ghost"
@@ -167,6 +185,25 @@ export const AccountScreen: React.FC = () => {
             loading={isLoading}
             size="md"
             style={{ marginTop: 8 }}
+          />
+        </Card>
+
+        {/* PARTNER CARD */}
+        <Card style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
+            <Ionicons name="business" size={20} color={colors.primary} />
+            <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginLeft: 8 }}>
+              Hợp tác Điểm trạm Bike Rental
+            </Text>
+          </View>
+          <Text style={{ fontSize: 13, color: colors.textMuted, marginBottom: 12, lineHeight: 18 }}>
+            Đặt trạm xe đạp tại cơ sở của bạn để gia tăng thu nhập và nhận hoa hồng chia sẻ 15-25% mỗi tháng.
+          </Text>
+          <Button
+            title="Đăng ký điểm trạm đối tác"
+            variant="secondary"
+            icon="arrow-forward"
+            onPress={() => navigation.navigate("Partner")}
           />
         </Card>
 

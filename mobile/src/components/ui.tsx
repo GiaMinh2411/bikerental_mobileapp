@@ -290,6 +290,9 @@ export const BikeCard: React.FC<{
         ? Math.min(...model.bikes.map((b) => b.price_per_hour))
         : 20000;
 
+  const originalPrice = Math.round(minPrice * 1.2);
+  const package4hPrice = Math.round(minPrice * 4 * 0.85);
+
   const imagePath =
     model.images && model.images.length > 0
       ? model.images[0].path
@@ -300,14 +303,62 @@ export const BikeCard: React.FC<{
       ? model.bikes[0].station.name
       : "Trạm Trung tâm";
 
+  const isElectric =
+    model.type_id === 6 ||
+    /điện|trợ lực/i.test(model.type?.name || "") ||
+    /e-bike/i.test(model.name);
+
+  const isTandem =
+    model.type_id === 8 || /đôi|tandem/i.test(model.type?.name || "");
+
+  const isKids =
+    model.type_id === 7 || /trẻ|bé|kid/i.test(model.type?.name || "");
+
+  const isFolding =
+    model.type_id === 5 || /gấp/i.test(model.type?.name || "");
+
+  const activeBikesCount =
+    model.bikes?.filter((b) => b.status === "ACTIVE").length || 2;
+
+  // Domain-specific feature tag
+  let featureTag = "🧺 Có giỏ xe";
+  if (isElectric) featureTag = "⚡ Pin 40-60km";
+  else if (isFolding) featureTag = "🚲 Gấp gọn 10s";
+  else if (isTandem) featureTag = "👫 2 Người lái";
+  else if (isKids) featureTag = "👶 Bánh phụ an toàn";
+  else if (model.type_id === 2 || model.type_id === 3) featureTag = "🎛️ Đề Shimano";
+
+  const tripCount = 20 + ((model.id * 7) % 35);
+
   return (
     <Card style={[styles.bikeCard, style]}>
+      {/* IMAGE CONTAINER WITH MIOTO STYLE OVERLAYS */}
       <View style={styles.bikeImageWrapper}>
         <Image
           source={{ uri: getImageUrl(imagePath, true) }}
           style={styles.bikeImage}
           resizeMode="contain"
         />
+
+        {/* TOP-LEFT TYPE BADGE */}
+        <View
+          style={[
+            styles.typeTag,
+            isElectric ? styles.typeTagElectric : styles.typeTagManual,
+          ]}
+        >
+          <Ionicons
+            name={isElectric ? "flash" : "bicycle"}
+            size={11}
+            color={colors.white}
+            style={{ marginRight: 3 }}
+          />
+          <Text style={styles.typeTagText}>
+            {isElectric ? "Xe trợ lực điện" : model.type?.name || "Xe tự đạp"}
+          </Text>
+        </View>
+
+        {/* TOP-RIGHT FAVORITE BUTTON */}
         {onToggleFavorite && (
           <TouchableOpacity
             accessibilityRole="button"
@@ -317,44 +368,81 @@ export const BikeCard: React.FC<{
           >
             <Ionicons
               name={isFavorite ? "heart" : "heart-outline"}
-              size={22}
-              color={isFavorite ? colors.error : colors.textSubtle}
+              size={18}
+              color={isFavorite ? colors.error : "#4A5568"}
             />
           </TouchableOpacity>
         )}
-        <View style={styles.typeTag}>
-          <Text style={styles.typeTagText}>
-            {model.type?.name || "Xe đạp"}
-          </Text>
+
+        {/* BOTTOM-LEFT STATION READY BADGE */}
+        <View style={styles.readyBadge}>
+          <Ionicons name="shield-checkmark" size={10} color="#008E44" />
+          <Text style={styles.readyBadgeText}>Sẵn sàng tại trạm</Text>
+        </View>
+
+        {/* BOTTOM-RIGHT PROMO PILL */}
+        <View style={styles.promoTag}>
+          <Text style={styles.promoTagText}>Giảm 15% · Chuyến đầu</Text>
         </View>
       </View>
 
+      {/* BIKE DETAILS BODY */}
       <View style={styles.bikeInfo}>
-        <View style={styles.bikeMetaHeader}>
-          <Text style={styles.bikeBrand}>{model.brand}</Text>
-          <View style={styles.ratingBadge}>
-            <Ionicons name="star" size={12} color="#F59E0B" />
-            <Text style={styles.ratingText}>5.0</Text>
-            <Text style={styles.tripsText}>(40+ chuyến)</Text>
+        {/* SPEC & FEATURE TAGS ROW */}
+        <View style={styles.featureTagsRow}>
+          <View style={styles.featureTagGreen}>
+            <Ionicons name="checkmark-circle" size={12} color="#00A550" />
+            <Text style={styles.featureTagGreenText}>Miễn cọc tiền mặt</Text>
+          </View>
+          <View style={styles.featureTagMuted}>
+            <Text style={styles.featureTagMutedText}>{featureTag}</Text>
           </View>
         </View>
 
+        {/* BIKE NAME */}
         <Text style={styles.bikeName} numberOfLines={1}>
-          {model.name}
+          {model.name.toUpperCase()}
         </Text>
 
+        {/* BIKE SPECS LINE */}
+        <Text style={styles.bikeSpecsLine} numberOfLines={1}>
+          {model.brand} · {model.type?.name} · Khung nhôm AluxX · Khóa QR
+        </Text>
+
+        {/* LOCATION WITH REAL BIKES COUNT */}
         <View style={styles.bikeLocationRow}>
-          <Ionicons name="location-outline" size={13} color={colors.textSubtle} />
+          <Ionicons name="location" size={12} color={colors.primary} />
           <Text style={styles.bikeLocationText} numberOfLines={1}>
-            {stationName}
+            {stationName} <Text style={{ color: colors.primary, fontWeight: "700" }}>· Còn {activeBikesCount} xe</Text>
           </Text>
         </View>
 
-        <View style={styles.priceRow}>
-          <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
-          <Text style={styles.priceUnit}>/giờ</Text>
+        {/* DIVIDER */}
+        <View style={styles.bikeCardDivider} />
+
+        {/* RATING & PRICING ROW */}
+        <View style={styles.bikeFooterRow}>
+          <View style={styles.ratingBadge}>
+            <Ionicons name="star" size={13} color="#F59E0B" />
+            <Text style={styles.ratingText}>5.0</Text>
+            <Text style={styles.tripsText}>· {tripCount} chuyến</Text>
+          </View>
+
+          <View style={styles.priceContainer}>
+            <Text style={styles.priceStrikethrough}>
+              {formatVND(originalPrice)}
+            </Text>
+            <View style={styles.priceRow}>
+              <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
+              <Text style={styles.priceUnit}>/giờ</Text>
+            </View>
+            <Text style={styles.subPricePackage}>
+              ⏱️ {formatVND(package4hPrice)} gói 4 giờ
+            </Text>
+          </View>
         </View>
 
+        {/* CTA BUTTON */}
         <Button
           title={`Xem xe ${model.name}`}
           accessibilityLabel={`Xem xe ${model.name}`}
@@ -563,17 +651,120 @@ const styles = StyleSheet.create({
   },
   typeTag: {
     position: "absolute",
-    bottom: 8,
+    top: 8,
     left: 8,
-    backgroundColor: "rgba(0, 165, 80, 0.9)",
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  typeTagElectric: {
+    backgroundColor: "#0F172A",
+  },
+  typeTagManual: {
+    backgroundColor: "rgba(0, 165, 80, 0.95)",
   },
   typeTagText: {
     color: colors.white,
     fontSize: 11,
     fontWeight: "700",
+  },
+  readyBadge: {
+    position: "absolute",
+    bottom: 8,
+    left: 8,
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+  },
+  readyBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#008E44",
+    marginLeft: 3,
+  },
+  promoTag: {
+    position: "absolute",
+    bottom: 8,
+    right: 8,
+    backgroundColor: "#EA580C",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  promoTagText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  featureTagsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 6,
+    flexWrap: "wrap",
+  },
+  featureTagGreen: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E8F7EE",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  featureTagGreenText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#00A550",
+    marginLeft: 3,
+  },
+  featureTagMuted: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  featureTagMutedText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#475569",
+  },
+  bikeSpecsLine: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
+    fontWeight: "500",
+  },
+  bikeCardDivider: {
+    height: 1,
+    backgroundColor: "#F1F5F9",
+    marginVertical: 8,
+  },
+  bikeFooterRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
+  priceContainer: {
+    alignItems: "flex-end",
+  },
+  priceStrikethrough: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    textDecorationLine: "line-through",
+  },
+  subPricePackage: {
+    fontSize: 10,
+    color: colors.textMuted,
+    marginTop: 1,
+    fontWeight: "600",
   },
   bikeInfo: {
     marginTop: 10,

@@ -23,6 +23,7 @@ import { FavoritesScreen } from "../screens/FavoritesScreen";
 import { AdviceScreen } from "../screens/AdviceScreen";
 import { AccountScreen } from "../screens/AccountScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
+import { PartnerScreen } from "../screens/PartnerScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -197,6 +198,11 @@ export function RootNavigator() {
           name="Settings"
           component={SettingsScreen}
           options={{ title: "Cài đặt & Thông tin" }}
+        />
+        <Stack.Screen
+          name="Partner"
+          component={PartnerScreen}
+          options={{ title: "Hợp tác mở trạm xe đạp" }}
         />
       </Stack.Navigator>
     </NavigationContainer>
