@@ -34,7 +34,7 @@ export const HomeScreen: React.FC = () => {
     "self"
   );
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
-  const [selectedStationIndex, setSelectedStationIndex] = useState(0);
+  const [selectedStationIndex, setSelectedStationIndex] = useState(-1);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -58,13 +58,19 @@ export const HomeScreen: React.FC = () => {
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
   const currentStationName =
-    stations.length > 0
-      ? stations[selectedStationIndex % stations.length]?.name
-      : "TP. Hồ Chí Minh (6 trạm)";
+    selectedStationIndex === -1 || stations.length === 0
+      ? "TP. Hồ Chí Minh (Tất cả trạm)"
+      : stations[selectedStationIndex % stations.length]?.name;
 
   const toggleStation = () => {
     if (stations.length > 0) {
-      setSelectedStationIndex((prev) => (prev + 1) % stations.length);
+      if (selectedStationIndex === -1) {
+        setSelectedStationIndex(0);
+      } else if (selectedStationIndex === stations.length - 1) {
+        setSelectedStationIndex(-1); // cycle back to all stations
+      } else {
+        setSelectedStationIndex((prev) => prev + 1);
+      }
     }
   };
 
@@ -233,11 +239,17 @@ export const HomeScreen: React.FC = () => {
               </View>
 
               {/* SEARCH BOX TABS */}
-              <View style={styles.searchTabsRow}>
+              <View
+                style={[
+                  styles.searchTabsRow,
+                  width < 768 && { width: "100%", alignSelf: "center", gap: 4 },
+                ]}
+              >
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={[
                     styles.searchTab,
+                    width < 768 && { flex: 1, paddingHorizontal: 6 },
                     activeRentalTab === "self" && styles.searchTabActive,
                   ]}
                   onPress={() => setActiveRentalTab("self")}
@@ -263,6 +275,7 @@ export const HomeScreen: React.FC = () => {
                   accessibilityRole="button"
                   style={[
                     styles.searchTab,
+                    width < 768 && { flex: 1, paddingHorizontal: 6 },
                     activeRentalTab === "electric" && styles.searchTabActive,
                   ]}
                   onPress={() => setActiveRentalTab("electric")}
@@ -282,8 +295,9 @@ export const HomeScreen: React.FC = () => {
                       activeRentalTab === "electric" &&
                         styles.searchTabTextActive,
                     ]}
+                    numberOfLines={1}
                   >
-                    Xe trợ lực điện
+                    {width < 400 ? "Trợ lực điện" : "Xe trợ lực điện"}
                   </Text>
                 </TouchableOpacity>
 
@@ -291,6 +305,7 @@ export const HomeScreen: React.FC = () => {
                   accessibilityRole="button"
                   style={[
                     styles.searchTab,
+                    width < 768 && { flex: 1, paddingHorizontal: 6 },
                     activeRentalTab === "ai" && styles.searchTabActive,
                   ]}
                   onPress={() => {
@@ -310,6 +325,7 @@ export const HomeScreen: React.FC = () => {
                       styles.searchTabText,
                       activeRentalTab === "ai" && styles.searchTabTextActive,
                     ]}
+                    numberOfLines={1}
                   >
                     Tư vấn AI
                   </Text>
@@ -389,7 +405,7 @@ export const HomeScreen: React.FC = () => {
                           selectedType:
                             activeRentalTab === "electric" ? 6 : undefined,
                           selectedStation:
-                            stations.length > 0
+                            selectedStationIndex >= 0 && stations.length > 0
                               ? stations[selectedStationIndex % stations.length]?.id
                               : undefined,
                         })
@@ -1107,17 +1123,19 @@ const styles = StyleSheet.create({
   },
   searchTabsRow: {
     flexDirection: "row",
-    alignSelf: "center",
+    alignSelf: "flex-start",
     marginBottom: -1,
     zIndex: 10,
-    gap: 4,
+    gap: 6,
+    maxWidth: 960,
   },
   searchTab: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "rgba(255, 255, 255, 0.95)",
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
     gap: 6,

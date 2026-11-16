@@ -55,9 +55,9 @@ function MainTabs() {
           backgroundColor: colors.white,
           borderTopColor: "#EAEFEA",
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 10,
-          paddingTop: 8,
+          height: 60,
+          paddingBottom: 6,
+          paddingTop: 6,
           shadowColor: "#000",
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.03,
@@ -65,22 +65,11 @@ function MainTabs() {
           elevation: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: "700",
+          marginBottom: 2,
         },
-        headerStyle: {
-          backgroundColor: colors.white,
-          elevation: 0,
-          shadowOpacity: 0,
-          borderBottomWidth: 1,
-          borderBottomColor: "#F0F4F1",
-        },
-        headerTitleStyle: {
-          fontWeight: "800",
-          fontSize: 17,
-          color: colors.text,
-        },
-        headerTintColor: colors.primary,
+        headerShown: false,
       })}
     >
       <Tab.Screen
@@ -157,7 +146,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="ModelsTab"
           component={ModelsScreen}
-          options={{ title: "Danh sách xe đạp" }}
+          options={{ headerShown: false, title: "Danh sách xe đạp" }}
         />
         <Stack.Screen
           name="StationsTab"

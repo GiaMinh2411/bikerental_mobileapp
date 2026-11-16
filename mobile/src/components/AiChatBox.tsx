@@ -444,7 +444,9 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
             isLoading && styles.sendBtnDisabled,
           ]}
         >
-          <Text style={styles.sendBtnText}>Tìm xe phù hợp</Text>
+          <Text style={styles.sendBtnText}>
+            {isMobile ? "Tìm xe" : "Tìm xe phù hợp"}
+          </Text>
           <Ionicons
             name="sparkles"
             size={14}
