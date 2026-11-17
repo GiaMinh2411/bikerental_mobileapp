@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ImageBackground,
   Image,
+  Modal,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,6 +38,31 @@ export const HomeScreen: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [selectedStationIndex, setSelectedStationIndex] = useState(-1);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+
+  // Mioto-style Modals
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [isTimeModalOpen, setIsTimeModalOpen] = useState(false);
+  const [isStationPickerDropdownOpen, setIsStationPickerDropdownOpen] = useState(false);
+
+  // Preference filters in Location Modal (matching Image 1)
+  const [selectedDemand, setSelectedDemand] = useState<string | null>(null);
+  const [selectedTrend, setSelectedTrend] = useState<string | null>(null);
+  const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
+
+  // Time filters in Time Modal (matching Image 2)
+  const [timeRentalMode, setTimeRentalMode] = useState<"day" | "hour">("day");
+  const [calStartMonth, setCalStartMonth] = useState<number>(11);
+  const [calStartDay, setCalStartDay] = useState<number>(17);
+  const [calEndMonth, setCalEndMonth] = useState<number>(11);
+  const [calEndDay, setCalEndDay] = useState<number>(18);
+  const [mobileViewMonth, setMobileViewMonth] = useState<number>(11);
+  const [pickupHour, setPickupHour] = useState<string>("21:00");
+  const [returnHour, setReturnHour] = useState<string>("20:00");
+  const [isPickupHourDropdownOpen, setIsPickupHourDropdownOpen] = useState(false);
+  const [isReturnHourDropdownOpen, setIsReturnHourDropdownOpen] = useState(false);
+  const [rentalTimeDisplay, setRentalTimeDisplay] = useState<string>(
+    "21:00 17/11 - 20:00 18/11 (1 ngày)"
+  );
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -79,6 +105,107 @@ export const HomeScreen: React.FC = () => {
       } else {
         setSelectedStationIndex((prev) => prev + 1);
       }
+    }
+  };
+
+  const getDayOfWeekName = (month: number, day: number) => {
+    const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    if (month === 11) {
+      const idx = (6 + (day - 1)) % 7;
+      return weekdays[idx];
+    } else {
+      const idx = (1 + (day - 1)) % 7;
+      return weekdays[idx];
+    }
+  };
+
+  const getDurationText = () => {
+    if (timeRentalMode === "day") {
+      let diffDays = 0;
+      if (calEndMonth === calStartMonth) {
+        diffDays = Math.max(1, calEndDay - calStartDay);
+      } else {
+        diffDays = (30 - calStartDay) + calEndDay;
+      }
+      return `${diffDays} ngày`;
+    } else {
+      const pickH = parseInt(pickupHour.split(":")[0], 10);
+      const retH = parseInt(returnHour.split(":")[0], 10);
+      const diffHours = Math.max(1, retH >= pickH ? retH - pickH : 24 - pickH + retH);
+      return `${diffHours} giờ`;
+    }
+  };
+
+  const getSummaryText = () => {
+    const startWd = getDayOfWeekName(calStartMonth, calStartDay);
+    const endWd = getDayOfWeekName(calEndMonth, calEndDay);
+    if (timeRentalMode === "day") {
+      return `${pickupHour} ${startWd}, ${calStartDay}/${calStartMonth} - ${returnHour} ${endWd}, ${calEndDay}/${calEndMonth}`;
+    } else {
+      return `${pickupHour} - ${returnHour} ${startWd}, ${calStartDay}/${calStartMonth}`;
+    }
+  };
+
+  const handleDayClick = (month: number, day: number) => {
+    const clickedVal = month * 100 + day;
+    const startVal = calStartMonth * 100 + calStartDay;
+    if (timeRentalMode === "day") {
+      if (clickedVal <= startVal) {
+        setCalStartMonth(month);
+        setCalStartDay(day);
+        if (month === 11 && day === 30) {
+          setCalEndMonth(12);
+          setCalEndDay(1);
+        } else {
+          setCalEndMonth(month);
+          setCalEndDay(day + 1);
+        }
+      } else {
+        setCalEndMonth(month);
+        setCalEndDay(day);
+      }
+    } else {
+      setCalStartMonth(month);
+      setCalStartDay(day);
+      setCalEndMonth(month);
+      setCalEndDay(day);
+    }
+  };
+
+  const handleApplyLocationSearch = () => {
+    setIsLocationModalOpen(false);
+    let typeId: number | undefined;
+    if (selectedDemand === "ghế trẻ em") typeId = 7;
+    else if (selectedDemand === "thể thao") typeId = 3;
+    else if (selectedDemand === "địa hình") typeId = 2;
+    else if (selectedDemand === "cặp đôi") typeId = 8;
+    else if (selectedDemand === "cắm trại") typeId = 4;
+    else if (selectedDemand === "dạo phố" || selectedDemand === "công việc") typeId = 1;
+
+    if (selectedTrend === "xe điện") typeId = 6;
+    else if (selectedTrend === "xe hybrid" || selectedTrend === "xe thể thao") typeId = 3;
+
+    navigation.navigate("ModelsTab", {
+      category:
+        selectedTrend === "xe điện" || activeRentalTab === "electric"
+          ? "electric"
+          : "self",
+      selectedType: typeId || (activeRentalTab === "electric" ? 6 : undefined),
+      selectedStation:
+        selectedStationIndex >= 0 && stations.length > 0
+          ? stations[selectedStationIndex % stations.length]?.id
+          : undefined,
+    });
+  };
+
+  const handleApplyTimeSelection = () => {
+    setIsTimeModalOpen(false);
+    if (timeRentalMode === "day") {
+      setRentalTimeDisplay(
+        `${pickupHour} ${calStartDay}/${calStartMonth} - ${returnHour} ${calEndDay}/${calEndMonth} (${getDurationText()})`
+      );
+    } else {
+      setRentalTimeDisplay(`Hôm nay: ${pickupHour} - ${returnHour} (${getDurationText()})`);
     }
   };
 
@@ -499,7 +626,7 @@ export const HomeScreen: React.FC = () => {
                       styles.searchField,
                       !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
                     ]}
-                    onPress={toggleStation}
+                    onPress={() => setIsLocationModalOpen(true)}
                   >
                     <View style={styles.fieldIcon}>
                       <Ionicons
@@ -509,15 +636,15 @@ export const HomeScreen: React.FC = () => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.fieldLabel}>Địa điểm nhận xe (Bấm đổi)</Text>
+                      <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
                       <Text style={styles.fieldValue} numberOfLines={1}>
-                        {currentStationName}
+                        {selectedStationIndex === -1 ? "TP. Hồ Chí Minh" : currentStationName}
                       </Text>
                     </View>
                     <Ionicons
-                      name="swap-horizontal"
+                      name="chevron-down"
                       size={18}
-                      color={colors.primary}
+                      color="#64748B"
                     />
                   </TouchableOpacity>
 
@@ -534,7 +661,7 @@ export const HomeScreen: React.FC = () => {
                       styles.searchField,
                       !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
                     ]}
-                    onPress={() => navigation.navigate("ModelsTab")}
+                    onPress={() => setIsTimeModalOpen(true)}
                   >
                     <View style={styles.fieldIcon}>
                       <Ionicons
@@ -546,7 +673,7 @@ export const HomeScreen: React.FC = () => {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.fieldLabel}>Thời gian thuê</Text>
                       <Text style={styles.fieldValue} numberOfLines={1}>
-                        Hôm nay: 08:00 - 18:00 (Theo giờ)
+                        {rentalTimeDisplay}
                       </Text>
                     </View>
                     <Ionicons
@@ -1332,6 +1459,658 @@ export const HomeScreen: React.FC = () => {
       onClose={() => setIsAiChatOpen(false)}
       mode="floating"
     />
+
+    {/* MIOTO-STYLE MODAL 1: TÌM KIẾM ĐỊA ĐIỂM & NHU CẦU */}
+    <Modal
+      visible={isLocationModalOpen}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setIsLocationModalOpen(false)}
+    >
+      <View style={styles.miotoModalBackdrop}>
+        <View style={styles.miotoSearchModalCard}>
+          {/* HEADER */}
+          <View style={styles.miotoModalHeader}>
+            <Text style={styles.miotoModalTitle}>Tìm kiếm</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setIsLocationModalOpen(false)}
+              style={styles.miotoModalCloseBtn}
+            >
+              <Ionicons name="close" size={20} color="#475569" />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
+            {/* 1. LOCATION DROPDOWN */}
+            <View style={styles.miotoSectionBlock}>
+              <View style={styles.miotoSectionLabelRow}>
+                <Ionicons name="location" size={17} color="#0F172A" />
+                <Text style={styles.miotoSectionLabel}>Địa điểm</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.miotoSelectTrigger}
+                onPress={() => setIsStationPickerDropdownOpen(!isStationPickerDropdownOpen)}
+              >
+                <Text style={styles.miotoSelectTriggerText}>{currentStationName}</Text>
+                <Ionicons
+                  name={isStationPickerDropdownOpen ? "chevron-up" : "chevron-down"}
+                  size={18}
+                  color="#64748B"
+                />
+              </TouchableOpacity>
+
+              {isStationPickerDropdownOpen && (
+                <View style={styles.miotoDropdownList}>
+                  <TouchableOpacity
+                    style={[
+                      styles.miotoDropdownItem,
+                      selectedStationIndex === -1 && styles.miotoDropdownItemActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedStationIndex(-1);
+                      setIsStationPickerDropdownOpen(false);
+                    }}
+                  >
+                    <Ionicons
+                      name="business"
+                      size={16}
+                      color={selectedStationIndex === -1 ? colors.primary : "#64748B"}
+                    />
+                    <Text
+                      style={[
+                        styles.miotoDropdownItemText,
+                        selectedStationIndex === -1 && styles.miotoDropdownItemTextActive,
+                      ]}
+                    >
+                      TP. Hồ Chí Minh (Tất cả trạm)
+                    </Text>
+                  </TouchableOpacity>
+
+                  {stations.map((st, idx) => (
+                    <TouchableOpacity
+                      key={st.id}
+                      style={[
+                        styles.miotoDropdownItem,
+                        selectedStationIndex === idx && styles.miotoDropdownItemActive,
+                      ]}
+                      onPress={() => {
+                        setSelectedStationIndex(idx);
+                        setIsStationPickerDropdownOpen(false);
+                      }}
+                    >
+                      <Ionicons
+                        name="location-sharp"
+                        size={16}
+                        color={selectedStationIndex === idx ? colors.primary : "#64748B"}
+                      />
+                      <Text
+                        style={[
+                          styles.miotoDropdownItemText,
+                          selectedStationIndex === idx && styles.miotoDropdownItemTextActive,
+                        ]}
+                      >
+                        {st.name} ({st.address.includes("Quận 1") ? "Quận 1" : st.address.includes("Quận 4") ? "Quận 4" : st.address.includes("Quận 7") ? "Quận 7" : "Gò Vấp"})
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+
+            <View style={styles.miotoModalDivider} />
+
+            {/* 2. THEO NHU CẦU */}
+            <View style={styles.miotoSectionBlock}>
+              <View style={styles.miotoSectionLabelRow}>
+                <Ionicons name="bicycle" size={17} color="#0F172A" />
+                <Text style={styles.miotoSectionLabel}>Theo nhu cầu</Text>
+              </View>
+              <View style={styles.miotoChipsWrap}>
+                {[
+                  { id: "ghế trẻ em", label: "Ghế trẻ em", isHot: true, icon: "happy-outline" },
+                  { id: "dạo phố", label: "Di chuyển mở rộng", isHot: true, icon: "map-outline" },
+                  { id: "lái mới", label: "Lái mới", icon: "shield-checkmark-outline" },
+                  { id: "công việc", label: "Công việc, đi lại", icon: "briefcase-outline" },
+                  { id: "gia đình", label: "Gia đình", icon: "people-outline" },
+                  { id: "cắm trại", label: "Cắm trại, chở đồ", icon: "bonfire-outline" },
+                  { id: "nhóm bạn", label: "Nhóm bạn", icon: "people-circle-outline" },
+                  { id: "cặp đôi", label: "Tiếp khách, dự tiệc", icon: "wine-outline" },
+                ].map((chip) => {
+                  const isSelected = selectedDemand === chip.id;
+                  return (
+                    <TouchableOpacity
+                      key={chip.id}
+                      style={[
+                        styles.miotoChip,
+                        isSelected && styles.miotoChipActive,
+                      ]}
+                      onPress={() => setSelectedDemand(isSelected ? null : chip.id)}
+                    >
+                      {chip.isHot && (
+                        <View style={styles.hotBadge}>
+                          <Text style={styles.hotBadgeText}>HOT</Text>
+                        </View>
+                      )}
+                      {chip.icon && (
+                        <Ionicons
+                          name={chip.icon as any}
+                          size={14}
+                          color={isSelected ? colors.primary : "#64748B"}
+                          style={{ marginRight: 4 }}
+                        />
+                      )}
+                      <Text
+                        style={[
+                          styles.miotoChipText,
+                          isSelected && styles.miotoChipTextActive,
+                        ]}
+                      >
+                        {chip.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={styles.miotoModalDivider} />
+
+            {/* 3. THEO XU HƯỚNG */}
+            <View style={styles.miotoSectionBlock}>
+              <View style={styles.miotoSectionLabelRow}>
+                <Ionicons name="trending-up" size={17} color="#0F172A" />
+                <Text style={styles.miotoSectionLabel}>Theo xu hướng</Text>
+              </View>
+              <View style={styles.miotoChipsWrap}>
+                {[
+                  { id: "xe điện", icon: "flash-outline", label: "Xe điện" },
+                  { id: "xe hybrid", icon: "git-merge-outline", label: "Xe hybrid" },
+                  { id: "xe thể thao", icon: "speedometer-outline", label: "Xe thể thao" },
+                ].map((chip) => {
+                  const isSelected = selectedTrend === chip.id;
+                  return (
+                    <TouchableOpacity
+                      key={chip.id}
+                      style={[
+                        styles.miotoChip,
+                        isSelected && styles.miotoChipActive,
+                      ]}
+                      onPress={() => setSelectedTrend(isSelected ? null : chip.id)}
+                    >
+                      <Ionicons
+                        name={chip.icon as any}
+                        size={14}
+                        color={isSelected ? colors.primary : "#64748B"}
+                        style={{ marginRight: 4 }}
+                      />
+                      <Text
+                        style={[
+                          styles.miotoChipText,
+                          isSelected && styles.miotoChipTextActive,
+                        ]}
+                      >
+                        {chip.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={styles.miotoModalDivider} />
+
+            {/* 4. THEO NGÂN SÁCH */}
+            <View style={styles.miotoSectionBlock}>
+              <View style={styles.miotoSectionLabelRow}>
+                <Ionicons name="wallet-outline" size={17} color="#0F172A" />
+                <Text style={styles.miotoSectionLabel}>Theo ngân sách</Text>
+              </View>
+              <View style={styles.miotoChipsWrap}>
+                {[
+                  { id: "giá rẻ", label: "Giá rẻ" },
+                  { id: "tiết kiệm", label: "Tiết kiệm" },
+                ].map((chip) => {
+                  const isSelected = selectedBudget === chip.id;
+                  return (
+                    <TouchableOpacity
+                      key={chip.id}
+                      style={[
+                        styles.miotoChip,
+                        isSelected && styles.miotoChipActive,
+                      ]}
+                      onPress={() => setSelectedBudget(isSelected ? null : chip.id)}
+                    >
+                      <Ionicons
+                        name="pricetag-outline"
+                        size={13}
+                        color={isSelected ? colors.primary : "#64748B"}
+                        style={{ marginRight: 4 }}
+                      />
+                      <Text
+                        style={[
+                          styles.miotoChipText,
+                          isSelected && styles.miotoChipTextActive,
+                        ]}
+                      >
+                        {chip.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          </ScrollView>
+
+          {/* FOOTER ACTIONS */}
+          <View style={styles.miotoModalFooter}>
+            <TouchableOpacity
+              style={styles.miotoSubmitBtn}
+              onPress={handleApplyLocationSearch}
+            >
+              <Text style={styles.miotoSubmitBtnText}>Tìm xe</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+
+    {/* MIOTO-STYLE MODAL 2: THỜI GIAN THUÊ XE */}
+    <Modal
+      visible={isTimeModalOpen}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setIsTimeModalOpen(false)}
+    >
+      <View style={styles.miotoModalBackdrop}>
+        <View style={styles.miotoTimeModalCard}>
+          {/* HEADER */}
+          <View style={styles.miotoModalHeader}>
+            <Text style={styles.miotoModalTitle}>Thời gian</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setIsTimeModalOpen(false)}
+              style={styles.miotoModalCloseBtn}
+            >
+              <Ionicons name="close" size={20} color="#475569" />
+            </TouchableOpacity>
+          </View>
+
+          {/* TABS: THUÊ NGÀY / THUÊ GIỜ */}
+          <View style={styles.miotoTimeTabsRow}>
+            <TouchableOpacity
+              style={[
+                styles.miotoTimeTab,
+                timeRentalMode === "day" && styles.miotoTimeTabActive,
+              ]}
+              onPress={() => {
+                setTimeRentalMode("day");
+                if (calEndDay <= calStartDay) setCalEndDay(calStartDay + 1);
+              }}
+            >
+              <Text
+                style={[
+                  styles.miotoTimeTabText,
+                  timeRentalMode === "day" && styles.miotoTimeTabTextActive,
+                ]}
+              >
+                Thuê ngày
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.miotoTimeTab,
+                timeRentalMode === "hour" && styles.miotoTimeTabActive,
+              ]}
+              onPress={() => {
+                setTimeRentalMode("hour");
+                setCalEndDay(calStartDay);
+              }}
+            >
+              <Text
+                style={[
+                  styles.miotoTimeTabText,
+                  timeRentalMode === "hour" && styles.miotoTimeTabTextActive,
+                ]}
+              >
+                Thuê giờ
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
+            {/* CALENDAR SECTION */}
+            <View style={styles.miotoCalendarWrapper}>
+              {/* MONTH HEADER */}
+              <View style={styles.miotoMonthHeader}>
+                <TouchableOpacity
+                  style={styles.monthNavBtn}
+                  disabled={!isDesktop && mobileViewMonth === 11}
+                  onPress={() => {
+                    if (!isDesktop) setMobileViewMonth(11);
+                  }}
+                >
+                  <Ionicons
+                    name="chevron-back"
+                    size={16}
+                    color={!isDesktop && mobileViewMonth === 11 ? "#CBD5E1" : "#0F172A"}
+                  />
+                </TouchableOpacity>
+
+                <View style={styles.monthHeaderTitlesRow}>
+                  {isDesktop ? (
+                    <>
+                      <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
+                        Tháng 11
+                      </Text>
+                      <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
+                        Tháng 12
+                      </Text>
+                    </>
+                  ) : (
+                    <Text style={styles.monthTitle}>
+                      {mobileViewMonth === 11 ? "Tháng 11" : "Tháng 12"}
+                    </Text>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  style={styles.monthNavBtn}
+                  disabled={!isDesktop && mobileViewMonth === 12}
+                  onPress={() => {
+                    if (!isDesktop) setMobileViewMonth(12);
+                  }}
+                >
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={!isDesktop && mobileViewMonth === 12 ? "#CBD5E1" : "#0F172A"}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* DUAL CALENDARS */}
+              <View style={[styles.dualCalendarContainer, !isDesktop && styles.singleCalendarContainer]}>
+                {/* MONTH 1: THÁNG 11 */}
+                {(isDesktop || mobileViewMonth === 11) && (
+                  <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                    <View style={styles.weekdaysRow}>
+                      {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
+                        <Text key={`nov-w-${i}`} style={styles.weekdayText}>
+                          {w}
+                        </Text>
+                      ))}
+                    </View>
+
+                    <View style={styles.datesGrid}>
+                      {[null, null, null, null, null, null].map((_, i) => (
+                        <View key={`nov-empty-${i}`} style={styles.calendarCell} />
+                      ))}
+
+                      {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
+                        const val = 1100 + day;
+                        const startVal = calStartMonth * 100 + calStartDay;
+                        const endVal = calEndMonth * 100 + calEndDay;
+                        const isStart = val === startVal;
+                        const isEnd = val === endVal;
+                        const isInRange =
+                          timeRentalMode === "day" && val > startVal && val < endVal;
+                        const isPast = day < 17;
+                        const isHoliday = day === 24;
+
+                        return (
+                          <TouchableOpacity
+                            key={`nov-day-${day}`}
+                            disabled={isPast}
+                            style={[
+                              styles.calendarCell,
+                              isInRange && styles.cellInRange,
+                              isStart && styles.cellStart,
+                              isEnd && styles.cellEnd,
+                            ]}
+                            onPress={() => handleDayClick(11, day)}
+                          >
+                            <View
+                              style={[
+                                styles.dayCircle,
+                                (isStart || isEnd) && styles.dayCircleActive,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.dayNumberText,
+                                  isPast && styles.dayNumberPast,
+                                  isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
+                                  (isStart || isEnd) && styles.dayNumberActive,
+                                ]}
+                              >
+                                {day}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
+
+                {/* MONTH 2: THÁNG 12 */}
+                {(isDesktop || mobileViewMonth === 12) && (
+                  <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                    <View style={styles.weekdaysRow}>
+                      {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
+                        <Text key={`dec-w-${i}`} style={styles.weekdayText}>
+                          {w}
+                        </Text>
+                      ))}
+                    </View>
+
+                    <View style={styles.datesGrid}>
+                      {[null].map((_, i) => (
+                        <View key={`dec-empty-${i}`} style={styles.calendarCell} />
+                      ))}
+
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                        const val = 1200 + day;
+                        const startVal = calStartMonth * 100 + calStartDay;
+                        const endVal = calEndMonth * 100 + calEndDay;
+                        const isStart = val === startVal;
+                        const isEnd = val === endVal;
+                        const isInRange =
+                          timeRentalMode === "day" && val > startVal && val < endVal;
+                        const isHoliday = day === 24 || day === 25;
+
+                        return (
+                          <TouchableOpacity
+                            key={`dec-day-${day}`}
+                            style={[
+                              styles.calendarCell,
+                              isInRange && styles.cellInRange,
+                              isStart && styles.cellStart,
+                              isEnd && styles.cellEnd,
+                            ]}
+                            onPress={() => handleDayClick(12, day)}
+                          >
+                            <View
+                              style={[
+                                styles.dayCircle,
+                                (isStart || isEnd) && styles.dayCircleActive,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.dayNumberText,
+                                  isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
+                                  (isStart || isEnd) && styles.dayNumberActive,
+                                ]}
+                              >
+                                {day}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
+              </View>
+
+              {/* HOLIDAY NOTES */}
+              <View style={styles.holidayNotesRow}>
+                <Text style={styles.holidayNoteItem}>• 24/11: Ngày Văn Hóa Việt Nam</Text>
+                <Text style={styles.holidayNoteItem}>• 24/12: Lễ Giáng sinh</Text>
+                <Text style={styles.holidayNoteItem}>• 25/12: Lễ Giáng sinh</Text>
+              </View>
+            </View>
+
+            {/* TIME DROPDOWNS ROW */}
+            <View style={styles.timeDropdownsContainer}>
+              {/* PICKUP HOUR */}
+              <View style={styles.timeDropdownBlock}>
+                <Text style={styles.timeDropdownLabel}>Nhận xe</Text>
+                <TouchableOpacity
+                  style={styles.timeBox}
+                  onPress={() => {
+                    setIsPickupHourDropdownOpen(!isPickupHourDropdownOpen);
+                    setIsReturnHourDropdownOpen(false);
+                  }}
+                >
+                  <Text style={styles.timeBoxText}>{pickupHour}</Text>
+                  <Ionicons name="chevron-down" size={16} color="#64748B" />
+                </TouchableOpacity>
+
+                {isPickupHourDropdownOpen && (
+                  <View style={styles.hoursDropdownList}>
+                    {[
+                      "06:00",
+                      "07:00",
+                      "08:00",
+                      "09:00",
+                      "10:00",
+                      "11:00",
+                      "12:00",
+                      "13:00",
+                      "14:00",
+                      "15:00",
+                      "16:00",
+                      "17:00",
+                      "18:00",
+                      "19:00",
+                      "20:00",
+                      "21:00",
+                      "22:00",
+                    ].map((h) => (
+                      <TouchableOpacity
+                        key={`p-${h}`}
+                        style={styles.hourItem}
+                        onPress={() => {
+                          setPickupHour(h);
+                          setIsPickupHourDropdownOpen(false);
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.hourItemText,
+                            pickupHour === h && styles.hourItemTextActive,
+                          ]}
+                        >
+                          {h}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </View>
+
+              {/* ARROW */}
+              <View style={styles.timeArrowCircle}>
+                <Ionicons name="arrow-forward" size={16} color="#94A3B8" />
+              </View>
+
+              {/* RETURN HOUR */}
+              <View style={styles.timeDropdownBlock}>
+                <Text style={styles.timeDropdownLabel}>Trả xe</Text>
+                <TouchableOpacity
+                  style={styles.timeBox}
+                  onPress={() => {
+                    setIsReturnHourDropdownOpen(!isReturnHourDropdownOpen);
+                    setIsPickupHourDropdownOpen(false);
+                  }}
+                >
+                  <Text style={styles.timeBoxText}>{returnHour}</Text>
+                  <Ionicons name="chevron-down" size={16} color="#64748B" />
+                </TouchableOpacity>
+
+                {isReturnHourDropdownOpen && (
+                  <View style={styles.hoursDropdownList}>
+                    {[
+                      "06:00",
+                      "07:00",
+                      "08:00",
+                      "09:00",
+                      "10:00",
+                      "11:00",
+                      "12:00",
+                      "13:00",
+                      "14:00",
+                      "15:00",
+                      "16:00",
+                      "17:00",
+                      "18:00",
+                      "19:00",
+                      "20:00",
+                      "21:00",
+                      "22:00",
+                    ].map((h) => (
+                      <TouchableOpacity
+                        key={`r-${h}`}
+                        style={styles.hourItem}
+                        onPress={() => {
+                          setReturnHour(h);
+                          setIsReturnHourDropdownOpen(false);
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.hourItemText,
+                            returnHour === h && styles.hourItemTextActive,
+                          ]}
+                        >
+                          {h}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </View>
+            </View>
+          </ScrollView>
+
+          {/* BOTTOM FOOTER */}
+          <View style={styles.miotoTimeFooter}>
+            <View style={styles.timeSummaryLeft}>
+              <Text style={styles.timeSummaryDate}>{getSummaryText()}</Text>
+              <Text style={styles.timeSummaryDuration}>
+                Thời gian thuê:{" "}
+                <Text style={{ color: "#10B981", fontWeight: "800" }}>
+                  {getDurationText()}
+                </Text>{" "}
+                ⏱
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.miotoTimeContinueBtn}
+              onPress={handleApplyTimeSelection}
+            >
+              <Text style={styles.miotoTimeContinueBtnText}>Tiếp tục</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
   </View>
   );
 };
@@ -2582,5 +3361,443 @@ const styles = StyleSheet.create({
     color: "#94A3B8",
     fontSize: 12,
     fontWeight: "600",
+  },
+  /* MIOTO SEARCH & TIME MODALS STYLES */
+  miotoModalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.65)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  miotoSearchModalCard: {
+    width: "100%",
+    maxWidth: 620,
+    backgroundColor: colors.white,
+    borderRadius: 24,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  miotoTimeModalCard: {
+    width: "100%",
+    maxWidth: 680,
+    backgroundColor: colors.white,
+    borderRadius: 24,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  miotoModalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+    marginBottom: 16,
+  },
+  miotoModalTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  miotoModalCloseBtn: {
+    position: "absolute",
+    right: 0,
+    top: -2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  miotoSectionBlock: {
+    marginBottom: 16,
+  },
+  miotoSectionLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 10,
+  },
+  miotoSectionLabel: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  miotoSelectTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  miotoSelectTriggerText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  miotoDropdownList: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    marginTop: 6,
+    overflow: "hidden",
+  },
+  miotoDropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  miotoDropdownItemActive: {
+    backgroundColor: "#F0FDF4",
+  },
+  miotoDropdownItemText: {
+    fontSize: 13,
+    color: "#334155",
+    fontWeight: "600",
+  },
+  miotoDropdownItemTextActive: {
+    color: colors.primary,
+    fontWeight: "800",
+  },
+  miotoModalDivider: {
+    height: 1,
+    backgroundColor: "#F1F5F9",
+    marginVertical: 12,
+  },
+  miotoChipsWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  miotoChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  miotoChipActive: {
+    borderColor: colors.primary,
+    backgroundColor: "#F0FDF4",
+  },
+  hotBadge: {
+    backgroundColor: "#EF4444",
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 6,
+    marginRight: 6,
+  },
+  hotBadgeText: {
+    color: colors.white,
+    fontSize: 9,
+    fontWeight: "900",
+  },
+  miotoChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#475569",
+  },
+  miotoChipTextActive: {
+    color: colors.primary,
+    fontWeight: "800",
+  },
+  miotoModalFooter: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: "#F1F5F9",
+  },
+  miotoSubmitBtn: {
+    backgroundColor: "#10B981",
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  miotoSubmitBtnText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  /* TIME MODAL TABS */
+  miotoTimeTabsRow: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+    marginBottom: 16,
+  },
+  miotoTimeTab: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: "center",
+    borderBottomWidth: 2,
+    borderBottomColor: "transparent",
+  },
+  miotoTimeTabActive: {
+    borderBottomColor: "#10B981",
+  },
+  miotoTimeTabText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#64748B",
+  },
+  miotoTimeTabTextActive: {
+    color: "#10B981",
+    fontWeight: "800",
+  },
+  /* CALENDAR */
+  miotoCalendarWrapper: {
+    backgroundColor: "#FAFAFA",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
+    marginBottom: 16,
+  },
+  miotoMonthHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  monthNavBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  monthTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  monthHeaderTitlesRow: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    marginHorizontal: 12,
+  },
+  dualCalendarContainer: {
+    flexDirection: "row",
+    gap: 20,
+    justifyContent: "space-between",
+  },
+  singleCalendarContainer: {
+    flexDirection: "column",
+  },
+  monthColumn: {
+    flex: 1,
+  },
+  weekdaysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  weekdayText: {
+    width: "14%",
+    textAlign: "center",
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#94A3B8",
+  },
+  datesGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
+  },
+  calendarCell: {
+    width: "14.28%",
+    height: 38,
+    alignItems: "center",
+    justifyContent: "center",
+    marginVertical: 1,
+  },
+  cellInRange: {
+    backgroundColor: "#D1FAE5",
+  },
+  cellStart: {
+    backgroundColor: "#D1FAE5",
+    borderTopLeftRadius: 19,
+    borderBottomLeftRadius: 19,
+  },
+  cellEnd: {
+    backgroundColor: "#D1FAE5",
+    borderTopRightRadius: 19,
+    borderBottomRightRadius: 19,
+  },
+  dayCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dayCircleActive: {
+    backgroundColor: "#10B981",
+  },
+  dayNumberText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#0F172A",
+  },
+  dayNumberPast: {
+    color: "#CBD5E1",
+  },
+  dayNumberHoliday: {
+    color: "#EA580C",
+    fontWeight: "700",
+  },
+  dayNumberActive: {
+    color: colors.white,
+    fontWeight: "800",
+  },
+  holidayNotesRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+  },
+  holidayNoteItem: {
+    fontSize: 11,
+    color: "#EA580C",
+    fontWeight: "600",
+  },
+  /* TIME DROPDOWNS */
+  timeDropdownsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  timeDropdownBlock: {
+    flex: 1,
+    position: "relative",
+  },
+  timeDropdownLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#64748B",
+    marginBottom: 6,
+  },
+  timeBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  timeBoxText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  timeArrowCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
+    marginHorizontal: 12,
+    marginTop: 18,
+  },
+  hoursDropdownList: {
+    position: "absolute",
+    top: 64,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    zIndex: 99,
+    maxHeight: 160,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  hourItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  hourItemText: {
+    fontSize: 13,
+    color: "#334155",
+    fontWeight: "600",
+  },
+  hourItemTextActive: {
+    color: colors.primary,
+    fontWeight: "800",
+  },
+  /* TIME FOOTER */
+  miotoTimeFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#F1F5F9",
+  },
+  timeSummaryLeft: {},
+  timeSummaryDate: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  timeSummaryDuration: {
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 2,
+  },
+  miotoTimeContinueBtn: {
+    backgroundColor: "#10B981",
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  miotoTimeContinueBtnText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: "800",
   },
 });
