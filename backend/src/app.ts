@@ -179,17 +179,29 @@ app.get("/models", async (req, res) => {
     .parse(req.query);
 
   let typeFilter: any = undefined;
-  if (q.type) {
-    typeFilter = q.type;
-  } else if (q.category === "electric") {
+  if (q.category === "electric") {
     typeFilter = 6;
   } else if (q.category === "self") {
-    typeFilter = { not: 6 };
+    typeFilter = q.type && q.type !== 6 ? q.type : { not: 6 };
+  } else if (q.type) {
+    typeFilter = q.type;
   }
+
+  const searchQuery = (q.q || "").trim();
+  const searchWhere = searchQuery
+    ? {
+        OR: [
+          { name: { contains: searchQuery } },
+          { brand: { contains: searchQuery } },
+          { description: { contains: searchQuery } },
+          { specifications: { contains: searchQuery } },
+        ],
+      }
+    : {};
 
   const models = await db.bikeModel.findMany({
     where: {
-      name: { contains: q.q ?? "" },
+      ...searchWhere,
       type_id: typeFilter,
       bikes: {
         some: {
@@ -201,16 +213,29 @@ app.get("/models", async (req, res) => {
     },
     include: modelInclude,
   });
-  const price = (m: (typeof models)[number]) =>
-    Math.min(...m.bikes.map((b) => b.price_per_hour));
-  models.sort((a, b) =>
+
+  const getEffectiveRate = (m: (typeof models)[number]) => {
+    const bikes = q.station
+      ? m.bikes.filter((b) => b.station_id === q.station && b.status === "ACTIVE")
+      : m.bikes.filter((b) => b.status === "ACTIVE");
+    return bikes.length > 0
+      ? Math.min(...bikes.map((b) => b.price_per_hour))
+      : 20000;
+  };
+
+  const results = models.map((m) => ({
+    ...m,
+    matched_rate: getEffectiveRate(m),
+  }));
+
+  results.sort((a, b) =>
     q.sort === "name"
-      ? a.name.localeCompare(b.name)
+      ? a.name.localeCompare(b.name, "vi")
       : q.sort === "price_desc"
-        ? price(b) - price(a)
-        : price(a) - price(b),
+        ? getEffectiveRate(b) - getEffectiveRate(a)
+        : getEffectiveRate(a) - getEffectiveRate(b),
   );
-  res.json(models);
+  res.json(results);
 });
 app.get("/models/:id", async (req, res) => {
   res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");

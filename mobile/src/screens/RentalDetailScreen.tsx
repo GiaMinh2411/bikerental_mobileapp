@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   Image,
+  TouchableOpacity,
+  Alert,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -31,7 +33,26 @@ export const RentalDetailScreen: React.FC = () => {
     isActionLoading,
     error,
     actionSuccessMessage,
+    stations,
   } = useAppSelector((state) => state.data);
+
+  // Pre-pickup inspection checkboxes
+  const [brakesChecked, setBrakesChecked] = useState(true);
+  const [tiresChecked, setTiresChecked] = useState(true);
+  const [bellLightChecked, setBellLightChecked] = useState(true);
+  const [helmetChecked, setHelmetChecked] = useState(true);
+
+  // Return inspection checkboxes
+  const [returnIntactChecked, setReturnIntactChecked] = useState(true);
+  const [returnHelmetChecked, setReturnHelmetChecked] = useState(true);
+  const [returnLockedChecked, setReturnLockedChecked] = useState(true);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
+    "momo" | "vnpay" | "vietqr" | "card"
+  >("momo");
+
+  // Rating for completed trips
+  const [rating, setRating] = useState(5);
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
 
   useEffect(() => {
     dispatch(clearDataError());
@@ -66,10 +87,15 @@ export const RentalDetailScreen: React.FC = () => {
     currentRental.bike?.model?.images?.[0]?.path ||
     `/media/bike-${currentRental.bike?.bike_model_id}.webp`;
 
+  const isElectric =
+    currentRental.bike?.model?.type_id === 6 ||
+    /điện|trợ lực/i.test(currentRental.bike?.model?.type?.name || "");
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={[styles.container, { alignItems: "center" }]}
+      keyboardShouldPersistTaps="handled"
     >
       <View style={{ width: "100%", maxWidth: 640 }}>
         {/* SUCCESS MESSAGE */}
@@ -84,9 +110,9 @@ export const RentalDetailScreen: React.FC = () => {
         <Card style={styles.statusCard}>
           <View style={styles.statusHeader}>
             <View>
-              <Text style={styles.rentalCode}>Mã đơn: #{currentRental.id}</Text>
+              <Text style={styles.rentalCode}>Mã đơn thuê: #{currentRental.id}</Text>
               <Text style={styles.bikeCode}>
-                Mã xe: {currentRental.bike?.code}
+                Mã định danh xe: <Text style={{ fontWeight: "800", color: colors.text }}>{currentRental.bike?.code}</Text>
               </Text>
             </View>
             <StatusBadge status={currentRental.status} />
@@ -113,11 +139,16 @@ export const RentalDetailScreen: React.FC = () => {
               resizeMode="contain"
             />
             <View style={{ flex: 1, marginLeft: 12 }}>
+              <View style={styles.typeBadgeRow}>
+                <Text style={styles.typeBadgeText}>
+                  {isElectric ? "⚡ Xe trợ lực điện" : currentRental.bike?.model?.type?.name || "Xe đạp"}
+                </Text>
+              </View>
               <Text style={styles.bikeName}>
                 {currentRental.bike?.model?.name}
               </Text>
               <Text style={styles.bikeBrand}>
-                {currentRental.bike?.model?.brand}
+                {currentRental.bike?.model?.brand} · Khóa QR Smart Lock
               </Text>
               <Text style={styles.rateText}>
                 {formatVND(currentRental.hourly_rate)}/giờ
@@ -127,33 +158,262 @@ export const RentalDetailScreen: React.FC = () => {
 
           <View style={styles.divider} />
 
+          {/* PICKUP STATION */}
           <View style={styles.infoRow}>
-            <Ionicons name="log-in" size={18} color={colors.primary} />
-            <View style={{ marginLeft: 8, flex: 1 }}>
-              <Text style={styles.infoLabel}>Trạm nhận xe:</Text>
+            <View style={styles.stationIconCircle}>
+              <Ionicons name="log-in" size={16} color={colors.primary} />
+            </View>
+            <View style={{ marginLeft: 10, flex: 1 }}>
+              <Text style={styles.infoLabel}>Trạm nhận xe ban đầu:</Text>
               <Text style={styles.infoValue}>
-                {currentRental.pickup?.name} ({currentRental.pickup?.address})
+                {currentRental.pickup?.name}
+              </Text>
+              <Text style={styles.infoSubAddress}>
+                {currentRental.pickup?.address}
               </Text>
             </View>
           </View>
 
+          {/* RETURN STATION */}
           {currentRental.return_station && (
-            <View style={[styles.infoRow, { marginTop: 8 }]}>
-              <Ionicons name="log-out" size={18} color={colors.primary} />
-              <View style={{ marginLeft: 8, flex: 1 }}>
-                <Text style={styles.infoLabel}>Trạm trả xe:</Text>
+            <View style={[styles.infoRow, { marginTop: 10 }]}>
+              <View style={[styles.stationIconCircle, { backgroundColor: "#EFF6FF" }]}>
+                <Ionicons name="log-out" size={16} color="#2563EB" />
+              </View>
+              <View style={{ marginLeft: 10, flex: 1 }}>
+                <Text style={styles.infoLabel}>Trạm trả xe thực tế:</Text>
                 <Text style={styles.infoValue}>
-                  {currentRental.return_station.name} (
-                  {currentRental.return_station.address})
+                  {currentRental.return_station.name}
+                </Text>
+                <Text style={styles.infoSubAddress}>
+                  {currentRental.return_station.address}
                 </Text>
               </View>
             </View>
           )}
         </Card>
 
+        {/* DETAILED WORKFLOW: WHEN BOOKED (CHUẨN BỊ NHẬN XE) */}
+        {currentRental.status === "BOOKED" && (
+          <Card style={[styles.sectionCard, styles.workflowCard]}>
+            <View style={styles.workflowHeader}>
+              <Ionicons name="clipboard" size={20} color={colors.primary} />
+              <Text style={styles.workflowTitle}>Biên bản bàn giao & Nhận xe tại trạm</Text>
+            </View>
+
+            <Text style={styles.workflowDesc}>
+              Vui lòng đến trạm nhận xe, kiểm tra tình trạng xe tại dock và tích xác nhận trước khi mở khóa bắt đầu chuyến đi:
+            </Text>
+
+            {/* DOCK LOCATION BADGE */}
+            <View style={styles.dockLocationBox}>
+              <Ionicons name="pin" size={18} color={colors.primary} />
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Text style={styles.dockTitle}>Vị trí dock xe: Trụ #03 (Trạm {currentRental.pickup?.name})</Text>
+                <Text style={styles.dockSub}>Mã Smart Lock QR: #{currentRental.bike?.code} · Mã PIN mở nhanh: 8392</Text>
+              </View>
+            </View>
+
+            {/* PRE-RENTAL CHECKLIST */}
+            <View style={styles.checklistWrapper}>
+              <Text style={styles.checklistHeading}>Kiểm tra an toàn trước chuyến đi:</Text>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setBrakesChecked(!brakesChecked)}
+              >
+                <Ionicons
+                  name={brakesChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={brakesChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Phanh trước & sau hoạt động trơn tru, ăn khớp an toàn
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setTiresChecked(!tiresChecked)}
+              >
+                <Ionicons
+                  name={tiresChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={tiresChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Lốp xe đủ áp suất, vành xe quay êm, xích đĩa chuyển số mượt
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setBellLightChecked(!bellLightChecked)}
+              >
+                <Ionicons
+                  name={bellLightChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={bellLightChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Chuông báo và đèn phản quang ban đêm sẵn sàng
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setHelmetChecked(!helmetChecked)}
+              >
+                <Ionicons
+                  name={helmetChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={helmetChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Đã nhận nón bảo hiểm đạt chuẩn được trang bị tại trạm
+                </Text>
+              </TouchableOpacity>
+
+              {isElectric && (
+                <View style={[styles.checkItem, { backgroundColor: "#F0FDF4" }]}>
+                  <Ionicons name="battery-charging" size={20} color={colors.primary} />
+                  <Text style={[styles.checkItemText, { color: colors.primary, fontWeight: "700" }]}>
+                    Pin Lithium-ion: 96% (Ước tính di chuyển trợ lực 55 km)
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {/* UNLOCK SIMULATION INSTRUCTIONS */}
+            <View style={styles.unlockTipBox}>
+              <Ionicons name="scan" size={16} color={colors.primary} />
+              <Text style={styles.unlockTipText}>
+                Hệ thống sẽ gửi tín hiệu mở chốt khóa điện tử Smart Lock khi bạn bấm nút nhận xe bên dưới.
+              </Text>
+            </View>
+          </Card>
+        )}
+
+        {/* DETAILED WORKFLOW: WHEN ONGOING (ĐANG TRONG CHUYẾN ĐI & TRẢ XE) */}
+        {currentRental.status === "ONGOING" && (
+          <Card style={[styles.sectionCard, styles.workflowCard]}>
+            <View style={styles.workflowHeader}>
+              <Ionicons name="bicycle" size={20} color={colors.primary} />
+              <Text style={styles.workflowTitle}>Hành trình chuyến đi & Quy trình trả xe</Text>
+            </View>
+
+            {/* LIVE TRIP TRACKER METRICS */}
+            <View style={styles.tripTrackerGrid}>
+              <View style={styles.tripMetricCard}>
+                <Ionicons name="time" size={20} color={colors.primary} />
+                <Text style={styles.tripMetricValue}>Đang di chuyển</Text>
+                <Text style={styles.tripMetricLabel}>Bắt đầu: {formatDateTime(currentRental.actual_start_at || currentRental.planned_start_at)}</Text>
+              </View>
+              <View style={styles.tripMetricCard}>
+                <Ionicons name="speedometer" size={20} color="#2563EB" />
+                <Text style={styles.tripMetricValue}>~5.6 km</Text>
+                <Text style={styles.tripMetricLabel}>Quãng đường ước tính</Text>
+              </View>
+              <View style={styles.tripMetricCard}>
+                <Ionicons name="flame" size={20} color="#EA580C" />
+                <Text style={styles.tripMetricValue}>~195 kcal</Text>
+                <Text style={styles.tripMetricLabel}>Năng lượng tiêu hao</Text>
+              </View>
+              <View style={styles.tripMetricCard}>
+                <Ionicons name="leaf" size={20} color="#059669" />
+                <Text style={styles.tripMetricValue}>-1.1 kg CO2</Text>
+                <Text style={styles.tripMetricLabel}>Bảo vệ môi trường</Text>
+              </View>
+            </View>
+
+            {/* RETURN INSTRUCTIONS & CHECKLIST */}
+            <View style={styles.checklistWrapper}>
+              <Text style={styles.checklistHeading}>Kiểm tra khi đưa xe vào trạm trả:</Text>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setReturnLockedChecked(!returnLockedChecked)}
+              >
+                <Ionicons
+                  name={returnLockedChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={returnLockedChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Đã đưa xe vào đúng trụ dock và gạt chốt khóa an toàn (nghe tiếng "Cạch")
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setReturnHelmetChecked(!returnHelmetChecked)}
+              >
+                <Ionicons
+                  name={returnHelmetChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={returnHelmetChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Đã đặt lại nón bảo hiểm vào giỏ xe hoặc giá treo tại dock
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.checkItem}
+                onPress={() => setReturnIntactChecked(!returnIntactChecked)}
+              >
+                <Ionicons
+                  name={returnIntactChecked ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={returnIntactChecked ? colors.primary : colors.textMuted}
+                />
+                <Text style={styles.checkItemText}>
+                  Xe nguyên vẹn, không có sự cố va quẹt hay mất mát linh kiện
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* PAYMENT METHOD SELECTOR */}
+            <View style={styles.paymentSelectorWrapper}>
+              <Text style={styles.checklistHeading}>Phương thức thanh toán cước:</Text>
+              <View style={styles.paymentMethodsRow}>
+                {[
+                  { id: "momo", label: "Ví MoMo", icon: "wallet" },
+                  { id: "vnpay", label: "VNPay QR", icon: "qr-code" },
+                  { id: "vietqr", label: "Chuyển khoản VietQR", icon: "swap-horizontal" },
+                  { id: "card", label: "Thẻ ATM/Visa", icon: "card" },
+                ].map((pm) => (
+                  <TouchableOpacity
+                    key={pm.id}
+                    style={[
+                      styles.paymentMethodChip,
+                      selectedPaymentMethod === pm.id && styles.paymentMethodChipActive,
+                    ]}
+                    onPress={() => setSelectedPaymentMethod(pm.id as any)}
+                  >
+                    <Ionicons
+                      name={pm.icon as any}
+                      size={14}
+                      color={selectedPaymentMethod === pm.id ? colors.white : colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.paymentMethodText,
+                        selectedPaymentMethod === pm.id && styles.paymentMethodTextActive,
+                      ]}
+                    >
+                      {pm.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </Card>
+        )}
+
         {/* TIME CARD */}
         <Card style={styles.sectionCard}>
-          <Text style={styles.cardTitle}>Thời gian thuê</Text>
+          <Text style={styles.cardTitle}>Thời gian thuê xe</Text>
 
           <View style={styles.timeGrid}>
             <View style={styles.timeCol}>
@@ -192,7 +452,7 @@ export const RentalDetailScreen: React.FC = () => {
 
         {/* BILLING CARD */}
         <Card style={styles.sectionCard}>
-          <Text style={styles.cardTitle}>Chi phí thuê xe</Text>
+          <Text style={styles.cardTitle}>Bảng kê chi phí thuê xe</Text>
 
           <View style={styles.billingRow}>
             <Text style={styles.billingLabel}>Đơn giá theo giờ:</Text>
@@ -202,21 +462,65 @@ export const RentalDetailScreen: React.FC = () => {
           </View>
 
           <View style={styles.billingRow}>
-            <Text style={styles.billingLabel}>Chi phí tạm tính:</Text>
+            <Text style={styles.billingLabel}>Chi phí tạm tính (ước lượng):</Text>
             <Text style={styles.billingValue}>
               {formatVND(currentRental.estimated_total)}
             </Text>
           </View>
 
+          <View style={styles.billingRow}>
+            <Text style={styles.billingLabel}>Tiền cọc giữ xe:</Text>
+            <Text style={[styles.billingValue, { color: "#008E44", fontWeight: "800" }]}>
+              0 đ (Miễn cọc tiền mặt)
+            </Text>
+          </View>
+
           {currentRental.final_total !== null && (
-            <View style={[styles.billingRow, { marginTop: 6 }]}>
-              <Text style={styles.finalTotalLabel}>Tổng tiền thực tế:</Text>
+            <View style={[styles.billingRow, styles.finalBillingRow]}>
+              <Text style={styles.finalTotalLabel}>Tổng cước thực tế đã chốt:</Text>
               <Text style={styles.finalTotalValue}>
                 {formatVND(currentRental.final_total)}
               </Text>
             </View>
           )}
         </Card>
+
+        {/* RATING SECTION WHEN COMPLETED */}
+        {currentRental.status === "COMPLETED" && (
+          <Card style={styles.sectionCard}>
+            <Text style={styles.cardTitle}>Đánh giá trải nghiệm chuyến đi</Text>
+            {ratingSubmitted ? (
+              <View style={styles.ratingThanksBox}>
+                <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
+                <Text style={styles.ratingThanksText}>Cảm ơn bạn đã đánh giá 5 sao cho chuyến đi này!</Text>
+              </View>
+            ) : (
+              <View>
+                <Text style={styles.ratingSubtitle}>Chất lượng xe đạp và điểm trạm phục vụ bạn như thế nào?</Text>
+                <View style={styles.starRow}>
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <TouchableOpacity key={s} onPress={() => setRating(s)}>
+                      <Ionicons
+                        name={s <= rating ? "star" : "star-outline"}
+                        size={28}
+                        color={s <= rating ? "#F59E0B" : colors.border}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity
+                  style={styles.submitRatingBtn}
+                  onPress={() => {
+                    setRatingSubmitted(true);
+                    Alert.alert("Cảm ơn bạn!", "Đánh giá của bạn giúp Bike Rental nâng cao chất lượng dịch vụ xe đạp!");
+                  }}
+                >
+                  <Text style={styles.submitRatingBtnText}>Gửi đánh giá dịch vụ</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </Card>
+        )}
 
         {error ? <ErrorBanner message={error} /> : null}
 
@@ -226,6 +530,7 @@ export const RentalDetailScreen: React.FC = () => {
             <>
               <Button
                 title="Nhận xe mô phỏng"
+                accessibilityLabel="Nhận xe mô phỏng"
                 icon="bicycle"
                 loading={isActionLoading}
                 onPress={() => handleAction("pickup")}
@@ -246,6 +551,7 @@ export const RentalDetailScreen: React.FC = () => {
           {currentRental.status === "ONGOING" && (
             <Button
               title="Trả xe và thanh toán mô phỏng"
+              accessibilityLabel="Trả xe và thanh toán mô phỏng"
               icon="checkmark-done"
               loading={isActionLoading}
               onPress={() => handleAction("return")}
@@ -284,7 +590,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.successLight,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 14,
     gap: 8,
   },
@@ -295,6 +601,8 @@ const styles = StyleSheet.create({
   },
   statusCard: {
     marginBottom: 14,
+    padding: 16,
+    borderRadius: 18,
   },
   statusHeader: {
     flexDirection: "row",
@@ -318,17 +626,161 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successLight,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 8,
     alignSelf: "flex-start",
     gap: 6,
   },
   paidBadgeText: {
+    fontSize: 12,
     color: colors.success,
-    fontSize: 13,
     fontWeight: "700",
   },
   sectionCard: {
     marginBottom: 14,
+    padding: 16,
+    borderRadius: 18,
+  },
+  workflowCard: {
+    backgroundColor: "#F9FCFA",
+    borderColor: "#D2E8DA",
+    borderWidth: 1,
+  },
+  workflowHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 8,
+  },
+  workflowTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  workflowDesc: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 18,
+    marginBottom: 12,
+  },
+  dockLocationBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    marginBottom: 14,
+  },
+  dockTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  dockSub: {
+    fontSize: 11,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  checklistWrapper: {
+    marginBottom: 12,
+  },
+  checklistHeading: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.text,
+    marginBottom: 8,
+  },
+  checkItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: colors.white,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    marginBottom: 6,
+  },
+  checkItemText: {
+    flex: 1,
+    fontSize: 12,
+    color: colors.text,
+    fontWeight: "500",
+  },
+  unlockTipBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#EFF6FF",
+    padding: 10,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  unlockTipText: {
+    flex: 1,
+    fontSize: 11,
+    color: "#1E40AF",
+  },
+  tripTrackerGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBottom: 14,
+  },
+  tripMetricCard: {
+    width: "48.5%",
+    backgroundColor: colors.white,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    alignItems: "center",
+  },
+  tripMetricValue: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+    marginTop: 4,
+  },
+  tripMetricLabel: {
+    fontSize: 10,
+    color: colors.textSubtle,
+    marginTop: 2,
+    textAlign: "center",
+  },
+  paymentSelectorWrapper: {
+    marginTop: 6,
+  },
+  paymentMethodsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  paymentMethodChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+  },
+  paymentMethodChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  paymentMethodText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  paymentMethodTextActive: {
+    color: colors.white,
+    fontWeight: "700",
   },
   bikeRow: {
     flexDirection: "row",
@@ -336,44 +788,71 @@ const styles = StyleSheet.create({
   },
   bikeThumb: {
     width: 80,
-    height: 56,
-    aspectRatio: 1.43,
-    backgroundColor: "#F7FAF8",
-    borderRadius: 8,
-    resizeMode: "contain",
+    height: 60,
+    borderRadius: 10,
+    backgroundColor: "#F8FAF9",
+  },
+  typeBadgeRow: {
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+    marginBottom: 2,
+  },
+  typeBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: colors.primary,
   },
   bikeName: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "800",
     color: colors.text,
   },
   bikeBrand: {
     fontSize: 12,
     color: colors.textSubtle,
+    marginTop: 2,
   },
   rateText: {
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "800",
     color: colors.primary,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: colors.borderLight,
+    backgroundColor: "#F1F5F9",
     marginVertical: 12,
   },
   infoRow: {
     flexDirection: "row",
     alignItems: "flex-start",
   },
+  stationIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+  },
   infoLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: colors.textSubtle,
+    fontWeight: "600",
   },
   infoValue: {
     fontSize: 13,
+    fontWeight: "700",
     color: colors.text,
-    fontWeight: "600",
+    marginTop: 1,
+  },
+  infoSubAddress: {
+    fontSize: 11,
+    color: colors.textMuted,
     marginTop: 1,
   },
   cardTitle: {
@@ -384,10 +863,7 @@ const styles = StyleSheet.create({
   },
   timeGrid: {
     flexDirection: "row",
-    backgroundColor: colors.borderLight,
-    borderRadius: 8,
-    padding: 10,
-    gap: 12,
+    justifyContent: "space-between",
   },
   timeCol: {
     flex: 1,
@@ -406,29 +882,68 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    paddingVertical: 4,
+  },
+  finalBillingRow: {
+    borderTopWidth: 1,
+    borderTopColor: "#EAEFEA",
+    paddingTop: 8,
+    marginTop: 6,
   },
   billingLabel: {
     fontSize: 13,
     color: colors.textMuted,
   },
   billingValue: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "600",
     color: colors.text,
   },
   finalTotalLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "800",
     color: colors.text,
   },
   finalTotalValue: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "900",
     color: colors.primary,
+  },
+  ratingSubtitle: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginBottom: 8,
+  },
+  starRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 12,
+  },
+  submitRatingBtn: {
+    backgroundColor: colors.primary,
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  submitRatingBtnText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  ratingThanksBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#F0FDF4",
+    padding: 12,
+    borderRadius: 10,
+  },
+  ratingThanksText: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: "700",
   },
   actionContainer: {
     marginTop: 10,
   },
 });
-

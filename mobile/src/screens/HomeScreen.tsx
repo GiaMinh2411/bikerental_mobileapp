@@ -51,11 +51,18 @@ export const HomeScreen: React.FC = () => {
     }).start();
   }, [dispatch, types.length, models.length, stations.length]);
 
+  const isDesktop = width >= 768;
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth =
     numColumns === 1 ? "100%" : numColumns === 2 ? "48.5%" : "31.8%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
+
+  const displayedHomeModels = models.filter((m) => {
+    if (activeRentalTab === "electric") return m.type_id === 6;
+    if (activeRentalTab === "self") return m.type_id !== 6;
+    return true;
+  });
 
   const currentStationName =
     selectedStationIndex === -1 || stations.length === 0
@@ -334,11 +341,19 @@ export const HomeScreen: React.FC = () => {
 
               {/* MAIN SEARCH BOX */}
               <View style={styles.searchCard}>
-                <View style={styles.searchInputsGrid}>
+                <View
+                  style={[
+                    styles.searchInputsGrid,
+                    !isDesktop && { flexDirection: "column", alignItems: "stretch", gap: 10 },
+                  ]}
+                >
                   {/* FIELD 1: LOCATION */}
                   <TouchableOpacity
                     accessibilityRole="button"
-                    style={styles.searchField}
+                    style={[
+                      styles.searchField,
+                      !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
+                    ]}
                     onPress={toggleStation}
                   >
                     <View style={styles.fieldIcon}>
@@ -361,12 +376,19 @@ export const HomeScreen: React.FC = () => {
                     />
                   </TouchableOpacity>
 
-                  <View style={styles.fieldDivider} />
+                  {isDesktop ? (
+                    <View style={styles.fieldDivider} />
+                  ) : (
+                    <View style={styles.fieldDividerHorizontal} />
+                  )}
 
                   {/* FIELD 2: TIME */}
                   <TouchableOpacity
                     accessibilityRole="button"
-                    style={styles.searchField}
+                    style={[
+                      styles.searchField,
+                      !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
+                    ]}
                     onPress={() => navigation.navigate("ModelsTab")}
                   >
                     <View style={styles.fieldIcon}>
@@ -390,7 +412,12 @@ export const HomeScreen: React.FC = () => {
                   </TouchableOpacity>
 
                   {/* SUBMIT BUTTON */}
-                  <View style={styles.searchButtonWrapper}>
+                  <View
+                    style={[
+                      styles.searchButtonWrapper,
+                      !isDesktop && { minWidth: "100%", width: "100%", marginTop: 4 },
+                    ]}
+                  >
                     <Button
                       title="Tìm xe đạp"
                       accessibilityLabel="Tìm xe đạp"
@@ -519,23 +546,23 @@ export const HomeScreen: React.FC = () => {
         </ScrollView>
 
         {/* 4 QUICK STATS */}
-        <View style={styles.statsRow}>
-          <Card style={styles.statCard}>
+        <View style={[styles.statsRow, !isDesktop && styles.statsRowMobile]}>
+          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
             <Ionicons name="bicycle" size={22} color={colors.primary} />
             <Text style={styles.statNumber}>48+ Xe</Text>
             <Text style={styles.statLabel}>Sẵn sàng tại trạm</Text>
           </Card>
-          <Card style={styles.statCard}>
+          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
             <Ionicons name="location" size={22} color={colors.primary} />
             <Text style={styles.statNumber}>6 Trạm</Text>
             <Text style={styles.statLabel}>Trung tâm TP.HCM</Text>
           </Card>
-          <Card style={styles.statCard}>
+          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
             <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
             <Text style={styles.statNumber}>100%</Text>
             <Text style={styles.statLabel}>Bảo dưỡng định kỳ</Text>
           </Card>
-          <Card style={styles.statCard}>
+          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
             <Ionicons name="leaf" size={22} color={colors.primary} />
             <Text style={styles.statNumber}>0g CO2</Text>
             <Text style={styles.statLabel}>Di chuyển xanh</Text>
@@ -628,17 +655,28 @@ export const HomeScreen: React.FC = () => {
 
         {/* FEATURED BIKES */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Mẫu xe đạp nổi bật</Text>
+          <Text style={styles.sectionTitle}>
+            {activeRentalTab === "electric"
+              ? "Xe trợ lực điện đời mới"
+              : "Mẫu xe đạp nổi bật"}
+          </Text>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => navigation.navigate("ModelsTab")}
+            onPress={() =>
+              navigation.navigate("ModelsTab", {
+                category: activeRentalTab === "electric" ? "electric" : "self",
+                selectedType: activeRentalTab === "electric" ? 6 : undefined,
+              })
+            }
           >
-            <Text style={styles.seeAllText}>Xem tất cả ({models.length} xe)</Text>
+            <Text style={styles.seeAllText}>
+              Xem tất cả ({displayedHomeModels.length} xe)
+            </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.gridContainer}>
-          {models.slice(0, 6).map((model) => (
+          {displayedHomeModels.slice(0, 6).map((model) => (
             <View key={model.id} style={{ width: cardWidth }}>
               <BikeCard
                 model={model}
@@ -689,6 +727,31 @@ export const HomeScreen: React.FC = () => {
             </View>
           ))}
         </View>
+
+        {/* PARTNER / OWNER & BUSINESS BANNER */}
+        <TouchableOpacity
+          activeOpacity={0.92}
+          accessibilityRole="button"
+          onPress={() => navigation.navigate("Partner")}
+          style={styles.partnerCtaCard}
+        >
+          <View style={styles.partnerCtaContent}>
+            <View style={styles.partnerCtaBadge}>
+              <Ionicons name="briefcase" size={14} color={colors.primary} />
+              <Text style={styles.partnerCtaBadgeText}>DÀNH CHO CHỦ XE & DOANH NGHIỆP</Text>
+            </View>
+            <Text style={styles.partnerCtaTitle}>
+              Đăng Ký Cho Thuê Xe Đạp Hoặc Mở Điểm Trạm Mới!
+            </Text>
+            <Text style={styles.partnerCtaDesc}>
+              Bạn có xe đạp nhàn rỗi muốn ký gửi tăng thu nhập 2-5tr/tháng, hay doanh nghiệp có sảnh/mặt bằng muốn nhận chia sẻ 15-25% doanh thu hàng tuần? Lắp đặt trụ khóa QR và bảo hiểm 100% miễn phí.
+            </Text>
+            <View style={styles.partnerCtaBtn}>
+              <Text style={styles.partnerCtaBtnText}>Đăng ký hợp tác ngay</Text>
+              <Ionicons name="arrow-forward" size={15} color={colors.white} style={{ marginLeft: 6 }} />
+            </View>
+          </View>
+        </TouchableOpacity>
 
         {/* GREEN IMPACT BANNER */}
         <View style={styles.greenImpactBanner}>
@@ -1205,6 +1268,12 @@ const styles = StyleSheet.create({
     height: 36,
     backgroundColor: colors.borderLight,
   },
+  fieldDividerHorizontal: {
+    width: "100%",
+    height: 1,
+    backgroundColor: "#EAEFEA",
+    marginVertical: 4,
+  },
   searchButtonWrapper: {
     minWidth: 150,
   },
@@ -1314,6 +1383,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 20,
   },
+  statsRowMobile: {
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
   statCard: {
     flex: 1,
     alignItems: "center",
@@ -1328,6 +1401,69 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.03,
     shadowRadius: 6,
     elevation: 1,
+  },
+  statCardMobile: {
+    flex: 0,
+    width: "48.2%",
+    marginBottom: 10,
+  },
+  partnerCtaCard: {
+    marginHorizontal: 16,
+    marginBottom: 24,
+    borderRadius: 20,
+    backgroundColor: "#F0FDF4",
+    borderWidth: 1.5,
+    borderColor: "#BBF7D0",
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  partnerCtaContent: {},
+  partnerCtaBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  partnerCtaBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  partnerCtaTitle: {
+    fontSize: 17,
+    fontWeight: "900",
+    color: colors.text,
+    lineHeight: 24,
+  },
+  partnerCtaDesc: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 19,
+    marginTop: 6,
+    marginBottom: 14,
+  },
+  partnerCtaBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.primary,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+  },
+  partnerCtaBtnText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "800",
   },
   statNumber: {
     fontSize: 16,

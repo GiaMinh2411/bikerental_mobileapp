@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
   TouchableOpacity,
   ActivityIndicator,
+  Modal,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,6 +48,7 @@ export const ModelsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "name">(
     "price_asc"
   );
+  const [isStationModalVisible, setIsStationModalVisible] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -56,17 +58,18 @@ export const ModelsScreen: React.FC = () => {
   }, [query]);
 
   useEffect(() => {
-    if (route.params?.category !== undefined) {
-      setSelectedCategory(route.params.category);
-    } else if (route.params?.selectedType === 6) {
-      setSelectedCategory("electric");
-    } else if (route.params?.selectedType !== undefined) {
-      setSelectedCategory("self");
-    }
-    if (route.params?.selectedType !== undefined) {
+    if (route.params) {
+      if (route.params.category !== undefined) {
+        setSelectedCategory(route.params.category);
+      } else if (route.params.selectedType === 6) {
+        setSelectedCategory("electric");
+      } else if (route.params.selectedType !== undefined) {
+        setSelectedCategory("self");
+      } else {
+        setSelectedCategory("all");
+      }
+
       setSelectedType(route.params.selectedType);
-    }
-    if (route.params?.selectedStation !== undefined) {
       setSelectedStation(route.params.selectedStation);
     }
   }, [route.params]);
@@ -169,14 +172,14 @@ export const ModelsScreen: React.FC = () => {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Đổi trạm nhận xe"
-            onPress={toggleNextStation}
+            onPress={() => setIsStationModalVisible(true)}
             style={styles.locationPill}
           >
             <Ionicons name="location" size={15} color={colors.primary} />
             <Text style={styles.locationPillText} numberOfLines={1}>
               {stationDisplayName}
             </Text>
-            <Ionicons name="swap-horizontal" size={14} color={colors.primary} style={{ marginLeft: 4 }} />
+            <Ionicons name="chevron-down" size={14} color={colors.primary} style={{ marginLeft: 4 }} />
           </TouchableOpacity>
 
           {/* TIME CHIP */}
@@ -498,6 +501,96 @@ export const ModelsScreen: React.FC = () => {
           <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
         </TouchableOpacity>
       </View>
+
+      {/* 6. MODAL CHỌN TRẠM NHẬN XE */}
+      <Modal
+        visible={isStationModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsStationModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setIsStationModalVisible(false)}
+        >
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Ionicons name="location" size={20} color={colors.primary} />
+                <Text style={styles.modalTitle}>Chọn điểm trạm nhận xe</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setIsStationModalVisible(false)}
+                style={styles.modalCloseBtn}
+              >
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 380 }}>
+              {/* OPTION: TẤT CẢ CÁC TRẠM */}
+              <TouchableOpacity
+                style={[
+                  styles.stationOption,
+                  selectedStation === undefined && styles.stationOptionActive,
+                ]}
+                onPress={() => {
+                  setSelectedStation(undefined);
+                  setIsStationModalVisible(false);
+                }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.stationOptionName,
+                      selectedStation === undefined && styles.stationOptionNameActive,
+                    ]}
+                  >
+                    TP. Hồ Chí Minh (Tất cả trạm)
+                  </Text>
+                  <Text style={styles.stationOptionAddress}>
+                    Xem toàn bộ 24 mẫu xe sẵn sàng khắp 6 trạm
+                  </Text>
+                </View>
+                {selectedStation === undefined && (
+                  <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+
+              {/* INDIVIDUAL STATIONS */}
+              {stations.map((st) => (
+                <TouchableOpacity
+                  key={st.id}
+                  style={[
+                    styles.stationOption,
+                    selectedStation === st.id && styles.stationOptionActive,
+                  ]}
+                  onPress={() => {
+                    setSelectedStation(st.id);
+                    setIsStationModalVisible(false);
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.stationOptionName,
+                        selectedStation === st.id && styles.stationOptionNameActive,
+                      ]}
+                    >
+                      {st.name}
+                    </Text>
+                    <Text style={styles.stationOptionAddress}>{st.address}</Text>
+                  </View>
+                  {selectedStation === st.id && (
+                    <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -714,5 +807,70 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 13,
     fontWeight: "800",
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  modalSheet: {
+    width: "100%",
+    maxWidth: 540,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  modalCloseBtn: {
+    padding: 4,
+  },
+  stationOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
+    marginBottom: 8,
+    backgroundColor: "#F8FAF9",
+  },
+  stationOptionActive: {
+    backgroundColor: "#E8F7EE",
+    borderColor: "#A7F3D0",
+  },
+  stationOptionName: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  stationOptionNameActive: {
+    color: colors.primary,
+  },
+  stationOptionAddress: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
   },
 });

@@ -12,41 +12,92 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Card } from "../components/ui";
+import { Card } from "../components/ui";
 import { colors } from "../theme/config";
-import { getImageUrl } from "../utils/format";
+import { getImageUrl, formatVND } from "../utils/format";
 
 const PARTNER_BANNER = getImageUrl("/media/hero-banner.webp");
 
 export const PartnerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
 
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
+  // Active Tab: "owner" (Chủ xe cá nhân) or "business" (Doanh nghiệp & Điểm trạm)
+  const [partnerMode, setPartnerMode] = useState<"owner" | "business">("owner");
+
+  // Form states for Owner
+  const [ownerName, setOwnerName] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
+  const [bikeBrand, setBikeBrand] = useState("Giant");
+  const [bikeType, setBikeType] = useState("Xe trợ lực điện");
+  const [bikeCondition, setBikeCondition] = useState("Mới 95% - 99%");
+  const [expectedRate, setExpectedRate] = useState("35.000");
+  const [stationId, setStationId] = useState("1");
+  const [accessories, setAccessories] = useState("Nón bảo hiểm, Khóa số");
+
+  // Form states for Business
   const [businessName, setBusinessName] = useState("");
-  const [address, setAddress] = useState("");
-  const [stationSize, setStationSize] = useState("10"); // 5, 10, 20
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [businessPhone, setBusinessPhone] = useState("");
+  const [businessAddress, setBusinessAddress] = useState("");
+  const [businessScale, setBusinessScale] = useState("10"); // 5, 10, 20, 50
+  const [partnershipType, setPartnershipType] = useState("both"); // station, fleet, both
 
-  const handleSubmit = () => {
-    if (!fullName.trim() || !phone.trim() || !address.trim()) {
-      Alert.alert(
-        "Thiếu thông tin",
-        "Vui lòng điền họ tên, số điện thoại và địa chỉ dự kiến đặt trạm nhé!"
-      );
+  const [submittedOwners, setSubmittedOwners] = useState<any[]>([]);
+  const [submittedBusinesses, setSubmittedBusinesses] = useState<any[]>([]);
+  const [showSuccessCard, setShowSuccessCard] = useState(false);
+
+  const handleOwnerSubmit = () => {
+    if (!ownerName.trim() || !ownerPhone.trim()) {
+      Alert.alert("Thiếu thông tin", "Vui lòng nhập họ tên và số điện thoại chủ xe nhé!");
       return;
     }
-
-    setIsSubmitted(true);
+    const newEntry = {
+      id: Date.now(),
+      name: ownerName,
+      phone: ownerPhone,
+      brand: bikeBrand,
+      type: bikeType,
+      rate: expectedRate,
+      station: stationId === "1" ? "Bến Bạch Đằng, Q.1" : stationId === "2" ? "Thảo Cầm Viên, Q.1" : "Công viên Tao Đàn, Q.1",
+      submittedAt: new Date().toLocaleDateString("vi-VN"),
+    };
+    setSubmittedOwners((prev) => [newEntry, ...prev]);
+    setShowSuccessCard(true);
+    setOwnerName("");
+    setOwnerPhone("");
     Alert.alert(
-      "Đăng ký thành công!",
-      "Bike Rental đã tiếp nhận thông tin đối tác của bạn. Chuyên viên phát triển điểm trạm sẽ liên hệ lại trong vòng 24 giờ để khảo sát và lắp đặt trạm xe miễn phí!",
-      [{ text: "Đồng ý", onPress: () => {} }]
+      "Đăng ký xe thành công!",
+      `Chúc mừng bạn! Xe ${bikeBrand} (${bikeType}) đã được gửi lên hệ thống kiểm duyệt. Chuyên viên kỹ thuật sẽ liên hệ trong 24h để kiểm định xe và lắp khóa thông minh QR miễn phí!`
     );
   };
 
-  const isDesktop = width >= 768;
+  const handleBusinessSubmit = () => {
+    if (!businessName.trim() || !contactName.trim() || !businessPhone.trim() || !businessAddress.trim()) {
+      Alert.alert("Thiếu thông tin", "Vui lòng điền đầy đủ tên doanh nghiệp, người liên hệ, số điện thoại và địa chỉ nhé!");
+      return;
+    }
+    const newEntry = {
+      id: Date.now(),
+      businessName,
+      contactName,
+      phone: businessPhone,
+      address: businessAddress,
+      scale: businessScale,
+      submittedAt: new Date().toLocaleDateString("vi-VN"),
+    };
+    setSubmittedBusinesses((prev) => [newEntry, ...prev]);
+    setShowSuccessCard(true);
+    setBusinessName("");
+    setContactName("");
+    setBusinessPhone("");
+    setBusinessAddress("");
+    Alert.alert(
+      "Hồ sơ đối tác đã tiếp nhận!",
+      `Bike Rental đã nhận yêu cầu hợp tác từ ${businessName} với quy mô ${businessScale} xe. Đội ngũ phát triển mạng lưới sẽ liên hệ và khảo sát mặt bằng thực tế trong vòng 24 giờ!`
+    );
+  };
 
   return (
     <ScrollView
@@ -54,7 +105,7 @@ export const PartnerScreen: React.FC = () => {
       contentContainerStyle={styles.scrollContent}
       keyboardShouldPersistTaps="handled"
     >
-      {/* 1. HERO BANNER - MIOTO STYLE */}
+      {/* 1. HERO BANNER */}
       <View style={styles.heroWrapper}>
         <ImageBackground
           source={{ uri: PARTNER_BANNER }}
@@ -64,12 +115,17 @@ export const PartnerScreen: React.FC = () => {
         >
           <View style={styles.heroOverlay}>
             <View style={[styles.heroCard, isDesktop && styles.heroCardDesktop]}>
+              <View style={styles.heroBadge}>
+                <Ionicons name="sparkles" size={14} color={colors.primary} />
+                <Text style={styles.heroBadgeText}>CHƯƠNG TRÌNH ĐỐI TÁC 2026</Text>
+              </View>
+
               <Text style={styles.heroCardTitle}>
-                <Text style={{ color: colors.primary }}>Hợp Tác Điểm Trạm</Text> & Ký Gửi Xe Đạp Để Gia Tăng Thu Nhập Đến 15tr/Tháng!
+                <Text style={{ color: colors.primary }}>Cho Thuê Xe Đạp</Text> & Hợp Tác Doanh Nghiệp Gia Tăng Thu Nhập Vượt Trội!
               </Text>
 
               <Text style={styles.heroCardDesc}>
-                Bike Rental không thu phí khi bạn đăng ký điểm trạm. Bạn được chia sẻ 15% - 25% doanh thu thuê xe thực tế và thu hút thêm hàng trăm lượt khách ghé thăm cơ sở mỗi tuần.
+                Dành cho cả <Text style={{ fontWeight: "700", color: colors.text }}>Chủ xe cá nhân</Text> muốn ký gửi xe nhàn rỗi (thu nhập 2-5tr/tháng) và <Text style={{ fontWeight: "700", color: colors.text }}>Doanh nghiệp / Cửa hàng</Text> muốn kết nối đội xe & mở trạm chia sẻ doanh thu 15% - 25%.
               </Text>
 
               <View style={styles.heroDivider} />
@@ -77,249 +133,550 @@ export const PartnerScreen: React.FC = () => {
               <View style={styles.hotlineRow}>
                 <Ionicons name="call" size={16} color={colors.primary} />
                 <Text style={styles.hotlineText}>
-                  Hotline Đối Tác: <Text style={{ fontWeight: "800", color: colors.text }}>1900 6868</Text> (7AM - 10PM)
+                  Hotline Hợp Tác: <Text style={{ fontWeight: "800", color: colors.text }}>1900 6868</Text> (07:00 - 22:00)
                 </Text>
               </View>
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.heroCtaBtn}
-                onPress={() => {
-                  // scroll down to form
-                }}
-              >
-                <Text style={styles.heroCtaBtnText}>Đăng ký điểm trạm ngay</Text>
-                <Ionicons name="arrow-down-circle" size={18} color={colors.white} style={{ marginLeft: 6 }} />
-              </TouchableOpacity>
             </View>
           </View>
         </ImageBackground>
       </View>
 
       <View style={[styles.mainContainer, { maxWidth: 1120, width: "100%", alignSelf: "center" }]}>
-        {/* 2. TẠI SAO BẠN NÊN MỞ ĐIỂM TRẠM BIKE RENTAL */}
-        <View style={styles.sectionBlock}>
-          <Text style={styles.sectionHeading}>
-            Tại sao bạn nên mở điểm trạm trên <Text style={{ color: colors.primary }}>BIKE RENTAL</Text>?
-          </Text>
-          <Text style={styles.sectionSubtitle}>
-            Giải pháp thông minh tận dụng sảnh, vỉa hè hoặc mặt bằng sẵn có để tạo nguồn thu nhập thụ động bền vững.
-          </Text>
-
-          <View style={styles.benefitsGrid}>
-            {[
-              {
-                icon: "trending-up",
-                title: "Gia tăng thu nhập 5-15 triệu/tháng",
-                desc: "Nhận hoa hồng chia sẻ minh bạch từ 15% - 25% trên mọi lượt khách thuê xe tại trạm của bạn, đối soát tự động hàng tuần.",
-              },
-              {
-                icon: "construct",
-                title: "Lắp đặt & Bảo trì 0 đồng",
-                desc: "Bike Rental hỗ trợ 100% chi phí lắp đặt trụ khóa thông minh QR, trạm sạc xe trợ lực điện và bảo trì xích líp định kỳ.",
-              },
-              {
-                icon: "storefront",
-                title: "Thu hút khách hàng mới ghé thăm",
-                desc: "Khách thuê xe đạp thường xuyên dừng chân uống cà phê, mua sắm, check-in, giúp tăng lượng khách cho điểm kinh doanh của bạn.",
-              },
-              {
-                icon: "shield-checkmark",
-                title: "Bảo hiểm & An toàn 100%",
-                desc: "Xe trang bị định vị GPS toàn cầu và khóa điện tử chống trộm. Bike Rental chịu toàn bộ rủi ro mất cắp hay hư hại.",
-              },
-              {
-                icon: "people",
-                title: "Toàn quyền quyết định số lượng xe",
-                desc: "Linh hoạt lựa chọn đặt từ 5 xe, 10 xe đến 20 xe phù hợp với diện tích mặt bằng chỉ từ 2-4m².",
-              },
-              {
-                icon: "leaf",
-                title: "Xây dựng hình ảnh thương hiệu xanh",
-                desc: "Góp phần giảm phát thải carbon, quảng bá hình ảnh doanh nghiệp thân thiện với môi trường và phong cách sống lành mạnh.",
-              },
-            ].map((item, idx) => (
-              <Card key={idx} style={[styles.benefitCard, isDesktop && { width: "31.5%" }]}>
-                <View style={styles.benefitIconBox}>
-                  <Ionicons name={item.icon as any} size={22} color={colors.primary} />
-                </View>
-                <Text style={styles.benefitTitle}>{item.title}</Text>
-                <Text style={styles.benefitDesc}>{item.desc}</Text>
-              </Card>
-            ))}
-          </View>
-        </View>
-
-        {/* 3. THU NHẬP ƯỚC TÍNH CỦA ĐIỂM TRẠM ĐỐI TÁC */}
-        <View style={styles.sectionBlock}>
-          <Text style={styles.sectionHeading}>Thu nhập ước tính của Điểm Trạm</Text>
-          <Text style={styles.sectionSubtitle}>
-            (Ước tính hoa hồng nhận được sau khi trừ chi phí vận hành nền tảng)
-          </Text>
-
-          <View style={styles.estimatesRow}>
-            <View style={[styles.estimateCard, { borderColor: "#C6ECD4", backgroundColor: "#F2FBF6" }]}>
-              <View style={styles.estimateBadge}>
-                <Text style={styles.estimateBadgeText}>MẶT BẰNG NHỎ</Text>
-              </View>
-              <Text style={styles.estimateSize}>Trạm 5 xe</Text>
-              <Text style={styles.estimateIncome}>Từ 3 - 6 triệu</Text>
-              <Text style={styles.estimatePeriod}>/tháng</Text>
-              <Text style={styles.estimateDetail}>
-                Phù hợp: Quán cafe nhỏ, tiệm bánh, homestay, cửa hàng tiện lợi (diện tích 2m²)
+        {/* 2. MODE SELECTOR TABS */}
+        <View style={styles.modeTabsWrapper}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.modeTab,
+              partnerMode === "owner" && styles.modeTabActive,
+            ]}
+            onPress={() => setPartnerMode("owner")}
+          >
+            <Ionicons
+              name="person-circle"
+              size={20}
+              color={partnerMode === "owner" ? colors.white : colors.textMuted}
+            />
+            <View style={{ marginLeft: 8 }}>
+              <Text
+                style={[
+                  styles.modeTabTitle,
+                  partnerMode === "owner" && styles.modeTabTitleActive,
+                ]}
+              >
+                {width < 400 ? "Chủ xe cá nhân" : "Chủ xe cá nhân"}
+              </Text>
+              <Text
+                style={[
+                  styles.modeTabSub,
+                  partnerMode === "owner" && styles.modeTabSubActive,
+                ]}
+              >
+                {width < 400 ? "Ký gửi xe nhàn rỗi" : "Ký gửi xe đạp nhàn rỗi"}
               </Text>
             </View>
+          </TouchableOpacity>
 
-            <View style={[styles.estimateCard, { borderColor: colors.primary, backgroundColor: "#E8F7EE", borderWidth: 2 }]}>
-              <View style={[styles.estimateBadge, { backgroundColor: colors.primary }]}>
-                <Text style={[styles.estimateBadgeText, { color: colors.white }]}>PHỔ BIẾN NHẤT</Text>
-              </View>
-              <Text style={styles.estimateSize}>Trạm 10 xe</Text>
-              <Text style={[styles.estimateIncome, { color: colors.primary }]}>Từ 7 - 12 triệu</Text>
-              <Text style={styles.estimatePeriod}>/tháng</Text>
-              <Text style={styles.estimateDetail}>
-                Phù hợp: Khách sạn 3-4 sao, quán cafe mặt tiền lớn, toà nhà văn phòng, phòng gym (diện tích 4m²)
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.modeTab,
+              partnerMode === "business" && styles.modeTabActive,
+            ]}
+            onPress={() => setPartnerMode("business")}
+          >
+            <Ionicons
+              name="business"
+              size={20}
+              color={partnerMode === "business" ? colors.white : colors.textMuted}
+            />
+            <View style={{ marginLeft: 8, flexShrink: 1 }}>
+              <Text
+                style={[
+                  styles.modeTabTitle,
+                  partnerMode === "business" && styles.modeTabTitleActive,
+                ]}
+              >
+                {width < 400 ? "Doanh nghiệp" : "Doanh nghiệp & Điểm trạm"}
+              </Text>
+              <Text
+                style={[
+                  styles.modeTabSub,
+                  partnerMode === "business" && styles.modeTabSubActive,
+                ]}
+              >
+                {width < 400 ? "Mở trạm & Đội xe" : "Đội xe lớn & Điểm kinh doanh"}
               </Text>
             </View>
+          </TouchableOpacity>
+        </View>
 
-            <View style={[styles.estimateCard, { borderColor: "#BFDBFE", backgroundColor: "#EFF6FF" }]}>
-              <View style={[styles.estimateBadge, { backgroundColor: "#DBEAFE" }]}>
-                <Text style={[styles.estimateBadgeText, { color: "#2563EB" }]}>DOANH NGHIỆP LỚN</Text>
-              </View>
-              <Text style={styles.estimateSize}>Trạm 20+ xe</Text>
-              <Text style={[styles.estimateIncome, { color: "#2563EB" }]}>Từ 15 - 25 triệu</Text>
-              <Text style={styles.estimatePeriod}>/tháng</Text>
-              <Text style={styles.estimateDetail}>
-                Phù hợp: Trung tâm thương mại, khu đô thị lớn, trường đại học, khu công nghệ cao (diện tích 8m²)
+        {/* 3. OWNER SECTION CONTENT */}
+        {partnerMode === "owner" && (
+          <View>
+            {/* BENEFITS FOR BIKE OWNERS */}
+            <View style={styles.sectionBlock}>
+              <Text style={styles.sectionHeading}>
+                Quyền lợi độc quyền khi <Text style={{ color: colors.primary }}>Chủ Xe Ký Gửi</Text>
               </Text>
-            </View>
-          </View>
-        </View>
+              <Text style={styles.sectionSubtitle}>
+                Chiếc xe đạp để không tại nhà có thể trở thành tài sản sinh lời đều đặn mỗi tháng mà bạn không cần bận tâm quản lý.
+              </Text>
 
-        {/* 4. 3 BƯỚC ĐĂNG KÝ MỞ TRẠM */}
-        <View style={styles.sectionBlock}>
-          <Text style={styles.sectionHeading}>3 bước mở trạm trên BIKE RENTAL</Text>
-          <View style={styles.stepsRow}>
-            {[
-              {
-                step: "1",
-                title: "Điền thông tin đăng ký",
-                desc: "Cung cấp tên cơ sở, địa chỉ dự kiến và số điện thoại liên hệ.",
-              },
-              {
-                step: "2",
-                title: "Khảo sát trong 24h",
-                desc: "Đội ngũ kỹ thuật Bike Rental đến tận nơi khảo sát mặt bằng và thống nhất mẫu xe.",
-              },
-              {
-                step: "3",
-                title: "Lắp đặt & Thu lợi nhuận",
-                desc: "Bàn giao trụ khóa, biển nhận diện và bắt đầu đón khách thuê xe tự động.",
-              },
-            ].map((st, idx) => (
-              <View key={idx} style={styles.stepItem}>
-                <View style={styles.stepNumberBadge}>
-                  <Text style={styles.stepNumberText}>{st.step}</Text>
-                </View>
-                <Text style={styles.stepTitle}>{st.title}</Text>
-                <Text style={styles.stepDesc}>{st.desc}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* 5. FORM ĐĂNG KÝ HỢP TÁC */}
-        <View style={styles.formContainer}>
-          <Text style={styles.formTitle}>Đăng Ký Trở Thành Điểm Trạm Đối Tác</Text>
-          <Text style={styles.formSubtitle}>
-            Điền thông tin bên dưới, chuyên viên Bike Rental sẽ liên hệ tư vấn và khảo sát miễn phí trong 24 giờ.
-          </Text>
-
-          <View style={styles.formGrid}>
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Họ và tên của bạn *</Text>
-              <TextInput
-                value={fullName}
-                onChangeText={setFullName}
-                placeholder="VD: Nguyễn Văn An"
-                placeholderTextColor={colors.textSubtle}
-                style={styles.formInput}
-              />
-            </View>
-
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Số điện thoại liên hệ *</Text>
-              <TextInput
-                value={phone}
-                onChangeText={setPhone}
-                placeholder="VD: 0901 234 567"
-                keyboardType="phone-pad"
-                placeholderTextColor={colors.textSubtle}
-                style={styles.formInput}
-              />
-            </View>
-
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Tên điểm kinh doanh / Cơ sở</Text>
-              <TextInput
-                value={businessName}
-                onChangeText={setBusinessName}
-                placeholder="VD: The Coffee House Bạch Đằng / Khách sạn Silverland"
-                placeholderTextColor={colors.textSubtle}
-                style={styles.formInput}
-              />
-            </View>
-
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Địa chỉ dự kiến đặt trạm *</Text>
-              <TextInput
-                value={address}
-                onChangeText={setAddress}
-                placeholder="VD: 15 Lê Duẩn, P. Bến Nghé, Quận 1, TP.HCM"
-                placeholderTextColor={colors.textSubtle}
-                style={styles.formInput}
-              />
-            </View>
-
-            <View style={styles.formGroupFull}>
-              <Text style={styles.formLabel}>Quy mô trạm mong muốn</Text>
-              <View style={styles.sizeSegmentRow}>
+              <View style={styles.benefitsGrid}>
                 {[
-                  { label: "Trạm nhỏ (5 xe)", value: "5" },
-                  { label: "Trạm tiêu chuẩn (10 xe)", value: "10" },
-                  { label: "Trạm lớn (20+ xe)", value: "20" },
-                ].map((s) => (
-                  <TouchableOpacity
-                    key={s.value}
-                    accessibilityRole="button"
-                    style={[
-                      styles.sizeSegmentBtn,
-                      stationSize === s.value && styles.sizeSegmentBtnActive,
-                    ]}
-                    onPress={() => setStationSize(s.value)}
-                  >
-                    <Text
-                      style={[
-                        styles.sizeSegmentText,
-                        stationSize === s.value && styles.sizeSegmentTextActive,
-                      ]}
-                    >
-                      {s.label}
-                    </Text>
-                  </TouchableOpacity>
+                  {
+                    icon: "wallet",
+                    title: "Thu nhập thụ động 2 - 5 triệu/tháng",
+                    desc: "Hưởng 75% giá trị mỗi giờ thuê xe. Nhận tiền chuyển khoản tự động vào tài khoản ngân hàng định kỳ ngày 5 hàng tháng.",
+                  },
+                  {
+                    icon: "shield-checkmark",
+                    title: "Bảo hiểm mất cắp & Hư hại 100%",
+                    desc: "Tất cả xe được gắn chip định vị GPS và khóa thông minh QR. Nếu có tổn hại hoặc sự cố, Bike Rental bồi hoàn 100% giá trị xe mới.",
+                  },
+                  {
+                    icon: "build",
+                    title: "Bảo dưỡng & Rửa xe hoàn toàn 0đ",
+                    desc: "Kỹ thuật viên Bike Rental định kỳ tra dầu xích, căn chỉnh bộ đề Shimano, căng lốp và vệ sinh xe sáng bóng hàng tuần.",
+                  },
+                  {
+                    icon: "calendar",
+                    title: "Toàn quyền sử dụng xe bất cứ khi nào",
+                    desc: "Cần dùng xe đi dạo hay tập thể thao? Bạn chỉ cần mở app đặt lịch lấy lại xe miễn phí chỉ trong vài giây.",
+                  },
+                ].map((item, idx) => (
+                  <Card key={idx} style={[styles.benefitCard, isDesktop && { width: "48.5%" }]}>
+                    <View style={styles.benefitIconBox}>
+                      <Ionicons name={item.icon as any} size={22} color={colors.primary} />
+                    </View>
+                    <Text style={styles.benefitTitle}>{item.title}</Text>
+                    <Text style={styles.benefitDesc}>{item.desc}</Text>
+                  </Card>
                 ))}
               </View>
             </View>
 
-            <View style={styles.formGroupFull}>
-              <Button
-                title={isSubmitted ? "Đã gửi đăng ký thành công" : "Gửi thông tin đăng ký điểm trạm"}
-                icon="checkmark-circle"
-                size="lg"
-                onPress={handleSubmit}
-                style={{ marginTop: 10 }}
-              />
+            {/* REVENUE CALCULATOR FOR OWNERS */}
+            <Card style={styles.calculatorCard}>
+              <View style={styles.calcHeader}>
+                <Ionicons name="calculator" size={20} color={colors.primary} />
+                <Text style={styles.calcTitle}>Bảng tính thu nhập dự kiến cho Chủ xe</Text>
+              </View>
+              <View style={styles.calcRow}>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Dòng xe ký gửi</Text>
+                  <Text style={styles.calcValHighlight}>{bikeType}</Text>
+                </View>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Giá thuê đề xuất</Text>
+                  <Text style={styles.calcValHighlight}>{expectedRate} đ/giờ</Text>
+                </View>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Số giờ thuê TB/tháng</Text>
+                  <Text style={styles.calcValHighlight}>90 – 120 giờ</Text>
+                </View>
+                <View style={[styles.calcCol, styles.calcResultCol]}>
+                  <Text style={styles.calcLabel}>Thu nhập dự kiến / tháng</Text>
+                  <Text style={styles.calcTotalText}>
+                    {bikeType === "Xe trợ lực điện" ? "3.200.000 – 4.800.000 đ" : "1.800.000 – 3.200.000 đ"}
+                  </Text>
+                </View>
+              </View>
+            </Card>
+
+            {/* FORM FOR OWNERS */}
+            <Card style={styles.formCard}>
+              <View style={styles.formHeaderRow}>
+                <Ionicons name="bicycle" size={24} color={colors.primary} />
+                <View style={{ marginLeft: 10 }}>
+                  <Text style={styles.formCardTitle}>Đăng ký thông tin xe đạp cho thuê</Text>
+                  <Text style={styles.formCardSub}>Điền nhanh thông tin - Chuyên viên sẽ liên hệ trong 24h</Text>
+                </View>
+              </View>
+
+              <View style={styles.formGrid}>
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Họ và tên chủ xe *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: Nguyễn Văn An"
+                    value={ownerName}
+                    onChangeText={setOwnerName}
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Số điện thoại liên hệ *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: 0901 234 567"
+                    value={ownerPhone}
+                    onChangeText={setOwnerPhone}
+                    keyboardType="phone-pad"
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Hãng sản xuất / Thương hiệu</Text>
+                  <View style={styles.choiceRow}>
+                    {["Giant", "Trek", "Thống Nhất", "Asama", "Trinx"].map((b) => (
+                      <TouchableOpacity
+                        key={b}
+                        style={[styles.choiceChip, bikeBrand === b && styles.choiceChipActive]}
+                        onPress={() => setBikeBrand(b)}
+                      >
+                        <Text style={[styles.choiceChipText, bikeBrand === b && styles.choiceChipTextActive]}>
+                          {b}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Dòng xe</Text>
+                  <View style={styles.choiceRow}>
+                    {["Xe trợ lực điện", "Địa hình MTB", "Đường trường Road", "Xe phố", "Xe gấp", "Xe đôi"].map((t) => (
+                      <TouchableOpacity
+                        key={t}
+                        style={[styles.choiceChip, bikeType === t && styles.choiceChipActive]}
+                        onPress={() => setBikeType(t)}
+                      >
+                        <Text style={[styles.choiceChipText, bikeType === t && styles.choiceChipTextActive]}>
+                          {t}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Tình trạng xe hiện tại</Text>
+                  <View style={styles.choiceRow}>
+                    {["Mới 95% - 99%", "Mới 85% - 94%", "Mới 70% - 84%"].map((c) => (
+                      <TouchableOpacity
+                        key={c}
+                        style={[styles.choiceChip, bikeCondition === c && styles.choiceChipActive]}
+                        onPress={() => setBikeCondition(c)}
+                      >
+                        <Text style={[styles.choiceChipText, bikeCondition === c && styles.choiceChipTextActive]}>
+                          {c}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Trạm mong muốn bàn giao xe</Text>
+                  <View style={styles.choiceRow}>
+                    {[
+                      { id: "1", name: "Bến Bạch Đằng (Q.1)" },
+                      { id: "2", name: "Thảo Cầm Viên (Q.1)" },
+                      { id: "3", name: "Tao Đàn (Q.1)" },
+                      { id: "4", name: "Bến Nhà Rồng (Q.4)" },
+                      { id: "5", name: "Gia Định (Gò Vấp)" },
+                      { id: "6", name: "Phú Mỹ Hưng (Q.7)" },
+                    ].map((s) => (
+                      <TouchableOpacity
+                        key={s.id}
+                        style={[styles.choiceChip, stationId === s.id && styles.choiceChipActive]}
+                        onPress={() => setStationId(s.id)}
+                      >
+                        <Text style={[styles.choiceChipText, stationId === s.id && styles.choiceChipTextActive]}>
+                          {s.name}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={[styles.formGroup, { width: "100%" }]}>
+                  <Text style={styles.inputLabel}>Phụ kiện kèm theo (nếu có)</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: 01 nón bảo hiểm, khóa số chống trộm, giỏ xe, túi đựng..."
+                    value={accessories}
+                    onChangeText={setAccessories}
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+              </View>
+
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.submitBtn}
+                onPress={handleOwnerSubmit}
+              >
+                <Text style={styles.submitBtnText}>Đăng ký ký gửi xe cho thuê</Text>
+                <Ionicons name="checkmark-circle" size={18} color={colors.white} style={{ marginLeft: 6 }} />
+              </TouchableOpacity>
+            </Card>
+          </View>
+        )}
+
+        {/* 4. BUSINESS & ENTERPRISE CONTENT */}
+        {partnerMode === "business" && (
+          <View>
+            {/* BENEFITS FOR BUSINESSES */}
+            <View style={styles.sectionBlock}>
+              <Text style={styles.sectionHeading}>
+                Hợp tác <Text style={{ color: colors.primary }}>Doanh Nghiệp & Mở Điểm Trạm</Text>
+              </Text>
+              <Text style={styles.sectionSubtitle}>
+                Tận dụng mặt bằng sảnh, vỉa hè kinh doanh (chỉ 2-4m²) hoặc chuỗi khách sạn/resort để mở trạm xe đạp công nghệ.
+              </Text>
+
+              <View style={styles.benefitsGrid}>
+                {[
+                  {
+                    icon: "trending-up",
+                    title: "Chia sẻ 15% - 25% doanh thu hàng tuần",
+                    desc: "Tạo dòng tiền thụ động 10 - 40 triệu/tháng từ trạm xe mà không phải trả phí nhượng quyền hay quản lý nhân sự.",
+                  },
+                  {
+                    icon: "storefront",
+                    title: "Kéo 200+ lượt khách ghé mỗi tuần",
+                    desc: "Người thuê xe thường dừng chân uống cà phê, mua sắm hoặc lưu trú, giúp gia tăng doanh số bán lẻ cho cơ sở của bạn.",
+                  },
+                  {
+                    icon: "hardware-chip",
+                    title: "100% Tài trợ trụ dock khóa thông minh",
+                    desc: "Bike Rental cung cấp toàn bộ thiết bị trạm sạc điện, trụ khóa QR, camera an ninh và biển hiệu thương hiệu miễn phí.",
+                  },
+                  {
+                    icon: "leaf",
+                    title: "Khẳng định thương hiệu Xanh ESG",
+                    desc: "Nâng cao uy tín doanh nghiệp với chứng chỉ di chuyển xanh, thu hút khách quốc tế và khách hàng quan tâm môi trường.",
+                  },
+                ].map((item, idx) => (
+                  <Card key={idx} style={[styles.benefitCard, isDesktop && { width: "48.5%" }]}>
+                    <View style={styles.benefitIconBox}>
+                      <Ionicons name={item.icon as any} size={22} color={colors.primary} />
+                    </View>
+                    <Text style={styles.benefitTitle}>{item.title}</Text>
+                    <Text style={styles.benefitDesc}>{item.desc}</Text>
+                  </Card>
+                ))}
+              </View>
             </View>
+
+            {/* SCALE EARNINGS CARD */}
+            <Card style={styles.calculatorCard}>
+              <View style={styles.calcHeader}>
+                <Ionicons name="bar-chart" size={20} color={colors.primary} />
+                <Text style={styles.calcTitle}>Ước tính doanh thu chia sẻ theo quy mô trạm</Text>
+              </View>
+              <View style={styles.calcRow}>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Quy mô 5 xe (2m²)</Text>
+                  <Text style={styles.calcTotalText}>3 – 6 triệu/tháng</Text>
+                  <Text style={styles.calcSubDesc}>Phù hợp quán cafe, shop nhỏ</Text>
+                </View>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Quy mô 10 xe (4m²)</Text>
+                  <Text style={styles.calcTotalText}>7 – 14 triệu/tháng</Text>
+                  <Text style={styles.calcSubDesc}>Tòa nhà văn phòng, khách sạn</Text>
+                </View>
+                <View style={styles.calcCol}>
+                  <Text style={styles.calcLabel}>Quy mô 20 xe (8m²)</Text>
+                  <Text style={styles.calcTotalText}>15 – 28 triệu/tháng</Text>
+                  <Text style={styles.calcSubDesc}>Công viên, TTTM, chung cư lớn</Text>
+                </View>
+                <View style={[styles.calcCol, styles.calcResultCol]}>
+                  <Text style={styles.calcLabel}>Quy mô 50+ xe (Hạm đội)</Text>
+                  <Text style={styles.calcTotalText}>40 – 75+ triệu/tháng</Text>
+                  <Text style={styles.calcSubDesc}>Khu đô thị, Resort, Chuỗi bán lẻ</Text>
+                </View>
+              </View>
+            </Card>
+
+            {/* FORM FOR BUSINESSES */}
+            <Card style={styles.formCard}>
+              <View style={styles.formHeaderRow}>
+                <Ionicons name="business" size={24} color={colors.primary} />
+                <View style={{ marginLeft: 10 }}>
+                  <Text style={styles.formCardTitle}>Hồ sơ đăng ký hợp tác Doanh nghiệp & Điểm trạm</Text>
+                  <Text style={styles.formCardSub}>Ký kết hợp đồng điện tử & triển khai lắp đặt trọn gói trong 48h</Text>
+                </View>
+              </View>
+
+              <View style={styles.formGrid}>
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Tên doanh nghiệp / Đơn vị kinh doanh *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: Cà phê Sông Sài Gòn / Khách sạn Riverside"
+                    value={businessName}
+                    onChangeText={setBusinessName}
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Họ tên người đại diện *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: Trần Hoàng Long (Quản lý)"
+                    value={contactName}
+                    onChangeText={setContactName}
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Số điện thoại liên hệ *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: 0988 765 432"
+                    value={businessPhone}
+                    onChangeText={setBusinessPhone}
+                    keyboardType="phone-pad"
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, isDesktop && { width: "48%" }]}>
+                  <Text style={styles.inputLabel}>Quy mô đội xe / điểm trạm dự kiến</Text>
+                  <View style={styles.choiceRow}>
+                    {[
+                      { val: "5", label: "5 xe (2m²)" },
+                      { val: "10", label: "10 xe (4m²)" },
+                      { val: "20", label: "20 xe (8m²)" },
+                      { val: "50", label: "50+ xe (Lớn)" },
+                    ].map((item) => (
+                      <TouchableOpacity
+                        key={item.val}
+                        style={[styles.choiceChip, businessScale === item.val && styles.choiceChipActive]}
+                        onPress={() => setBusinessScale(item.val)}
+                      >
+                        <Text style={[styles.choiceChipText, businessScale === item.val && styles.choiceChipTextActive]}>
+                          {item.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={[styles.formGroup, { width: "100%" }]}>
+                  <Text style={styles.inputLabel}>Địa chỉ mặt bằng dự kiến đặt trạm xe *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="VD: 15B Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP.HCM"
+                    value={businessAddress}
+                    onChangeText={setBusinessAddress}
+                    placeholderTextColor={colors.textSubtle}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, { width: "100%" }]}>
+                  <Text style={styles.inputLabel}>Hình thức hợp tác mong muốn</Text>
+                  <View style={styles.choiceRow}>
+                    {[
+                      { val: "station", label: "🏢 Mở điểm trạm tại sảnh/vỉa hè" },
+                      { val: "fleet", label: "🚲 Đóng góp đội xe đạp/xe điện" },
+                      { val: "both", label: "⭐ Cả hai (Mở trạm & Cung cấp xe)" },
+                    ].map((item) => (
+                      <TouchableOpacity
+                        key={item.val}
+                        style={[styles.choiceChip, partnershipType === item.val && styles.choiceChipActive]}
+                        onPress={() => setPartnershipType(item.val)}
+                      >
+                        <Text style={[styles.choiceChipText, partnershipType === item.val && styles.choiceChipTextActive]}>
+                          {item.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.submitBtn}
+                onPress={handleBusinessSubmit}
+              >
+                <Text style={styles.submitBtnText}>Gửi hồ sơ hợp tác doanh nghiệp</Text>
+                <Ionicons name="send" size={16} color={colors.white} style={{ marginLeft: 6 }} />
+              </TouchableOpacity>
+            </Card>
+          </View>
+        )}
+
+        {/* 5. RECENT SUBMISSIONS / ACTIVITY LOG */}
+        {(submittedOwners.length > 0 || submittedBusinesses.length > 0) && (
+          <View style={styles.submittedSection}>
+            <Text style={styles.submittedTitle}>Danh sách hồ sơ bạn đã gửi</Text>
+            {submittedOwners.map((item) => (
+              <Card key={item.id} style={styles.submittedCard}>
+                <View style={styles.submittedHeader}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Ionicons name="bicycle" size={16} color={colors.primary} />
+                    <Text style={styles.submittedName}>{item.brand} · {item.type}</Text>
+                  </View>
+                  <View style={styles.submittedBadge}>
+                    <Text style={styles.submittedBadgeText}>ĐANG THẨM ĐỊNH</Text>
+                  </View>
+                </View>
+                <Text style={styles.submittedDetail}>
+                  Chủ xe: {item.name} ({item.phone}) · Trạm ký gửi: {item.station} · Giá đề xuất: {item.rate} đ/h
+                </Text>
+                <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
+              </Card>
+            ))}
+
+            {submittedBusinesses.map((item) => (
+              <Card key={item.id} style={styles.submittedCard}>
+                <View style={styles.submittedHeader}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Ionicons name="business" size={16} color={colors.primary} />
+                    <Text style={styles.submittedName}>{item.businessName}</Text>
+                  </View>
+                  <View style={styles.submittedBadge}>
+                    <Text style={styles.submittedBadgeText}>CHỜ KHẢO SÁT</Text>
+                  </View>
+                </View>
+                <Text style={styles.submittedDetail}>
+                  Đại diện: {item.contactName} ({item.phone}) · Địa chỉ: {item.address} · Quy mô: {item.scale} xe
+                </Text>
+                <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
+              </Card>
+            ))}
+          </View>
+        )}
+
+        {/* 6. 3-STEP COOPERATION PROCESS */}
+        <View style={styles.processBlock}>
+          <Text style={styles.processHeading}>Quy trình hợp tác 3 bước tinh gọn</Text>
+          <View style={styles.processGrid}>
+            {[
+              {
+                step: "01",
+                title: "Điền hồ sơ online",
+                desc: "Chủ xe hoặc doanh nghiệp chỉ mất 2 phút gửi thông tin cơ bản về xe hoặc mặt bằng.",
+              },
+              {
+                step: "02",
+                title: "Khảo sát & Kiểm định 24h",
+                desc: "Đội ngũ kỹ thuật viên đến tận nơi kiểm tra chất lượng xe hoặc đo đạc vị trí lắp trạm.",
+              },
+              {
+                step: "03",
+                title: "Lắp đặt & Kích hoạt chia sẻ",
+                desc: "Gắn định vị GPS, trụ dock khóa QR và bắt đầu nhận chia sẻ doanh thu tự động hàng tuần.",
+              },
+            ].map((p, idx) => (
+              <View key={idx} style={[styles.processItem, isDesktop && { width: "31%" }]}>
+                <View style={styles.processNumberCircle}>
+                  <Text style={styles.processNumber}>{p.step}</Text>
+                </View>
+                <Text style={styles.processTitle}>{p.title}</Text>
+                <Text style={styles.processDesc}>{p.desc}</Text>
+              </View>
+            ))}
           </View>
         </View>
       </View>
@@ -329,45 +686,56 @@ export const PartnerScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: 60,
   },
   heroWrapper: {
-    padding: 16,
-    maxWidth: 1160,
     width: "100%",
-    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    marginBottom: 20,
+    alignItems: "center",
   },
   heroBackground: {
-    minHeight: 460,
-    justifyContent: "center",
-    padding: 16,
+    width: "100%",
+    maxWidth: 1120,
+    minHeight: 280,
+    borderRadius: 20,
     overflow: "hidden",
-    borderRadius: 16,
   },
   heroOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-    borderRadius: 16,
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.65)",
+    padding: 20,
     justifyContent: "center",
-    padding: 16,
   },
   heroCard: {
     backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 24,
-    maxWidth: 480,
+    borderRadius: 18,
+    padding: 20,
+    maxWidth: 580,
     shadowColor: "#000",
     shadowOpacity: 0.15,
     shadowRadius: 16,
-    elevation: 6,
+    elevation: 8,
   },
   heroCardDesktop: {
-    maxWidth: 500,
-    marginLeft: 20,
+    padding: 24,
+  },
+  heroBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#E8F7EE",
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  heroBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
   },
   heroCardTitle: {
     fontSize: 22,
@@ -379,218 +747,210 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textMuted,
     lineHeight: 20,
-    marginTop: 10,
+    marginTop: 8,
   },
   heroDivider: {
     height: 1,
     backgroundColor: "#F1F5F9",
-    marginVertical: 14,
+    marginVertical: 12,
   },
   hotlineRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    gap: 8,
   },
   hotlineText: {
     fontSize: 13,
     color: colors.textMuted,
-    marginLeft: 8,
-  },
-  heroCtaBtn: {
-    backgroundColor: colors.text,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  heroCtaBtnText: {
-    color: colors.white,
-    fontWeight: "700",
-    fontSize: 14,
   },
   mainContainer: {
     paddingHorizontal: 16,
   },
+  modeTabsWrapper: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 20,
+  },
+  modeTab: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  modeTabActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  modeTabTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  modeTabTitleActive: {
+    color: colors.white,
+  },
+  modeTabSub: {
+    fontSize: 11,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  modeTabSubActive: {
+    color: "rgba(255, 255, 255, 0.85)",
+  },
   sectionBlock: {
-    marginTop: 36,
+    marginBottom: 24,
   },
   sectionHeading: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "900",
     color: colors.text,
-    textAlign: "center",
   },
   sectionSubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: colors.textMuted,
-    textAlign: "center",
-    marginTop: 6,
-    marginBottom: 20,
+    marginTop: 4,
+    lineHeight: 19,
+    marginBottom: 16,
   },
   benefitsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 14,
     justifyContent: "space-between",
+    gap: 12,
   },
   benefitCard: {
     width: "100%",
-    padding: 18,
-    borderRadius: 16,
+    padding: 16,
+    borderRadius: 18,
+    marginBottom: 0,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
   },
   benefitIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
-  },
-  benefitTitle: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: colors.text,
-    marginBottom: 6,
-  },
-  benefitDesc: {
-    fontSize: 13,
-    color: colors.textMuted,
-    lineHeight: 19,
-  },
-  estimatesRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 16,
-    justifyContent: "center",
-  },
-  estimateCard: {
-    flex: 1,
-    minWidth: 260,
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 20,
-    alignItems: "center",
-  },
-  estimateBadge: {
-    backgroundColor: "#C6ECD4",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginBottom: 12,
-  },
-  estimateBadgeText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: "#008E44",
-  },
-  estimateSize: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  estimateIncome: {
-    fontSize: 22,
-    fontWeight: "900",
-    color: colors.text,
-    marginTop: 6,
-  },
-  estimatePeriod: {
-    fontSize: 13,
-    color: colors.textMuted,
     marginBottom: 10,
   },
-  estimateDetail: {
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: "center",
-    lineHeight: 18,
-  },
-  stepsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 16,
-    justifyContent: "space-between",
-    marginTop: 10,
-  },
-  stepItem: {
-    flex: 1,
-    minWidth: 260,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    alignItems: "center",
-    textAlign: "center",
-  },
-  stepNumberBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  stepNumberText: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: colors.primary,
-  },
-  stepTitle: {
+  benefitTitle: {
     fontSize: 15,
     fontWeight: "800",
     color: colors.text,
-    textAlign: "center",
-    marginBottom: 6,
   },
-  stepDesc: {
-    fontSize: 13,
+  benefitDesc: {
+    fontSize: 12,
     color: colors.textMuted,
-    textAlign: "center",
+    marginTop: 4,
     lineHeight: 18,
   },
-  formContainer: {
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 24,
-    marginTop: 40,
+  calculatorCard: {
+    padding: 18,
+    borderRadius: 18,
+    backgroundColor: "#F8FAF9",
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
+    marginBottom: 24,
   },
-  formTitle: {
-    fontSize: 20,
-    fontWeight: "900",
+  calcHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 14,
+  },
+  calcTitle: {
+    fontSize: 15,
+    fontWeight: "800",
     color: colors.text,
-    textAlign: "center",
   },
-  formSubtitle: {
-    fontSize: 13,
-    color: colors.textMuted,
-    textAlign: "center",
-    marginTop: 6,
-    marginBottom: 20,
-  },
-  formGrid: {
+  calcRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 14,
+    justifyContent: "space-between",
   },
-  formGroup: {
-    gap: 6,
+  calcCol: {
+    flex: 1,
+    minWidth: 140,
+    backgroundColor: colors.white,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
   },
-  formGroupFull: {
-    gap: 6,
+  calcResultCol: {
+    backgroundColor: "#E8F7EE",
+    borderColor: "#C6ECD4",
+  },
+  calcLabel: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    fontWeight: "600",
+  },
+  calcValHighlight: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
     marginTop: 4,
   },
-  formLabel: {
-    fontSize: 13,
+  calcTotalText: {
+    fontSize: 15,
+    fontWeight: "900",
+    color: colors.primary,
+    marginTop: 4,
+  },
+  calcSubDesc: {
+    fontSize: 10,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  formCard: {
+    padding: 20,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    marginBottom: 24,
+  },
+  formHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  formCardTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  formCardSub: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  formGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  formGroup: {
+    marginBottom: 12,
+  },
+  inputLabel: {
+    fontSize: 12,
     fontWeight: "700",
     color: colors.text,
+    marginBottom: 6,
   },
   formInput: {
     backgroundColor: "#F8FAF9",
@@ -598,36 +958,154 @@ const styles = StyleSheet.create({
     borderColor: "#E2E8F0",
     borderRadius: 12,
     paddingHorizontal: 14,
-    height: 46,
-    fontSize: 14,
+    height: 44,
+    fontSize: 13,
     color: colors.text,
   },
-  sizeSegmentRow: {
+  choiceRow: {
     flexDirection: "row",
-    gap: 8,
     flexWrap: "wrap",
+    gap: 6,
   },
-  sizeSegmentBtn: {
-    flex: 1,
-    minWidth: 120,
-    paddingVertical: 10,
+  choiceChip: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    alignItems: "center",
-    backgroundColor: colors.white,
+    borderColor: "#E2E8F0",
   },
-  sizeSegmentBtnActive: {
-    backgroundColor: colors.primaryLight,
+  choiceChipActive: {
+    backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  sizeSegmentText: {
+  choiceChipText: {
     fontSize: 12,
-    fontWeight: "600",
     color: colors.textMuted,
+    fontWeight: "600",
   },
-  sizeSegmentTextActive: {
-    color: colors.primary,
+  choiceChipTextActive: {
+    color: colors.white,
     fontWeight: "700",
+  },
+  submitBtn: {
+    backgroundColor: colors.primary,
+    height: 48,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 10,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  submitBtnText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  submittedSection: {
+    marginBottom: 24,
+  },
+  submittedTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.text,
+    marginBottom: 10,
+  },
+  submittedCard: {
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+  },
+  submittedHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  submittedName: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.text,
+  },
+  submittedBadge: {
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  submittedBadgeText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#D97706",
+  },
+  submittedDetail: {
+    fontSize: 12,
+    color: colors.textMuted,
+    lineHeight: 18,
+  },
+  submittedDate: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    marginTop: 4,
+  },
+  processBlock: {
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderTopColor: "#EAEFEA",
+  },
+  processHeading: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: colors.text,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  processGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 16,
+  },
+  processItem: {
+    width: "100%",
+    alignItems: "center",
+    textAlign: "center",
+    padding: 16,
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+  },
+  processNumberCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  processNumber: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: colors.primary,
+  },
+  processTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
+    marginBottom: 4,
+  },
+  processDesc: {
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: "center",
+    lineHeight: 18,
   },
 });
