@@ -456,40 +456,83 @@ export const BikeCard: React.FC<{
   );
 });
 
+const STATION_IMAGES: Record<number, string> = {
+  1: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=600&q=80",
+  2: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=600&q=80",
+  3: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80",
+  4: "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=600&q=80",
+  5: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80",
+  6: "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=600&q=80",
+};
+
 export const StationCard: React.FC<{
   station: Station;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 }> = React.memo(({ station, onPress, style }) => {
   const bikeCount = station._count?.bikes ?? (station.bikes?.length || 0);
+  const imageUrl =
+    STATION_IMAGES[station.id] ||
+    "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80";
 
   return (
     <Card style={[styles.stationCard, style]} onPress={onPress}>
-      <View style={styles.stationRow}>
-        <View style={styles.stationIconWrapper}>
-          <Ionicons name="location-sharp" size={26} color={colors.primary} />
-        </View>
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.stationName}>{station.name}</Text>
-          <Text style={styles.stationAddress} numberOfLines={2}>
-            {station.address}
-          </Text>
-          <View style={styles.stationMeta}>
-            <Ionicons name="bicycle" size={16} color={colors.primary} />
-            <Text style={styles.stationMetaText}>
-              {bikeCount} xe đang sẵn sàng
+      {/* STATION LANDMARK PHOTO */}
+      <View style={styles.stationImageWrapper}>
+        <Image
+          source={{ uri: imageUrl }}
+          style={styles.stationImage}
+          resizeMode="cover"
+        />
+        <View style={styles.stationImageOverlay}>
+          <View style={styles.stationDistrictBadge}>
+            <Ionicons name="location" size={11} color={colors.white} />
+            <Text style={styles.stationDistrictBadgeText}>
+              {station.address.includes("Quận 1")
+                ? "Quận 1"
+                : station.address.includes("Quận 4")
+                ? "Quận 4"
+                : station.address.includes("Quận 7")
+                ? "Quận 7"
+                : station.address.includes("Gò Vấp")
+                ? "Gò Vấp"
+                : "TP.HCM"}
             </Text>
+          </View>
+
+          <View style={styles.stationStatusBadge}>
+            <View style={styles.liveGreenDot} />
+            <Text style={styles.stationStatusBadgeText}>Mở cửa 05:00 - 22:00</Text>
           </View>
         </View>
       </View>
 
-      <Button
-        title="Xem trạm và xe"
-        variant="outline"
-        size="sm"
-        onPress={onPress}
-        style={{ marginTop: 12 }}
-      />
+      <View style={{ padding: 12 }}>
+        <View style={styles.stationRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.stationName} numberOfLines={1}>
+              {station.name}
+            </Text>
+            <Text style={styles.stationAddress} numberOfLines={2}>
+              {station.address}
+            </Text>
+            <View style={styles.stationMeta}>
+              <Ionicons name="bicycle" size={14} color={colors.primary} />
+              <Text style={styles.stationMetaText}>
+                {bikeCount} xe đang sẵn sàng tại trạm
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <Button
+          title="Xem trạm và xe"
+          variant="outline"
+          size="sm"
+          onPress={onPress}
+          style={{ marginTop: 12 }}
+        />
+      </View>
     </Card>
   );
 });
@@ -828,6 +871,61 @@ const styles = StyleSheet.create({
   },
   stationCard: {
     marginBottom: 14,
+    padding: 0,
+    overflow: "hidden",
+  },
+  stationImageWrapper: {
+    width: "100%",
+    height: 120,
+    backgroundColor: "#E2E8F0",
+    position: "relative",
+  },
+  stationImage: {
+    width: "100%",
+    height: "100%",
+  },
+  stationImageOverlay: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    right: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  stationDistrictBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.65)",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 3,
+  },
+  stationDistrictBadgeText: {
+    color: colors.white,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  stationStatusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 4,
+  },
+  liveGreenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#10B981",
+  },
+  stationStatusBadgeText: {
+    color: "#0F172A",
+    fontSize: 10,
+    fontWeight: "700",
   },
   stationRow: {
     flexDirection: "row",

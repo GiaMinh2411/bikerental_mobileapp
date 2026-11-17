@@ -8,6 +8,7 @@ import {
   Animated,
   TouchableOpacity,
   ImageBackground,
+  Image,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -81,6 +82,138 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
+  const PROMOTIONS = [
+    {
+      id: 1,
+      tag: "THÀNH VIÊN MỚI",
+      title: "Giảm 20% Chuyến Đầu",
+      desc: "Nhập mã XANH20 khi đặt xe mô phỏng",
+      code: "XANH20",
+      expiry: "HSD: 31/12/2026",
+      bg: "https://images.unsplash.com/photo-1471506480208-91b3a4cc78be?auto=format&fit=crop&w=600&q=80",
+    },
+    {
+      id: 2,
+      tag: "CUỐI TUẦN THẢNH THƠI",
+      title: "Thuê 3 Giờ Tặng 1 Giờ",
+      desc: "Áp dụng cho mọi trạm tại Quận 1 & Quận 7",
+      code: "WEEKEND4H",
+      expiry: "Chủ nhật hàng tuần",
+      bg: "https://images.unsplash.com/photo-1474962558142-9ca83af74bb7?auto=format&fit=crop&w=600&q=80",
+    },
+    {
+      id: 3,
+      tag: "HỌC SINH · SINH VIÊN",
+      title: "Ưu Đãi Xe Phố & Xe Gấp",
+      desc: "Đồng giá chỉ từ 15.000 đ/giờ trải nghiệm",
+      code: "STUDENT30",
+      expiry: "HSD: 30/11/2026",
+      bg: "https://images.unsplash.com/photo-1529651737248-dad5e287768e?auto=format&fit=crop&w=600&q=80",
+    },
+    {
+      id: 4,
+      tag: "TRỢ LỰC ĐIỆN E-BIKE",
+      title: "Giảm 15% Đạp Nhẹ Tênh",
+      desc: "Pin 60km vượt cầu Thủ Thiêm & Cầu Ba Son",
+      code: "EBIKE15",
+      expiry: "Áp dụng hôm nay",
+      bg: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80",
+    },
+  ];
+
+  const BIKE_CATEGORIES = [
+    {
+      id: 1,
+      name: "Xe Thành Phố",
+      sub: "City Bike",
+      price: "Từ 15.000 đ/h",
+      tag: "Giỏ xe & Dạo phố",
+      typeId: 1,
+      category: "self",
+      image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      id: 6,
+      name: "Xe Trợ Lực Điện",
+      sub: "E-Bike Thông Minh",
+      price: "Từ 50.000 đ/h",
+      tag: "Pin 60km · Leo dốc",
+      typeId: 6,
+      category: "electric",
+      image: "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      id: 2,
+      name: "Xe Địa Hình (MTB)",
+      sub: "Mountain Bike",
+      price: "Từ 35.000 đ/h",
+      tag: "Phuộc nhún · Bám đường",
+      typeId: 2,
+      category: "self",
+      image: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      id: 3,
+      name: "Đường Trường (Road)",
+      sub: "Road Bike",
+      price: "Từ 40.000 đ/h",
+      tag: "Tốc độ · Lướt gió",
+      typeId: 3,
+      category: "self",
+      image: "https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      id: 5,
+      name: "Xe Đạp Gấp",
+      sub: "Folding Bike",
+      price: "Từ 20.000 đ/h",
+      tag: "Bỏ cốp xe · Tàu Metro",
+      typeId: 5,
+      category: "self",
+      image: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      id: 8,
+      name: "Xe Đạp Đôi (Tandem)",
+      sub: "Couple Bike",
+      price: "Từ 35.000 đ/h",
+      tag: "2 chỗ · Cặp đôi ngắm cảnh",
+      typeId: 8,
+      category: "self",
+      image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80",
+    },
+  ];
+
+  const CYCLING_ARTICLES = [
+    {
+      id: 1,
+      title: "Top 5 cung đường đạp xe đón bình minh và hoàng hôn đẹp nhất TP.HCM",
+      time: "5 phút đọc",
+      date: "16/11/2026",
+      tag: "CẨM NANG VI VU",
+      image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
+      desc: "Từ cung đường ven sông Bến Bạch Đằng, Cầu Ba Son lộng gió đến đại lộ cây xanh Phú Mỹ Hưng...",
+    },
+    {
+      id: 2,
+      title: "Kinh nghiệm đạp xe đêm ngắm sông Sài Gòn và Landmark 81 cực chill",
+      time: "4 phút đọc",
+      date: "14/11/2026",
+      tag: "TRẢI NGHIỆM ĐÔ THỊ",
+      image: "https://images.unsplash.com/photo-1508873696983-2df5703bc20d?auto=format&fit=crop&w=600&q=80",
+      desc: "Những lưu ý quan trọng về đèn phản quang, tốc độ an toàn và các điểm dừng chân ngắm cảnh đắt giá.",
+    },
+    {
+      id: 3,
+      title: "Lợi ích sức khỏe và mẹo đạp xe trợ lực điện đi làm mỗi ngày",
+      time: "6 phút đọc",
+      date: "12/11/2026",
+      tag: "SỐNG XANH 2026",
+      image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=600&q=80",
+      desc: "Cách phối hợp nhịp nhàng giữa đạp cơ và mô-tơ trợ lực để đi làm không mệt mỏi, tiết kiệm 100% tiền xăng.",
+    },
+  ];
+
   const FAQS = [
     {
       q: "Tôi cần những giấy tờ gì để bắt đầu thuê xe?",
@@ -103,27 +236,39 @@ export const HomeScreen: React.FC = () => {
   const TESTIMONIALS = [
     {
       name: "Nguyễn Tuấn Anh",
-      role: "Khách thuê cuối tuần",
-      station: "Trạm Công viên 23/9, Q.1",
-      avatar: "NA",
+      role: "Nhân viên văn phòng Q.1",
+      station: "Trạm Bến Bạch Đằng, Q.1",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      bike: "Giant Escape 2 City Disc",
       comment:
         "Dịch vụ thuê xe rất tiện lợi, xe đời mới phanh đĩa êm ái, đạp nhẹ nhàng vòng quanh phố đi bộ. Đặt xe trên app chưa tới 1 phút là có xe ngay!",
     },
     {
       name: "Trần Minh Thảo",
-      role: "Sinh viên ĐH Quốc Gia",
+      role: "Sinh viên ĐH RMIT",
       station: "Trạm Thảo Cầm Viên, Q.1",
-      avatar: "TM",
+      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80",
+      bike: "Xe đạp đôi Asama Tandem",
       comment:
         "Rất thích tính năng AI tư vấn xe. Mình nhập muốn chở bạn gái đi dạo công viên, AI gợi ý ngay mẫu xe đạp đôi với ngân sách cực kỳ hợp lý.",
     },
     {
       name: "Lê Hoàng Nam",
-      role: "Nhân viên văn phòng",
-      station: "Trạm Bến Bạch Đằng, Q.1",
-      avatar: "HN",
+      role: "Kỹ sư phần mềm",
+      station: "Trạm Công viên Tao Đàn, Q.1",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+      bike: "Trek Verve+ 2 E-Bike",
       comment:
         "Đơn giá chốt cố định rất minh bạch, giao diện mượt mà giống hệt Mioto. Thói quen đạp xe mỗi chiều sau giờ làm giúp mình thư giãn hơn rất nhiều.",
+    },
+    {
+      name: "Chú Đặng Tuấn Hùng",
+      role: "Cư dân Phú Mỹ Hưng",
+      station: "Trạm Cầu Ánh Sao, Q.7",
+      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+      bike: "Giant Talon 29 MTB",
+      comment:
+        "Gia đình tôi thuê 3 chiếc đạp dạo quanh Hồ Bán Nguyệt cuối tuần. Trạm nhận xe sạch sẽ, nhân viên hỗ trợ nhiệt tình, trả xe linh hoạt.",
     },
   ];
 
@@ -474,9 +619,12 @@ export const HomeScreen: React.FC = () => {
           />
         </TouchableOpacity>
 
-        {/* PROMO CAROUSEL */}
+        {/* PROMO CAROUSEL WITH REAL IMAGES (MIOTO STYLE) */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
+            <Text style={styles.sectionSubTitle}>Nhận ngay ưu đãi hấp dẫn cho chuyến vi vu tiếp theo của bạn</Text>
+          </View>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => navigation.navigate("ModelsTab")}
@@ -490,59 +638,38 @@ export const HomeScreen: React.FC = () => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.promoScroll}
         >
-          <View
-            style={[
-              styles.promoCard,
-              { backgroundColor: "#E8F7EE", borderColor: "#C6ECD4" },
-            ]}
-          >
-            <Ionicons name="gift" size={24} color={colors.primary} />
-            <Text style={styles.promoCardBadge}>THÀNH VIÊN MỚI</Text>
-            <Text style={styles.promoCardTitle}>Giảm 20% Chuyến Đầu</Text>
-            <Text style={styles.promoCardDesc}>
-              Nhập mã XANH20 khi đặt xe mô phỏng
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.promoCard,
-              { backgroundColor: "#FEF4EB", borderColor: "#FCD6BD" },
-            ]}
-          >
-            <Ionicons name="flame" size={24} color="#DD6B20" />
-            <Text
-              style={[
-                styles.promoCardBadge,
-                { backgroundColor: "#FEEBC8", color: "#DD6B20" },
-              ]}
+          {PROMOTIONS.map((promo) => (
+            <TouchableOpacity
+              key={promo.id}
+              activeOpacity={0.9}
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+              style={styles.promoCardContainer}
             >
-              CUỐI TUẦN
-            </Text>
-            <Text style={styles.promoCardTitle}>Thuê 3 Giờ Tặng 1 Giờ</Text>
-            <Text style={styles.promoCardDesc}>Áp dụng cho mọi trạm tại Q.1</Text>
-          </View>
+              <ImageBackground
+                source={{ uri: promo.bg }}
+                style={styles.promoCardBg}
+                imageStyle={{ borderRadius: 20 }}
+                resizeMode="cover"
+              >
+                <View style={styles.promoCardOverlay}>
+                  <View style={styles.promoCardBadge}>
+                    <Text style={styles.promoCardBadgeText}>{promo.tag}</Text>
+                  </View>
+                  <Text style={styles.promoCardTitle}>{promo.title}</Text>
+                  <Text style={styles.promoCardDesc}>{promo.desc}</Text>
 
-          <View
-            style={[
-              styles.promoCard,
-              { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" },
-            ]}
-          >
-            <Ionicons name="school" size={24} color="#2563EB" />
-            <Text
-              style={[
-                styles.promoCardBadge,
-                { backgroundColor: "#DBEAFE", color: "#2563EB" },
-              ]}
-            >
-              HỌC SINH · SINH VIÊN
-            </Text>
-            <Text style={styles.promoCardTitle}>Ưu Đãi Xe Phố & Xe Gấp</Text>
-            <Text style={styles.promoCardDesc}>
-              Đồng giá từ 15.000 đ/giờ trải nghiệm
-            </Text>
-          </View>
+                  <View style={styles.promoCardFooter}>
+                    <View style={styles.promoCodePill}>
+                      <Ionicons name="copy-outline" size={12} color={colors.primary} />
+                      <Text style={styles.promoCodeText}>{promo.code}</Text>
+                    </View>
+                    <Text style={styles.promoExpiryText}>{promo.expiry}</Text>
+                  </View>
+                </View>
+              </ImageBackground>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
 
         {/* 4 QUICK STATS */}
@@ -618,15 +745,53 @@ export const HomeScreen: React.FC = () => {
           ))}
         </View>
 
-        {/* CATEGORIES */}
+        {/* VISUAL CATEGORIES (MIOTO STYLE) */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Dòng xe cho thuê</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Dòng xe cho thuê theo nhu cầu</Text>
+            <Text style={styles.sectionSubTitle}>Đa dạng lựa chọn từ xe dạo phố, thể thao tốc độ đến xe trợ lực điện cao cấp</Text>
+          </View>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => navigation.navigate("ModelsTab")}
           >
-            <Text style={styles.seeAllText}>Tất cả ({types.length} loại)</Text>
+            <Text style={styles.seeAllText}>Tất cả ({types.length || 8} loại)</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* 6 VISUAL CATEGORY PHOTO CARDS */}
+        <View style={styles.categoryGrid}>
+          {BIKE_CATEGORIES.map((cat) => (
+            <TouchableOpacity
+              key={cat.id}
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              onPress={() =>
+                navigation.navigate("ModelsTab", {
+                  selectedType: cat.typeId,
+                  category: cat.category,
+                })
+              }
+              style={[
+                styles.categoryCard,
+                { width: isDesktop ? "31.8%" : "48.2%" },
+              ]}
+            >
+              <Image
+                source={{ uri: cat.image }}
+                style={styles.categoryCardImage}
+                resizeMode="cover"
+              />
+              <View style={styles.categoryCardContent}>
+                <View style={styles.categoryCardTag}>
+                  <Text style={styles.categoryCardTagText}>{cat.tag}</Text>
+                </View>
+                <Text style={styles.categoryCardTitle}>{cat.name}</Text>
+                <Text style={styles.categoryCardSub}>{cat.sub}</Text>
+                <Text style={styles.categoryCardPrice}>{cat.price}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <ScrollView
@@ -783,83 +948,153 @@ export const HomeScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* VALUE PROPOSITIONS */}
+        {/* VALUE PROPOSITIONS WITH REAL PHOTOS (MIOTO STYLE) */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Ưu điểm của Bike Rental</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Ưu điểm vượt trội của Bike Rental</Text>
+            <Text style={styles.sectionSubTitle}>Trải nghiệm thuê xe đạp công nghệ hiện đại, tiện lợi và an tâm tuyệt đối</Text>
+          </View>
         </View>
 
         <View style={styles.valuePropsGrid}>
-          <Card style={styles.valuePropCard}>
-            <View style={styles.valuePropIcon}>
-              <Ionicons name="bicycle" size={24} color={colors.primary} />
-            </View>
-            <Text style={styles.valuePropTitle}>Đa dạng dòng xe</Text>
-            <Text style={styles.valuePropDesc}>
-              Từ xe dạo phố, xe thể thao đường trường đến xe điện trợ lực đời mới.
-            </Text>
-          </Card>
-
-          <Card style={styles.valuePropCard}>
-            <View style={styles.valuePropIcon}>
-              <Ionicons name="flash" size={24} color={colors.primary} />
-            </View>
-            <Text style={styles.valuePropTitle}>Nhận xe nhanh chóng</Text>
-            <Text style={styles.valuePropDesc}>
-              Đặt xe online và nhận xe tại trạm trong vòng 1 phút qua mã định danh.
-            </Text>
-          </Card>
-
-          <Card style={styles.valuePropCard}>
-            <View style={styles.valuePropIcon}>
-              <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
-            </View>
-            <Text style={styles.valuePropTitle}>An tâm di chuyển</Text>
-            <Text style={styles.valuePropDesc}>
-              100% xe được kiểm tra phanh, lốp và bảo dưỡng kỹ thuật liên tục.
-            </Text>
-          </Card>
-
-          <Card style={styles.valuePropCard}>
-            <View style={styles.valuePropIcon}>
-              <Ionicons name="pricetags" size={24} color={colors.primary} />
-            </View>
-            <Text style={styles.valuePropTitle}>Chi phí minh bạch</Text>
-            <Text style={styles.valuePropDesc}>
-              Đơn giá chốt cố định khi đặt xe, không phát sinh chi phí ẩn ngoài giờ.
-            </Text>
-          </Card>
+          {[
+            {
+              icon: "bicycle",
+              title: "Đa dạng dòng xe đời mới",
+              desc: "Hơn 48+ mẫu xe từ dạo phố, thể thao đường trường đến xe trợ lực điện cao cấp, bảo dưỡng 100% trước mỗi chuyến đi.",
+              image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80",
+            },
+            {
+              icon: "qr-code",
+              title: "Nhận xe QR chỉ trong 30 giây",
+              desc: "Đặt trước trên ứng dụng, đến trạm quét mã mở khóa thông minh ngay tại dock mà không cần giữ lại CCCD gốc hay cọc tiền mặt.",
+              image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80",
+            },
+            {
+              icon: "pricetags",
+              title: "Giá niêm yết snapshot minh bạch",
+              desc: "Đơn giá cố định từ 15k/h khi đặt xe, không phát sinh phụ phí ẩn, không tăng giá cuối tuần hay giờ cao điểm.",
+              image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80",
+            },
+            {
+              icon: "shield-checkmark",
+              title: "Bảo hiểm chuyến đi & Cứu hộ 24/7",
+              desc: "Trang bị sẵn mũ bảo hiểm đạt chuẩn, tích hợp gói bảo hiểm tai nạn và đội ngũ hỗ trợ kỹ thuật lưu động toàn TP.HCM.",
+              image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=400&q=80",
+            },
+          ].map((vp, idx) => (
+            <Card key={idx} style={styles.valuePropCard}>
+              <View style={styles.valuePropImageWrap}>
+                <Image
+                  source={{ uri: vp.image }}
+                  style={styles.valuePropImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.valuePropIconOverlay}>
+                  <Ionicons name={vp.icon as any} size={20} color={colors.white} />
+                </View>
+              </View>
+              <View style={{ padding: 14 }}>
+                <Text style={styles.valuePropTitle}>{vp.title}</Text>
+                <Text style={styles.valuePropDesc}>{vp.desc}</Text>
+              </View>
+            </Card>
+          ))}
         </View>
 
-        {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS) */}
+        {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS WITH REAL PHOTOS) */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Khách hàng nói gì về chúng tôi?</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Khách hàng nói gì về Bike Rental?</Text>
+            <Text style={styles.sectionSubTitle}>Hơn 12.000+ chuyến đi hạnh phúc đã được thực hiện khắp nẻo đường Sài Gòn</Text>
+          </View>
         </View>
 
         <View style={styles.testimonialsGrid}>
           {TESTIMONIALS.map((item, idx) => (
             <Card key={idx} style={styles.testimonialCard}>
               <View style={styles.testimonialHeader}>
-                <View style={styles.avatarWrap}>
-                  <Text style={styles.avatarTxt}>{item.avatar}</Text>
-                </View>
-                <View style={{ flex: 1, marginLeft: 10 }}>
+                <Image
+                  source={{ uri: item.avatar }}
+                  style={styles.testimonialAvatarImage}
+                />
+                <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.testimonialName}>{item.name}</Text>
-                  <Text style={styles.testimonialStation}>{item.station}</Text>
+                  <Text style={styles.testimonialStation}>{item.role} · {item.station}</Text>
+                  <View style={styles.bikeRentedBadge}>
+                    <Ionicons name="bicycle" size={11} color={colors.primary} />
+                    <Text style={styles.bikeRentedBadgeText}>Xe đã thuê: {item.bike}</Text>
+                  </View>
                 </View>
               </View>
               <View style={styles.starsRow}>
                 {[1, 2, 3, 4, 5].map((s) => (
                   <Ionicons key={s} name="star" size={14} color="#F59E0B" />
                 ))}
+                <Text style={styles.starsScoreText}>5.0 · Rất hài lòng</Text>
               </View>
               <Text style={styles.testimonialComment}>"{item.comment}"</Text>
             </Card>
           ))}
         </View>
 
+        {/* CYCLING ARTICLES & TRAVEL GUIDES (MIOTO BLOG STYLE) */}
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>Cẩm nang vi vu xe đạp Sài Gòn</Text>
+            <Text style={styles.sectionSubTitle}>Khám phá những cung đường đẹp, mẹo đạp xe an toàn và phong cách sống xanh</Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => navigation.navigate("ModelsTab")}
+          >
+            <Text style={styles.seeAllText}>Xem tất cả</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.articlesGrid}>
+          {CYCLING_ARTICLES.map((article) => (
+            <TouchableOpacity
+              key={article.id}
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+              style={[
+                styles.articleCard,
+                { width: isDesktop ? "31.8%" : "100%" },
+              ]}
+            >
+              <Image
+                source={{ uri: article.image }}
+                style={styles.articleImage}
+                resizeMode="cover"
+              />
+              <View style={styles.articleContent}>
+                <View style={styles.articleTagRow}>
+                  <Text style={styles.articleTagText}>{article.tag}</Text>
+                  <Text style={styles.articleMetaText}>{article.date} · {article.time}</Text>
+                </View>
+                <Text style={styles.articleTitle} numberOfLines={2}>
+                  {article.title}
+                </Text>
+                <Text style={styles.articleDesc} numberOfLines={2}>
+                  {article.desc}
+                </Text>
+                <View style={styles.articleReadMore}>
+                  <Text style={styles.articleReadMoreText}>Khám phá ngay</Text>
+                  <Ionicons name="arrow-forward" size={13} color={colors.primary} />
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+
         {/* FAQ SECTION */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
+            <Text style={styles.sectionSubTitle}>Giải đáp mọi thắc mắc về quy trình thuê, biểu phí và hỗ trợ kỹ thuật</Text>
+          </View>
         </View>
 
         <View style={styles.faqContainer}>
@@ -888,6 +1123,67 @@ export const HomeScreen: React.FC = () => {
           })}
         </View>
 
+        {/* MOBILE APP DOWNLOAD SHOWCASE BANNER (MIOTO STYLE) */}
+        <View style={styles.appDownloadBanner}>
+          <View style={styles.appDownloadLeft}>
+            <View style={styles.appDownloadBadge}>
+              <Ionicons name="phone-portrait" size={14} color={colors.primary} />
+              <Text style={styles.appDownloadBadgeText}>ỨNG DỤNG DI ĐỘNG 2026</Text>
+            </View>
+            <Text style={styles.appDownloadTitle}>
+              Vi Vu Xe Đạp Mọi Lúc Mọi Nơi Cùng App Bike Rental!
+            </Text>
+            <Text style={styles.appDownloadSubtitle}>
+              Mở khóa xe thông minh chỉ với 1 chạm, theo dõi trực tiếp quãng đường, lượng calo đốt cháy và nhận ngập tràn voucher giảm giá độc quyền trên điện thoại.
+            </Text>
+
+            <View style={styles.appDownloadFeatures}>
+              <View style={styles.appFeatureItem}>
+                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                <Text style={styles.appFeatureText}>Quét mã QR nhận xe trong 30 giây</Text>
+              </View>
+              <View style={styles.appFeatureItem}>
+                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                <Text style={styles.appFeatureText}>Đo lường chỉ số sức khỏe & giảm thiểu CO2</Text>
+              </View>
+              <View style={styles.appFeatureItem}>
+                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                <Text style={styles.appFeatureText}>Thanh toán mô phỏng MoMo, VNPay, VietQR tiện lợi</Text>
+              </View>
+            </View>
+
+            <View style={styles.appButtonsRow}>
+              <View style={styles.storeButton}>
+                <Ionicons name="logo-apple" size={20} color={colors.white} />
+                <View style={{ marginLeft: 8 }}>
+                  <Text style={styles.storeSubText}>Tải trên</Text>
+                  <Text style={styles.storeMainText}>App Store</Text>
+                </View>
+              </View>
+
+              <View style={styles.storeButton}>
+                <Ionicons name="logo-google-playstore" size={18} color={colors.white} />
+                <View style={{ marginLeft: 8 }}>
+                  <Text style={styles.storeSubText}>Khám phá tại</Text>
+                  <Text style={styles.storeMainText}>Google Play</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {isDesktop && (
+            <View style={styles.appDownloadRight}>
+              <Image
+                source={{
+                  uri: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80",
+                }}
+                style={styles.appMockupImage}
+                resizeMode="cover"
+              />
+            </View>
+          )}
+        </View>
+
         {/* MIOTO-STYLE PARTNER BANNER */}
         <View style={styles.partnerBannerCard}>
           <ImageBackground
@@ -899,7 +1195,7 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.partnerBannerOverlay}>
               <View style={styles.partnerBannerContent}>
                 <View style={styles.partnerTag}>
-                  <Text style={styles.partnerTagText}>ĐỐI TÁC ĐIỂM TRẠM</Text>
+                  <Text style={styles.partnerTagText}>ĐỐI TÁC ĐIỂM TRẠM & CHỦ XE</Text>
                 </View>
                 <Text style={styles.partnerBannerTitle}>
                   Hợp Tác Mở Điểm Trạm & Ký Gửi Xe Đạp Để Gia Tăng Thu Nhập Đến 15tr/Tháng!
@@ -913,7 +1209,7 @@ export const HomeScreen: React.FC = () => {
                     style={styles.partnerActionBtn}
                     onPress={() => navigation.navigate("Partner")}
                   >
-                    <Text style={styles.partnerActionBtnText}>Đăng ký điểm trạm ngay</Text>
+                    <Text style={styles.partnerActionBtnText}>Đăng ký hợp tác ngay</Text>
                     <Ionicons
                       name="arrow-forward"
                       size={16}
@@ -922,7 +1218,7 @@ export const HomeScreen: React.FC = () => {
                     />
                   </TouchableOpacity>
                   <Text style={styles.partnerHotlineText}>
-                    Hotline: 1900 6868 (7AM - 10PM)
+                    Hotline: 1900 6868 (07:00 - 22:00)
                   </Text>
                 </View>
               </View>
@@ -930,32 +1226,77 @@ export const HomeScreen: React.FC = () => {
           </ImageBackground>
         </View>
 
-        {/* FOOTER SECTION */}
+        {/* FULL PROFESSIONAL WEBSITE FOOTER (MIOTO STYLE) */}
         <View style={styles.footerContainer}>
           <View style={styles.footerTop}>
+            {/* COLUMN 1: CORPORATE INFO */}
             <View style={styles.footerBrand}>
-              <View style={styles.footerLogoBadge}>
-                <Ionicons name="bicycle" size={24} color={colors.primary} />
+              <View style={styles.footerBrandRow}>
+                <View style={styles.footerLogoBadge}>
+                  <Ionicons name="bicycle" size={24} color={colors.primary} />
+                </View>
+                <Text style={styles.footerBrandName}>BIKE RENTAL</Text>
               </View>
-              <Text style={styles.footerBrandName}>Bike Rental</Text>
+              <Text style={styles.footerLegalName}>
+                CÔNG TY TNHH DỊCH VỤ VẬN TẢI XANH BIKE RENTAL VIỆT NAM
+              </Text>
               <Text style={styles.footerBrandDesc}>
-                Ứng dụng thuê xe đạp công cộng thông minh cho đô thị xanh TP. Hồ Chí Minh.
+                Nền tảng chia sẻ xe đạp công cộng & xe trợ lực điện thông minh hàng đầu TP. Hồ Chí Minh. Tiên phong giải pháp giao thông xanh, giảm phát thải carbon và nâng cao sức khỏe cộng đồng.
+              </Text>
+              <Text style={styles.footerDetailText}>
+                📍 Trụ sở chính: Tòa nhà Green Tower, Đường Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP.HCM
+              </Text>
+              <Text style={styles.footerDetailText}>
+                📞 Hotline CSKH: <Text style={{ fontWeight: "800", color: colors.primary }}>1900 6868</Text> (07:00 - 22:00)
+              </Text>
+              <Text style={styles.footerDetailText}>
+                ✉️ Email hỗ trợ: <Text style={{ fontWeight: "700" }}>hotro@bikerental.vn</Text>
               </Text>
             </View>
 
+            {/* COLUMN 2, 3, 4: LINKS & CERTS */}
             <View style={styles.footerLinksGrid}>
               <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Về Bike Rental</Text>
-                <Text style={styles.footerLink}>Giới thiệu dịch vụ</Text>
-                <Text style={styles.footerLink}>Bảng giá thuê xe</Text>
-                <Text style={styles.footerLink}>Chính sách bảo mật</Text>
+                <Text style={styles.footerColTitle}>Dịch vụ & Bảng giá</Text>
+                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Bảng giá thuê xe 2026</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}><Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { category: "electric" })}><Text style={styles.footerLink}>Dòng xe trợ lực điện E-Bike</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { selectedType: 8 })}><Text style={styles.footerLink}>Xe đạp đôi dạo phố</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Gói thuê 4 giờ tiết kiệm</Text></TouchableOpacity>
               </View>
 
               <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Hỗ trợ khách hàng</Text>
-                <Text style={styles.footerLink}>Hotline: 1900 6868</Text>
-                <Text style={styles.footerLink}>Email: hotro@bikerental.vn</Text>
-                <Text style={styles.footerLink}>Hướng dẫn giải quyết sự cố</Text>
+                <Text style={styles.footerColTitle}>Chính sách & Quy định</Text>
+                <Text style={styles.footerLink}>Quy chế hoạt động ứng dụng</Text>
+                <Text style={styles.footerLink}>Chính sách bảo mật thông tin</Text>
+                <Text style={styles.footerLink}>Quy định nhận và trả xe</Text>
+                <Text style={styles.footerLink}>Biểu phí trả xe trễ hạn</Text>
+                <Text style={styles.footerLink}>Chính sách giải quyết sự cố</Text>
+              </View>
+
+              <View style={styles.footerCol}>
+                <Text style={styles.footerColTitle}>Đối tác & Tuyển dụng</Text>
+                <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Đăng ký cho thuê xe cá nhân</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Doanh nghiệp mở điểm trạm</Text></TouchableOpacity>
+                <Text style={styles.footerLink}>Cơ hội nghề nghiệp</Text>
+                <Text style={styles.footerLink}>Đóng góp sáng kiến xanh</Text>
+                <Text style={styles.footerLink}>Liên hệ hợp tác truyền thông</Text>
+              </View>
+
+              <View style={styles.footerCol}>
+                <Text style={styles.footerColTitle}>Phương thức thanh toán</Text>
+                <View style={styles.paymentBadgesRow}>
+                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>MoMo</Text></View>
+                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VNPay</Text></View>
+                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VietQR</Text></View>
+                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>Visa</Text></View>
+                </View>
+
+                <Text style={[styles.footerColTitle, { marginTop: 14 }]}>Chứng nhận tin cậy</Text>
+                <View style={styles.ministryBadge}>
+                  <Ionicons name="shield-checkmark" size={14} color="#00A550" />
+                  <Text style={styles.ministryBadgeText}>ĐÃ THÔNG BÁO BỘ CÔNG THƯƠNG</Text>
+                </View>
               </View>
             </View>
           </View>
@@ -964,7 +1305,7 @@ export const HomeScreen: React.FC = () => {
 
           <View style={styles.footerBottom}>
             <Text style={styles.footerCopyright}>
-              © 2026 Bike Rental Vietnam. Đồ án môn Lập trình Di động.
+              © 2026 Bike Rental Inc. Nền tảng cho thuê xe đạp công cộng và xe trợ lực điện thông minh số 1 TP. Hồ Chí Minh.
             </Text>
           </View>
         </View>
@@ -1334,6 +1675,12 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: colors.text,
   },
+  sectionSubTitle: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
+    maxWidth: 700,
+  },
   seeAllText: {
     fontSize: 13,
     fontWeight: "700",
@@ -1344,37 +1691,133 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 20,
   },
-  promoCard: {
-    width: 260,
+  promoCardContainer: {
+    width: 280,
+    height: 180,
     borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  promoCardBg: {
+    width: "100%",
+    height: "100%",
+  },
+  promoCardOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.65)",
+    padding: 16,
+    justifyContent: "space-between",
+  },
+  promoCardBadge: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+  },
+  promoCardBadgeText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  promoCardTitle: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: colors.white,
+    marginTop: 4,
+  },
+  promoCardDesc: {
+    fontSize: 12,
+    color: "#E2E8F0",
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  promoCardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.2)",
+    paddingTop: 8,
+  },
+  promoCodePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 4,
+  },
+  promoCodeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  promoExpiryText: {
+    fontSize: 10,
+    color: "#CBD5E1",
+    fontWeight: "500",
+  },
+  categoryGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  categoryCard: {
+    backgroundColor: colors.white,
+    borderRadius: 18,
     borderWidth: 1,
-    padding: 18,
+    borderColor: "#EAEFEA",
+    overflow: "hidden",
+    marginBottom: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 2,
   },
-  promoCardBadge: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: colors.primary,
-    backgroundColor: colors.white,
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginTop: 10,
-    marginBottom: 6,
+  categoryCardImage: {
+    width: "100%",
+    height: 110,
   },
-  promoCardTitle: {
-    fontSize: 16,
+  categoryCardContent: {
+    padding: 12,
+  },
+  categoryCardTag: {
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+    marginBottom: 4,
+  },
+  categoryCardTagText: {
+    color: colors.primary,
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  categoryCardTitle: {
+    fontSize: 14,
     fontWeight: "800",
     color: colors.text,
   },
-  promoCardDesc: {
+  categoryCardSub: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    marginTop: 1,
+  },
+  categoryCardPrice: {
     fontSize: 12,
-    color: colors.textMuted,
+    fontWeight: "700",
+    color: colors.primary,
     marginTop: 4,
   },
   statsRow: {
@@ -1622,8 +2065,9 @@ const styles = StyleSheet.create({
   },
   valuePropCard: {
     width: "48.5%",
-    padding: 18,
-    marginBottom: 12,
+    padding: 0,
+    overflow: "hidden",
+    marginBottom: 14,
     borderRadius: 20,
     backgroundColor: colors.white,
     borderWidth: 1,
@@ -1634,14 +2078,31 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  valuePropIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primaryLight,
+  valuePropImageWrap: {
+    width: "100%",
+    height: 110,
+    backgroundColor: "#E2E8F0",
+    position: "relative",
+  },
+  valuePropImage: {
+    width: "100%",
+    height: "100%",
+  },
+  valuePropIconOverlay: {
+    position: "absolute",
+    bottom: 8,
+    left: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
   },
   valuePropTitle: {
     fontSize: 15,
@@ -1660,49 +2121,231 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   testimonialCard: {
-    padding: 16,
-    borderRadius: 18,
+    padding: 18,
+    borderRadius: 20,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: "#EAEFEA",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 2,
   },
   testimonialHeader: {
     flexDirection: "row",
     alignItems: "center",
   },
-  avatarWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarTxt: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.primary,
+  testimonialAvatarImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#E2E8F0",
   },
   testimonialName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "800",
     color: colors.text,
   },
   testimonialStation: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textSubtle,
-    marginTop: 1,
+    marginTop: 2,
+  },
+  bikeRentedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+    marginTop: 4,
+  },
+  bikeRentedBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: colors.primary,
   },
   starsRow: {
     flexDirection: "row",
-    gap: 2,
-    marginVertical: 8,
+    alignItems: "center",
+    gap: 3,
+    marginVertical: 10,
+  },
+  starsScoreText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#D97706",
+    marginLeft: 6,
   },
   testimonialComment: {
     fontSize: 13,
     color: colors.text,
     fontStyle: "italic",
-    lineHeight: 19,
+    lineHeight: 20,
+  },
+  articlesGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 16,
+  },
+  articleCard: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#EAEFEA",
+    overflow: "hidden",
+    marginBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  articleImage: {
+    width: "100%",
+    height: 140,
+    backgroundColor: "#E2E8F0",
+  },
+  articleContent: {
+    padding: 16,
+  },
+  articleTagRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  articleTagText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  articleMetaText: {
+    fontSize: 11,
+    color: colors.textSubtle,
+  },
+  articleTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
+    lineHeight: 21,
+  },
+  articleDesc: {
+    fontSize: 12,
+    color: colors.textMuted,
+    lineHeight: 18,
+    marginTop: 6,
+  },
+  articleReadMore: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10,
+    gap: 4,
+  },
+  articleReadMoreText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.primary,
+  },
+  appDownloadBanner: {
+    marginHorizontal: 16,
+    marginVertical: 20,
+    borderRadius: 24,
+    backgroundColor: "#F0FDF4",
+    borderWidth: 1.5,
+    borderColor: "#BBF7D0",
+    padding: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  appDownloadLeft: {
+    flex: 1,
+    maxWidth: 620,
+  },
+  appDownloadRight: {
+    marginLeft: 24,
+    alignItems: "center",
+  },
+  appMockupImage: {
+    width: 220,
+    height: 200,
+    borderRadius: 16,
+  },
+  appDownloadBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  appDownloadBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  appDownloadTitle: {
+    fontSize: 22,
+    fontWeight: "900",
+    color: colors.text,
+    lineHeight: 30,
+  },
+  appDownloadSubtitle: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 20,
+    marginTop: 8,
+    marginBottom: 14,
+  },
+  appDownloadFeatures: {
+    gap: 8,
+    marginBottom: 18,
+  },
+  appFeatureItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  appFeatureText: {
+    fontSize: 13,
+    color: colors.text,
+    fontWeight: "600",
+  },
+  appButtonsRow: {
+    flexDirection: "row",
+    gap: 12,
+    flexWrap: "wrap",
+  },
+  storeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0F172A",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  storeSubText: {
+    fontSize: 10,
+    color: "#94A3B8",
+  },
+  storeMainText: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.white,
   },
   faqContainer: {
     paddingHorizontal: 16,
@@ -1749,27 +2392,46 @@ const styles = StyleSheet.create({
   footerTop: {
     gap: 20,
   },
-  footerBrand: {},
+  footerBrand: {
+    maxWidth: 500,
+  },
+  footerBrandRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 8,
+  },
   footerLogoBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
   },
   footerBrandName: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "900",
     color: colors.primary,
+    letterSpacing: 0.5,
+  },
+  footerLegalName: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: colors.text,
+    marginBottom: 6,
   },
   footerBrandDesc: {
     fontSize: 12,
     color: colors.textMuted,
-    marginTop: 4,
+    lineHeight: 19,
+    marginBottom: 10,
+  },
+  footerDetailText: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    marginBottom: 4,
     lineHeight: 18,
-    maxWidth: 420,
   },
   footerLinksGrid: {
     flexDirection: "row",
@@ -1778,6 +2440,7 @@ const styles = StyleSheet.create({
   },
   footerCol: {
     minWidth: 140,
+    flex: 1,
   },
   footerColTitle: {
     fontSize: 13,
@@ -1790,10 +2453,47 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginBottom: 6,
   },
+  paymentBadgesRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 4,
+  },
+  paymentBadge: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  paymentBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#334155",
+  },
+  ministryBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#ECFDF5",
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+    marginTop: 6,
+  },
+  ministryBadgeText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#065F46",
+  },
   footerDivider: {
     height: 1,
     backgroundColor: "#EAEFEA",
-    marginVertical: 16,
+    marginVertical: 18,
   },
   footerBottom: {
     alignItems: "center",
@@ -1802,6 +2502,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSubtle,
     textAlign: "center",
+    lineHeight: 18,
   },
   partnerBannerCard: {
     marginHorizontal: 16,
