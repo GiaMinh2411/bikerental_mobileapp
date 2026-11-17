@@ -64,18 +64,22 @@ export const HomeScreen: React.FC = () => {
     "21:00 17/11 - 20:00 18/11 (1 ngày)"
   );
 
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(
+    new Animated.Value(Platform.OS === "web" ? 1 : 0)
+  ).current;
 
   useEffect(() => {
     if (types.length === 0) dispatch(fetchTypes());
     if (models.length === 0) dispatch(fetchModels());
     if (stations.length === 0) dispatch(fetchStations());
 
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
+    if (Platform.OS !== "web") {
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }
   }, [dispatch, types.length, models.length, stations.length]);
 
   const isDesktop = width >= 768;

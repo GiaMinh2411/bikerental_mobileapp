@@ -102,22 +102,7 @@ function MainTabs() {
 }
 
 export function RootNavigator() {
-  const { token, isRestoring } = useAppSelector((state) => state.session);
-
-  if (isRestoring) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: colors.background,
-        }}
-      >
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  const { token } = useAppSelector((state) => state.session);
 
   return (
     <NavigationContainer>
