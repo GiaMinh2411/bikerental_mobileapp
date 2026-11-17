@@ -388,69 +388,73 @@ export const BikeCard: React.FC<{
 
       {/* BIKE DETAILS BODY */}
       <View style={styles.bikeInfo}>
-        {/* SPEC & FEATURE TAGS ROW */}
-        <View style={styles.featureTagsRow}>
-          <View style={styles.featureTagGreen}>
-            <Ionicons name="checkmark-circle" size={12} color="#00A550" />
-            <Text style={styles.featureTagGreenText}>Miễn cọc tiền mặt</Text>
-          </View>
-          <View style={styles.featureTagMuted}>
-            <Text style={styles.featureTagMutedText}>{featureTag}</Text>
-          </View>
-        </View>
-
-        {/* BIKE NAME */}
-        <Text style={styles.bikeName} numberOfLines={1}>
-          {model.name.toUpperCase()}
-        </Text>
-
-        {/* BIKE SPECS LINE */}
-        <Text style={styles.bikeSpecsLine} numberOfLines={1}>
-          {model.brand} · {model.type?.name} · Khung nhôm AluxX · Khóa QR
-        </Text>
-
-        {/* LOCATION WITH REAL BIKES COUNT */}
-        <View style={styles.bikeLocationRow}>
-          <Ionicons name="location" size={12} color={colors.primary} />
-          <Text style={styles.bikeLocationText} numberOfLines={1}>
-            {stationName} <Text style={{ color: colors.primary, fontWeight: "700" }}>· Còn {activeBikesCount} xe</Text>
-          </Text>
-        </View>
-
-        {/* DIVIDER */}
-        <View style={styles.bikeCardDivider} />
-
-        {/* RATING & PRICING ROW */}
-        <View style={styles.bikeFooterRow}>
-          <View style={styles.ratingBadge}>
-            <Ionicons name="star" size={13} color="#F59E0B" />
-            <Text style={styles.ratingText}>5.0</Text>
-            <Text style={styles.tripsText}>· {tripCount} chuyến</Text>
-          </View>
-
-          <View style={styles.priceContainer}>
-            <Text style={styles.priceStrikethrough}>
-              {formatVND(originalPrice)}
-            </Text>
-            <View style={styles.priceRow}>
-              <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
-              <Text style={styles.priceUnit}>/giờ</Text>
+        <View style={styles.bikeTopBlock}>
+          {/* SPEC & FEATURE TAGS ROW */}
+          <View style={styles.featureTagsRow}>
+            <View style={styles.featureTagGreen}>
+              <Ionicons name="checkmark-circle" size={12} color="#00A550" />
+              <Text style={styles.featureTagGreenText}>Miễn cọc tiền mặt</Text>
             </View>
-            <Text style={styles.subPricePackage}>
-              ⏱️ {formatVND(package4hPrice)} gói 4 giờ
+            <View style={styles.featureTagMuted}>
+              <Text style={styles.featureTagMutedText}>{featureTag}</Text>
+            </View>
+          </View>
+
+          {/* BIKE NAME */}
+          <Text style={styles.bikeName} numberOfLines={1}>
+            {model.name.toUpperCase()}
+          </Text>
+
+          {/* BIKE SPECS LINE */}
+          <Text style={styles.bikeSpecsLine} numberOfLines={1}>
+            {model.brand} · {model.type?.name} · Khung nhôm AluxX · Khóa QR
+          </Text>
+
+          {/* LOCATION WITH REAL BIKES COUNT */}
+          <View style={styles.bikeLocationRow}>
+            <Ionicons name="location" size={12} color={colors.primary} />
+            <Text style={styles.bikeLocationText} numberOfLines={1}>
+              {stationName} <Text style={{ color: colors.primary, fontWeight: "700" }}>· Còn {activeBikesCount} xe</Text>
             </Text>
           </View>
         </View>
 
-        {/* CTA BUTTON */}
-        <Button
-          title={`Xem xe ${model.name}`}
-          accessibilityLabel={`Xem xe ${model.name}`}
-          variant="secondary"
-          size="sm"
-          onPress={onPress}
-          style={{ marginTop: 10 }}
-        />
+        <View style={styles.bikeBottomBlock}>
+          {/* DIVIDER */}
+          <View style={styles.bikeCardDivider} />
+
+          {/* RATING & PRICING ROW */}
+          <View style={styles.bikeFooterRow}>
+            <View style={styles.ratingBadge}>
+              <Ionicons name="star" size={13} color="#F59E0B" />
+              <Text style={styles.ratingText}>5.0</Text>
+              <Text style={styles.tripsText}>· {tripCount} chuyến</Text>
+            </View>
+
+            <View style={styles.priceContainer}>
+              <Text style={styles.priceStrikethrough}>
+                {formatVND(originalPrice)}
+              </Text>
+              <View style={styles.priceRow}>
+                <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
+                <Text style={styles.priceUnit}>/giờ</Text>
+              </View>
+              <Text style={styles.subPricePackage}>
+                ⏱️ {formatVND(package4hPrice)} gói 4 giờ
+              </Text>
+            </View>
+          </View>
+
+          {/* CTA BUTTON */}
+          <Button
+            title={`Xem xe ${model.name}`}
+            accessibilityLabel={`Xem xe ${model.name}`}
+            variant="secondary"
+            size="sm"
+            onPress={onPress}
+            style={{ marginTop: 10 }}
+          />
+        </View>
       </View>
     </Card>
   );
@@ -663,6 +667,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
+    flex: 1,
+    height: "100%",
+    justifyContent: "space-between",
   },
   bikeImageWrapper: {
     width: "100%",
@@ -752,6 +759,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     marginBottom: 6,
+    minHeight: 26,
     flexWrap: "wrap",
   },
   featureTagGreen: {
@@ -793,7 +801,7 @@ const styles = StyleSheet.create({
   bikeFooterRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-end",
+    alignItems: "center",
   },
   priceContainer: {
     alignItems: "flex-end",
@@ -811,6 +819,17 @@ const styles = StyleSheet.create({
   },
   bikeInfo: {
     marginTop: 10,
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  bikeTopBlock: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  bikeBottomBlock: {
+    display: "flex",
+    flexDirection: "column",
+    marginTop: 8,
   },
   bikeMetaHeader: {
     flexDirection: "row",

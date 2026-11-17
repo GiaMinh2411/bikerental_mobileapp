@@ -138,9 +138,21 @@ export const ModelsScreen: React.FC = () => {
     });
   }, [models, priceRange, hasBasketOnly]);
 
+  const isTabletOrDesktop = width >= 768;
+  const isDesktop = width >= 1000;
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
-  const cardWidth =
-    numColumns === 1 ? "100%" : numColumns === 2 ? "48.5%" : "31.8%";
+  const cardWidth: any =
+    Platform.OS === "web"
+      ? numColumns === 1
+        ? "100%"
+        : numColumns === 2
+        ? "calc((100% - 16px) / 2)"
+        : "calc((100% - 32px) / 3)"
+      : numColumns === 1
+      ? "100%"
+      : numColumns === 2
+      ? "48.5%"
+      : "32%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
@@ -419,25 +431,39 @@ export const ModelsScreen: React.FC = () => {
               Tìm thấy <Text style={{ color: colors.primary, fontWeight: "800" }}>{filteredModels.length}</Text> mẫu xe đạp sẵn sàng
             </Text>
 
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Sắp xếp danh sách"
-              onPress={() => {
-                if (sortBy === "price_asc") setSortBy("price_desc");
-                else if (sortBy === "price_desc") setSortBy("name");
-                else setSortBy("price_asc");
-              }}
-              style={styles.sortPillBtn}
-            >
-              <Ionicons name="swap-vertical" size={13} color={colors.primary} />
-              <Text style={styles.sortPillBtnText}>
-                {sortBy === "price_asc"
-                  ? "Giá: Thấp đến cao"
-                  : sortBy === "price_desc"
-                  ? "Giá: Cao đến thấp"
-                  : "Tên: A-Z"}
-              </Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              {isTabletOrDesktop && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Xem bản đồ trạm xe"
+                  onPress={() => navigation.navigate("StationsTab")}
+                  style={styles.sortPillBtn}
+                >
+                  <Ionicons name="map-outline" size={13} color={colors.primary} />
+                  <Text style={styles.sortPillBtnText}>Bản đồ 6 trạm</Text>
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Sắp xếp danh sách"
+                onPress={() => {
+                  if (sortBy === "price_asc") setSortBy("price_desc");
+                  else if (sortBy === "price_desc") setSortBy("name");
+                  else setSortBy("price_asc");
+                }}
+                style={styles.sortPillBtn}
+              >
+                <Ionicons name="swap-vertical" size={13} color={colors.primary} />
+                <Text style={styles.sortPillBtnText}>
+                  {sortBy === "price_asc"
+                    ? "Giá: Thấp đến cao"
+                    : sortBy === "price_desc"
+                    ? "Giá: Cao đến thấp"
+                    : "Tên: A-Z"}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -466,7 +492,15 @@ export const ModelsScreen: React.FC = () => {
           ) : (
             <View style={styles.gridContainer}>
               {filteredModels.map((model) => (
-                <View key={model.id} style={{ width: cardWidth }}>
+                <View
+                  key={model.id}
+                  style={{
+                    width: cardWidth,
+                    display: "flex",
+                    flexGrow: 0,
+                    flexShrink: 0,
+                  }}
+                >
                   <BikeCard
                     model={model}
                     isFavorite={isFav(model.id)}
@@ -489,18 +523,20 @@ export const ModelsScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* 5. FLOATING MAP BUTTON - MIOTO BENCHMARK */}
-      <View style={styles.floatingMapWrapper}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Xem bản đồ trạm xe"
-          style={styles.floatingMapBtn}
-          onPress={() => navigation.navigate("StationsTab")}
-        >
-          <Ionicons name="map" size={15} color={colors.white} />
-          <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
-        </TouchableOpacity>
-      </View>
+      {/* 5. FLOATING MAP BUTTON - MIOTO BENCHMARK (Mobile only; Tablet & Desktop have it in header) */}
+      {!isTabletOrDesktop && (
+        <View style={styles.floatingMapWrapper}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Xem bản đồ trạm xe"
+            style={styles.floatingMapBtn}
+            onPress={() => navigation.navigate("StationsTab")}
+          >
+            <Ionicons name="map" size={15} color={colors.white} />
+            <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* 6. MODAL CHỌN TRẠM NHẬN XE */}
       <Modal
@@ -783,7 +819,8 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    gap: 16,
+    justifyContent: "flex-start",
   },
   floatingMapWrapper: {
     position: "absolute",

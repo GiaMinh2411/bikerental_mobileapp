@@ -84,8 +84,18 @@ export const HomeScreen: React.FC = () => {
 
   const isDesktop = width >= 768;
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
-  const cardWidth =
-    numColumns === 1 ? "100%" : numColumns === 2 ? "48.5%" : "31.8%";
+  const cardWidth: any =
+    Platform.OS === "web"
+      ? numColumns === 1
+        ? "100%"
+        : numColumns === 2
+        ? "calc((100% - 16px) / 2)"
+        : "calc((100% - 32px) / 3)"
+      : numColumns === 1
+      ? "100%"
+      : numColumns === 2
+      ? "48.5%"
+      : "32%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
@@ -973,7 +983,15 @@ export const HomeScreen: React.FC = () => {
 
         <View style={styles.gridContainer}>
           {displayedHomeModels.slice(0, 6).map((model) => (
-            <View key={model.id} style={{ width: cardWidth }}>
+            <View
+              key={model.id}
+              style={{
+                width: cardWidth,
+                display: "flex",
+                flexGrow: 0,
+                flexShrink: 0,
+              }}
+            >
               <BikeCard
                 model={model}
                 isFavorite={isFav(model.id)}
@@ -2778,7 +2796,8 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    gap: 16,
+    justifyContent: "flex-start",
     paddingHorizontal: 16,
   },
   greenImpactBanner: {
