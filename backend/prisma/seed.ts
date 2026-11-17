@@ -651,17 +651,23 @@ const demoUsers = [
 
 for (const u of demoUsers) {
   await db.user.upsert({
+<<<<<<< HEAD
     where: { email: u.email },
     update: {
       full_name: u.full_name,
       phone: u.phone,
     },
+=======
+    where: { email: `demo${i}@bike.example` },
+    update: {is_demo:true},
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
     create: {
       id: u.id,
       email: u.email,
       full_name: u.full_name,
       phone: u.phone,
       password_hash,
+      is_demo: true,
     },
   });
 
@@ -711,13 +717,59 @@ for (let i = 1; i <= 4; i++) {
       actual_end_at: i === 3 ? end : null,
       hourly_rate: bike.price_per_hour,
       estimated_total: 2 * bike.price_per_hour,
+      estimated_subtotal: 2 * bike.price_per_hour,
+      final_subtotal: i === 3 ? 2 * bike.price_per_hour : null,
+      final_discount: i === 3 ? 0 : null,
+      is_demo: true,
       final_total: i === 3 ? 2 * bike.price_per_hour : null,
       status,
-      payment_status: i === 3 ? "SIMULATED_PAID" : "SIMULATED_PENDING",
+      payment_status:
+        i === 3
+          ? "SIMULATED_PAID"
+          : i === 4
+            ? "SIMULATED_VOID"
+            : "SIMULATED_PENDING",
     },
   });
 }
 
+<<<<<<< HEAD
+=======
+await db.user.upsert({
+  where: { email: "admin@bike.example" },
+  update: {},
+  create: {
+    email: "admin@bike.example",
+    full_name: "Quản trị demo",
+    password_hash,
+    role: "ADMIN",
+    is_demo: true,
+  },
+});
+const liveModels = await db.bikeModel.findMany({
+  select: { id: true, bikes: { select: { price_per_hour: true } } },
+});
+for (const m of liveModels)
+  await db.bikeModel.update({
+    where: { id: m.id },
+    data: { min_price: Math.min(...m.bikes.map((b) => b.price_per_hour)) },
+  });
+await db.coupon.upsert({
+  where: { code: "DEMO10" },
+  update: {},
+  create: {
+    code: "DEMO10",
+    kind: "PERCENT",
+    value: 10,
+    max_discount: 25000,
+    min_subtotal: 20000,
+    starts_at: new Date(Date.now() - 86400000),
+    ends_at: new Date(Date.now() + 90 * 86400000),
+    max_uses: 10000,
+    per_user_limit: 5,
+  },
+});
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
 console.log({
   users: await db.user.count(),
   stations: await db.station.count(),

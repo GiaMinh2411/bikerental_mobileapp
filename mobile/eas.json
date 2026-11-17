@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "cli": {
     "version": ">= 12.0.0"
   },
@@ -24,3 +25,14 @@
   }
 }
 
+=======
+  "cli": { "version": ">=16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": { "android": { "buildType": "app-bundle" } }
+  }
+}
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0

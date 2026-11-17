@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const TOKEN_KEY = "bike_rental_auth_token";
 
 export async function saveToken(token: string): Promise<void> {
@@ -32,3 +33,15 @@ export async function removeToken(): Promise<void> {
   }
 }
 
+=======
+// Session storage limits persistence to this browser tab; any same-origin XSS can read it.
+export const tokenStorage = {
+  get: async () => sessionStorage.getItem("bike-token"),
+  set: async (v: string) => {
+    sessionStorage.setItem("bike-token", v);
+  },
+  clear: async () => {
+    sessionStorage.removeItem("bike-token");
+  },
+};
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0

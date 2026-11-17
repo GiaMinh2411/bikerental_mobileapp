@@ -1,11 +1,16 @@
 {
   "expo": {
     "name": "Bike Rental",
+<<<<<<< HEAD
     "slug": "bikerental-mobileapp",
+=======
+    "slug": "bike-rental-demo",
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+<<<<<<< HEAD
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -19,10 +24,21 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#164D3C",
+=======
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bikerental.demo"
+    },
+    "android": {
+      "package": "com.bikerental.demo",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+<<<<<<< HEAD
       "package": "com.bikerental.app",
       "predictiveBackGestureEnabled": false
     },
@@ -33,3 +49,17 @@
   }
 }
 
+=======
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      "expo-status-bar"
+    ]
+  }
+}
+>>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
