@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "compilerOptions": {
     "strict": true,
     "target": "ESNext",
@@ -14,10 +13,4 @@
     "**/*.tsx"
   ],
   "extends": "expo/tsconfig.base"
-=======
-  "extends": "expo/tsconfig.base",
-  "compilerOptions": {
-    "strict": true
-  }
->>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
 }

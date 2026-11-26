@@ -1,5 +1,4 @@
 import * as SecureStore from "expo-secure-store";
-<<<<<<< HEAD
 import { Platform } from "react-native";
 
 const TOKEN_KEY = "bike_rental_auth_token";
@@ -47,10 +46,3 @@ export async function removeToken(): Promise<void> {
   }
 }
 
-=======
-export const tokenStorage = {
-  get: () => SecureStore.getItemAsync("bike-token"),
-  set: (v: string) => SecureStore.setItemAsync("bike-token", v),
-  clear: () => SecureStore.deleteItemAsync("bike-token"),
-};
->>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0

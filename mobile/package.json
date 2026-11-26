@@ -1,48 +1,14 @@
 {
-<<<<<<< HEAD
   "name": "bike-rental-mobile",
   "version": "1.0.0",
   "private": true,
   "main": "index.ts",
-=======
-  "name": "mobile",
-  "version": "1.0.0",
-  "main": "index.ts",
-  "dependencies": {
-    "@expo/vector-icons": "^15.0.2",
-    "@react-navigation/bottom-tabs": "^7.8.6",
-    "@react-navigation/native": "^7.1.21",
-    "@react-navigation/native-stack": "^7.8.2",
-    "@reduxjs/toolkit": "^2.11.0",
-    "@tamagui/config": "3.3.2",
-    "axios": "^1.13.2",
-    "expo": "~58.0.24",
-    "expo-font": "~58.0.11",
-    "expo-secure-store": "~58.0.3",
-    "expo-status-bar": "~58.0.5",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-native": "0.88.1",
-    "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.30.1",
-    "react-native-web": "^0.21.2",
-    "react-redux": "^9.2.0",
-    "tamagui": "3.3.2"
-  },
-  "devDependencies": {
-    "@types/react": "~19.3.0",
-    "eslint": "^9.39.0",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.46.4"
-  },
->>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-<<<<<<< HEAD
     "build:web": "expo export --platform web",
     "serve:web": "expo serve --port 8081",
     "start:fast": "expo export --platform web && expo serve --port 8081"
@@ -75,12 +41,5 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
-=======
-    "lint": "eslint ."
-  },
-  "private": true,
-  "overrides": {
-    "react-dom": "$react-dom"
->>>>>>> cc446db9c13ac552e16f20ddb00a054914ac4ff0
   }
 }
