@@ -112,7 +112,7 @@ export const RentalDetailScreen: React.FC = () => {
             <View>
               <Text style={styles.rentalCode}>Mã đơn thuê: #{currentRental.id}</Text>
               <Text style={styles.bikeCode}>
-                Mã định danh xe: <Text style={{ fontWeight: "800", color: colors.text }}>{currentRental.bike?.code}</Text>
+                Mã định danh xe: <Text style={{ fontWeight: "600", color: colors.text }}>{currentRental.bike?.code}</Text>
               </Text>
             </View>
             <StatusBadge status={currentRental.status} />
@@ -470,7 +470,7 @@ export const RentalDetailScreen: React.FC = () => {
 
           <View style={styles.billingRow}>
             <Text style={styles.billingLabel}>Tiền cọc giữ xe:</Text>
-            <Text style={[styles.billingValue, { color: "#008E44", fontWeight: "800" }]}>
+            <Text style={[styles.billingValue, { color: "#008E44", fontWeight: "600" }]}>
               0 đ (Miễn cọc tiền mặt)
             </Text>
           </View>
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
   },
   rentalCode: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   bikeCode: {
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   },
   workflowTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   workflowDesc: {
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   },
   dockTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   dockSub: {
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   },
   checklistHeading: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 8,
   },
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
     marginBottom: 6,
   },
   checkItemText: {
@@ -735,12 +735,12 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
     alignItems: "center",
   },
   tripMetricValue: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginTop: 4,
   },
@@ -790,7 +790,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 60,
     borderRadius: 10,
-    backgroundColor: "#F8FAF9",
+    backgroundColor: "#F7F7F5",
   },
   typeBadgeRow: {
     backgroundColor: colors.primaryLight,
@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
   },
   bikeName: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   bikeBrand: {
@@ -817,7 +817,7 @@ const styles = StyleSheet.create({
   },
   rateText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
     marginTop: 2,
   },
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 10,
   },
@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
   },
   finalBillingRow: {
     borderTopWidth: 1,
-    borderTopColor: "#EAEFEA",
+    borderTopColor: "rgba(24, 24, 22, 0.08)",
     paddingTop: 8,
     marginTop: 6,
   },
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
   },
   finalTotalLabel: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   finalTotalValue: {

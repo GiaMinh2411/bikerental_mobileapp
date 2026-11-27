@@ -52,21 +52,18 @@ function MainTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
         tabBarStyle: {
-          backgroundColor: colors.white,
-          borderTopColor: "#EAEFEA",
+          backgroundColor: colors.cardBg,
+          borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 60,
+          height: 56,
           paddingBottom: 6,
           paddingTop: 6,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.03,
-          shadowRadius: 6,
-          elevation: 4,
+          elevation: 0,
+          shadowOpacity: 0,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "700",
+          fontWeight: "500",
           marginBottom: 2,
         },
         headerShown: false,
@@ -109,9 +106,10 @@ export function RootNavigator() {
       <Stack.Navigator
         initialRouteName="Main"
         screenOptions={{
-          headerStyle: { backgroundColor: colors.white },
-          headerTintColor: colors.primary,
-          headerTitleStyle: { fontWeight: "800", color: colors.text },
+          headerStyle: { backgroundColor: colors.cardBg },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontWeight: "600", color: colors.text, fontSize: 16 },
+          headerShadowVisible: false,
           headerBackTitle: "Quay lại",
         }}
       >

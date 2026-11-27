@@ -138,7 +138,7 @@ export const ModelDetailScreen: React.FC = () => {
           <Card style={styles.infoCard}>
             <View style={styles.titleRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandText}>{currentModel.brand.toUpperCase()}</Text>
+                <Text style={styles.brandText}>{currentModel.brand}</Text>
                 <Text style={styles.titleText}>{currentModel.name}</Text>
               </View>
               <Badge label={currentModel.type?.name || "Xe đạp"} />
@@ -287,11 +287,11 @@ const styles = StyleSheet.create({
     maxWidth: 800,
   },
   imageCard: {
-    backgroundColor: colors.white,
-    borderRadius: 20,
+    backgroundColor: "#F2F1ED",
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 20,
     marginBottom: 16,
     position: "relative",
     alignItems: "center",
@@ -299,19 +299,19 @@ const styles = StyleSheet.create({
   mainImage: {
     width: "100%",
     aspectRatio: 1.5,
-    resizeMode: "contain",
   },
   favFloatingBtn: {
     position: "absolute",
-    top: 14,
-    right: 14,
-    backgroundColor: colors.white,
-    borderRadius: 24,
-    padding: 8,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    top: 12,
+    right: 12,
+    width: 36,
+    height: 36,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
   thumbnailRow: {
     flexDirection: "row",
@@ -348,11 +348,11 @@ const styles = StyleSheet.create({
   brandText: {
     fontSize: 13,
     color: colors.textSubtle,
-    fontWeight: "600",
+    fontWeight: "500",
   },
   titleText: {
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.text,
     marginTop: 2,
   },
@@ -360,67 +360,67 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 10,
+    marginTop: 12,
     flexWrap: "wrap",
   },
   featureGreenPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E8F7EE",
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   featureGreenPillText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#008E44",
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.primary,
     marginLeft: 4,
   },
   featureMutedPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.surfaceRaised,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   featureMutedPillText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#475569",
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.textMuted,
     marginLeft: 4,
   },
   packagesCard: {
     flexDirection: "row",
-    backgroundColor: "#F8FAF9",
-    borderRadius: 12,
+    backgroundColor: colors.background,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.borderLight,
     padding: 12,
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 14,
+    marginBottom: 16,
   },
   packageItem: {
     flex: 1,
     alignItems: "center",
   },
   packageTitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textMuted,
-    fontWeight: "600",
+    fontWeight: "500",
     marginBottom: 2,
   },
   packagePrice: {
-    fontSize: 13,
-    fontWeight: "800",
+    fontSize: 14,
+    fontWeight: "600",
     color: colors.text,
   },
   packageDivider: {
     width: 1,
     height: 24,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: colors.border,
   },
   priceRow: {
     flexDirection: "row",
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
   },
   priceAmount: {
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.primary,
   },
   priceUnit: {
@@ -448,31 +448,33 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   cardHeader: {
-    fontSize: 17,
-    fontWeight: "800",
+    fontSize: 16,
+    fontWeight: "600",
     color: colors.text,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   specsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    gap: 8,
   },
   specItem: {
-    width: "48%",
-    backgroundColor: colors.borderLight,
-    padding: 10,
+    width: "48.5%",
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    padding: 12,
     borderRadius: 8,
   },
   specKey: {
     fontSize: 12,
     color: colors.textSubtle,
-    fontWeight: "600",
+    fontWeight: "500",
   },
   specValue: {
     fontSize: 14,
     color: colors.text,
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 2,
   },
   stationItem: {
@@ -483,8 +485,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borderLight,
   },
   stationItemName: {
-    fontSize: 15,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "600",
     color: colors.text,
   },
   stationItemAddress: {
@@ -500,7 +502,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: 20,
@@ -520,8 +522,8 @@ const styles = StyleSheet.create({
   },
   bottomPriceAmount: {
     fontSize: 18,
-    fontWeight: "700",
-    color: colors.primary,
+    fontWeight: "600",
+    color: colors.text,
   },
 });
 

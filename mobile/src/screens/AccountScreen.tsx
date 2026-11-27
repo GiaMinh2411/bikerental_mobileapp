@@ -93,7 +93,7 @@ export const AccountScreen: React.FC = () => {
           <Card style={{ marginTop: 16 }}>
             <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
               <Ionicons name="business" size={20} color={colors.primary} />
-              <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginLeft: 8 }}>
+              <Text style={{ fontSize: 16, fontWeight: "600", color: colors.text, marginLeft: 8 }}>
                 Cho thuê xe đạp & Hợp tác doanh nghiệp
               </Text>
             </View>
@@ -192,7 +192,7 @@ export const AccountScreen: React.FC = () => {
         <Card style={{ marginBottom: 16 }}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
             <Ionicons name="business" size={20} color={colors.primary} />
-            <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginLeft: 8 }}>
+            <Text style={{ fontSize: 16, fontWeight: "600", color: colors.text, marginLeft: 8 }}>
               Cho thuê xe đạp & Hợp tác doanh nghiệp
             </Text>
           </View>
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 20,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   userEmail: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 14,
   },
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   successText: {
     color: colors.success,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   actionsCard: {
     padding: 16,
@@ -297,9 +297,9 @@ const styles = StyleSheet.create({
   guestCard: {
     padding: 24,
     alignItems: "center",
-    borderRadius: 22,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
   },
   guestAvatar: {
     marginBottom: 12,

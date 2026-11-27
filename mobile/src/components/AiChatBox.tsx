@@ -170,7 +170,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
           id: `bot-err-${Date.now()}`,
           sender: "bot",
           text:
-            "Mình là Trợ lý AI Bike Rental 🚴. Bạn có thể hỏi về giá thuê xe, 6 trạm trung tâm hoặc chọn các gợi ý nhanh bên dưới để xem xe nhé!",
+            "Mình là Trợ lý AI Bike Rental. Bạn có thể hỏi về giá thuê xe, 6 trạm trung tâm hoặc chọn các gợi ý nhanh bên dưới.",
           timestamp: "Bây giờ",
         },
       ]);
@@ -211,13 +211,13 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
       <View style={styles.chatHeader}>
         <View style={styles.headerLeft}>
           <View style={styles.botAvatarBadge}>
-            <Ionicons name="sparkles" size={16} color={colors.white} />
+            <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.primary} />
           </View>
           <View style={{ marginLeft: 10 }}>
             <Text style={styles.headerTitle}>Trợ lý AI Bike Rental</Text>
             <View style={styles.statusRow}>
               <View style={styles.onlineDot} />
-              <Text style={styles.statusText}>Đang trực tuyến · Tư vấn xe</Text>
+              <Text style={styles.statusText}>Trực tuyến · Tư vấn xe</Text>
             </View>
           </View>
         </View>
@@ -229,7 +229,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
             onPress={onClose}
             style={styles.closeBtn}
           >
-            <Ionicons name="close" size={20} color={colors.white} />
+            <Ionicons name="close" size={18} color={colors.textMuted} />
           </TouchableOpacity>
         )}
       </View>
@@ -251,7 +251,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
           >
             {msg.sender === "bot" && (
               <View style={styles.miniBotAvatar}>
-                <Ionicons name="sparkles" size={12} color={colors.primary} />
+                <Ionicons name="bicycle-outline" size={12} color={colors.primary} />
               </View>
             )}
 
@@ -283,10 +283,10 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
                   ]}
                 >
                   <Ionicons
-                    name={msg.mode === "Gợi ý AI" ? "sparkles" : "filter"}
+                    name={msg.mode === "Gợi ý AI" ? "chatbubble-outline" : "filter-outline"}
                     size={13}
                     color={
-                      msg.mode === "Gợi ý AI" ? colors.primary : "#4A5568"
+                      msg.mode === "Gợi ý AI" ? colors.primary : colors.textMuted
                     }
                   />
                   <Text
@@ -391,11 +391,11 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
         {isLoading && (
           <View style={[styles.messageRow, styles.botRow]}>
             <View style={styles.miniBotAvatar}>
-              <Ionicons name="sparkles" size={12} color={colors.primary} />
+              <Ionicons name="bicycle-outline" size={12} color={colors.primary} />
             </View>
             <View style={[styles.bubble, styles.botBubble, styles.loadingBubble]}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.loadingText}>AI đang phân tích và tìm xe...</Text>
+              <Text style={styles.loadingText}>Đang tìm mẫu xe phù hợp...</Text>
             </View>
           </View>
         )}
@@ -448,10 +448,10 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
             {isMobile ? "Tìm xe" : "Tìm xe phù hợp"}
           </Text>
           <Ionicons
-            name="sparkles"
+            name="arrow-forward"
             size={14}
             color={colors.white}
-            style={{ marginLeft: 4 }}
+            style={{ marginLeft: 6 }}
           />
         </TouchableOpacity>
       </View>
@@ -466,15 +466,15 @@ const styles = StyleSheet.create({
     right: 24,
     width: 380,
     height: 540,
-    backgroundColor: colors.white,
-    borderRadius: 20,
+    backgroundColor: colors.cardBg,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#000",
+    borderColor: colors.border,
+    shadowColor: "#181816",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.16,
+    shadowOpacity: 0.12,
     shadowRadius: 24,
-    elevation: 12,
+    elevation: 10,
     zIndex: 9999,
     overflow: "hidden",
   },
@@ -484,41 +484,38 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "82%",
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: colors.cardBg,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    elevation: 16,
+    borderColor: colors.border,
+    shadowColor: "#181816",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 14,
     zIndex: 9999,
     overflow: "hidden",
   },
   embeddedContainer: {
     width: "100%",
     height: 480,
-    backgroundColor: colors.white,
-    borderRadius: 20,
+    backgroundColor: colors.cardBg,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
+    borderColor: colors.border,
     overflow: "hidden",
     marginVertical: 12,
   },
   chatHeader: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.cardBg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   headerLeft: {
     flexDirection: "row",
@@ -527,15 +524,15 @@ const styles = StyleSheet.create({
   botAvatarBadge: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    borderRadius: 8,
+    backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: colors.white,
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.text,
   },
   statusRow: {
     flexDirection: "row",
@@ -546,32 +543,32 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#A7F3D0",
-    marginRight: 5,
+    backgroundColor: colors.primaryDot,
+    marginRight: 6,
   },
   statusText: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.9)",
+    color: colors.textSubtle,
   },
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    borderRadius: 8,
+    backgroundColor: colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
   },
   messagesContainer: {
     flex: 1,
-    backgroundColor: "#F8FAF9",
+    backgroundColor: colors.background,
   },
   messagesContent: {
-    padding: 14,
+    padding: 16,
     paddingBottom: 20,
   },
   messageRow: {
     flexDirection: "row",
-    marginBottom: 14,
+    marginBottom: 12,
     alignItems: "flex-end",
   },
   userRow: {
@@ -583,7 +580,7 @@ const styles = StyleSheet.create({
   miniBotAvatar: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: 6,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
@@ -592,7 +589,7 @@ const styles = StyleSheet.create({
   },
   bubble: {
     maxWidth: "84%",
-    borderRadius: 16,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -601,10 +598,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   botBubble: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     borderBottomLeftRadius: 4,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
   },
   loadingBubble: {
     flexDirection: "row",
@@ -622,7 +619,7 @@ const styles = StyleSheet.create({
   },
   userBubbleText: {
     color: colors.white,
-    fontWeight: "600",
+    fontWeight: "500",
   },
   botBubbleText: {
     color: colors.text,
@@ -635,46 +632,46 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   aiModeBadge: {
-    backgroundColor: "#E8F7EE",
+    backgroundColor: colors.primaryLight,
   },
   filterModeBadge: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.surfaceRaised,
   },
   modeBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "500",
   },
   aiModeBadgeText: {
     color: colors.primary,
   },
   filterModeBadgeText: {
-    color: "#4A5568",
+    color: colors.textMuted,
   },
   bikeCardsInChat: {
     marginTop: 10,
-    gap: 10,
+    gap: 8,
   },
   chatBikeCard: {
-    backgroundColor: "#F8FAF9",
-    borderRadius: 12,
+    backgroundColor: colors.background,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
     padding: 10,
   },
   chatBikeImage: {
     width: "100%",
-    height: 100,
-    borderRadius: 8,
-    backgroundColor: colors.white,
-    marginBottom: 6,
+    height: 96,
+    borderRadius: 6,
+    backgroundColor: colors.cardBg,
+    marginBottom: 8,
   },
   chatBikeInfo: {},
   chatBikeName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   chatBikeBrand: {
@@ -684,7 +681,7 @@ const styles = StyleSheet.create({
   },
   chatBikePrice: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.primary,
     marginTop: 4,
   },
@@ -696,33 +693,33 @@ const styles = StyleSheet.create({
   chatDetailBtn: {
     flex: 1,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     alignItems: "center",
   },
   chatDetailBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 12,
+    fontWeight: "500",
     color: colors.text,
   },
   chatRentBtn: {
     flex: 1,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 6,
     backgroundColor: colors.primary,
     alignItems: "center",
   },
   chatRentBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 12,
+    fontWeight: "600",
     color: colors.white,
   },
   quickPromptsWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: colors.borderLight,
     paddingVertical: 8,
   },
   quickPromptsScroll: {
@@ -730,16 +727,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   quickChip: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.background,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+    paddingVertical: 6,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
   },
   quickChipText: {
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 12,
+    fontWeight: "500",
     color: colors.textMuted,
   },
   inputArea: {
@@ -747,26 +744,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     borderTopWidth: 1,
-    borderTopColor: "#EAEFEA",
+    borderTopColor: colors.border,
     gap: 8,
   },
   textInput: {
     flex: 1,
     height: 40,
-    backgroundColor: "#F8FAF9",
-    borderRadius: 20,
-    paddingHorizontal: 14,
+    backgroundColor: colors.background,
+    borderRadius: 8,
+    paddingHorizontal: 12,
     fontSize: 13,
     color: colors.text,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
   },
   sendBtn: {
     height: 40,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: 8,
     backgroundColor: colors.primary,
     flexDirection: "row",
     alignItems: "center",
@@ -774,10 +771,10 @@ const styles = StyleSheet.create({
   },
   sendBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.white,
   },
   sendBtnDisabled: {
-    backgroundColor: "#A0AEC0",
+    backgroundColor: colors.textSubtle,
   },
 });

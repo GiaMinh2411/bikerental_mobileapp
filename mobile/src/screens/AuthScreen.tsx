@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontSize: 24,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
   },
   appSlogan: {

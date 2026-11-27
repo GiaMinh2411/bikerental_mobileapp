@@ -210,10 +210,10 @@ export const BookingScreen: React.FC = () => {
             <View style={styles.quoteHeader}>
               <Ionicons
                 name="checkmark-circle"
-                size={24}
+                size={20}
                 color={colors.success}
               />
-              <Text style={styles.quoteHeaderText}>Xe đang có sẵn!</Text>
+              <Text style={styles.quoteHeaderText}>Xe đang có sẵn</Text>
             </View>
 
             <View style={styles.quoteBody}>
@@ -272,20 +272,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   bikeCard: {
-    padding: 14,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 12,
   },
   iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 8,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
   bikeName: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   bikeType: {
@@ -294,8 +294,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   sectionHeader: {
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 8,
   },
@@ -312,51 +312,61 @@ const styles = StyleSheet.create({
   stationChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.borderLight,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
-    gap: 4,
+    borderRadius: 8,
+    gap: 6,
   },
   stationChipActive: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   stationChipText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
     color: colors.text,
   },
   stationChipTextActive: {
     color: colors.white,
+    fontWeight: "600",
   },
   durationRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   durationChip: {
-    backgroundColor: colors.borderLight,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
     minWidth: 64,
     alignItems: "center",
   },
   durationChipActive: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   durationChipText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "500",
     color: colors.text,
   },
   durationChipTextActive: {
     color: colors.white,
+    fontWeight: "600",
   },
   timePreviewCard: {
-    backgroundColor: colors.borderLight,
-    borderRadius: 10,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    borderRadius: 8,
     padding: 12,
   },
   timePreviewItem: {
@@ -366,7 +376,7 @@ const styles = StyleSheet.create({
   },
   timeDivider: {
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: colors.borderLight,
     marginVertical: 8,
   },
   timeLabel: {
@@ -375,25 +385,25 @@ const styles = StyleSheet.create({
   },
   timeValue: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.text,
   },
   quoteCard: {
-    borderColor: colors.success,
-    borderWidth: 1.5,
-    backgroundColor: colors.white,
+    borderColor: colors.primary,
+    borderWidth: 1,
+    backgroundColor: colors.cardBg,
     padding: 20,
-    marginTop: 10,
+    marginTop: 12,
   },
   quoteHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 14,
+    marginBottom: 16,
   },
   quoteHeaderText: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.success,
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.primary,
     marginLeft: 8,
   },
   quoteBody: {
@@ -410,22 +420,22 @@ const styles = StyleSheet.create({
   },
   quoteRowValue: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.text,
   },
   quoteDivider: {
     height: 1,
     backgroundColor: colors.borderLight,
-    marginVertical: 6,
+    marginVertical: 8,
   },
   quoteTotalLabel: {
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     color: colors.text,
   },
   quoteTotalValue: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.primary,
   },
 });

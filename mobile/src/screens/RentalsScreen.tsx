@@ -141,7 +141,7 @@ export const RentalsScreen: React.FC = () => {
               }
               description={
                 activeTab === "ongoing"
-                  ? "Hãy chọn một chiếc xe đạp yêu thích và bắt đầu hành trình xanh ngay!"
+                  ? "Chọn một mẫu xe đạp phù hợp để bắt đầu hành trình."
                   : "Các chuyến đi đã hoàn thành hoặc đã hủy sẽ hiển thị ở đây."
               }
               actionText="Tìm xe đạp"
@@ -269,15 +269,15 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   bikeName: {
-    fontSize: 17,
-    fontWeight: "800",
+    fontSize: 16,
+    fontWeight: "600",
     color: colors.text,
     marginTop: 2,
   },
   cardBody: {
-    backgroundColor: colors.borderLight,
+    backgroundColor: colors.background,
     borderRadius: 8,
-    padding: 10,
+    padding: 12,
     gap: 6,
   },
   infoRow: {
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   },
   priceValue: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
   },
 });

@@ -10,6 +10,7 @@ import {
   ImageBackground,
   Image,
   Modal,
+  Platform,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,10 +18,11 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { fetchModels, fetchStations, fetchTypes, toggleFavorite } from "../slices/data";
 import { Button, BikeCard, StationCard, Card } from "../components/ui";
 import { AiChatBox } from "../components/AiChatBox";
-import { colors } from "../theme/config";
+import { colors, radii, fonts } from "../theme/config";
 import { getImageUrl } from "../utils/format";
 
-const HERO_BG = getImageUrl("/media/hero-banner.webp");
+const HERO_SCENE = require("../../assets/hero-scene.jpg");
+const PARTNER_BG = getImageUrl("/media/hero-banner.webp");
 
 export const HomeScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -32,24 +34,23 @@ export const HomeScreen: React.FC = () => {
   );
   const { token, user } = useAppSelector((state) => state.session);
 
-  const [activeRentalTab, setActiveRentalTab] = useState<"self" | "electric" | "ai">(
+  const [activeRentalTab, setActiveRentalTab] = useState<"self" | "electric">(
     "self"
   );
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [selectedStationIndex, setSelectedStationIndex] = useState(-1);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
-  // Mioto-style Modals
+  // Location & Preference Modal
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isTimeModalOpen, setIsTimeModalOpen] = useState(false);
   const [isStationPickerDropdownOpen, setIsStationPickerDropdownOpen] = useState(false);
 
-  // Preference filters in Location Modal (matching Image 1)
   const [selectedDemand, setSelectedDemand] = useState<string | null>(null);
   const [selectedTrend, setSelectedTrend] = useState<string | null>(null);
   const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
 
-  // Time filters in Time Modal (matching Image 2)
+  // Time Modal
   const [timeRentalMode, setTimeRentalMode] = useState<"day" | "hour">("day");
   const [calStartMonth, setCalStartMonth] = useState<number>(11);
   const [calStartDay, setCalStartDay] = useState<number>(17);
@@ -76,13 +77,14 @@ export const HomeScreen: React.FC = () => {
     if (Platform.OS !== "web") {
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 300,
+        duration: 280,
         useNativeDriver: true,
       }).start();
     }
   }, [dispatch, types.length, models.length, stations.length]);
 
-  const isDesktop = width >= 768;
+  const isDesktop = width >= 900;
+  const isTablet = width >= 768;
   const numColumns = width >= 1000 ? 3 : width >= 640 ? 2 : 1;
   const cardWidth: any =
     Platform.OS === "web"
@@ -101,8 +103,7 @@ export const HomeScreen: React.FC = () => {
 
   const displayedHomeModels = models.filter((m) => {
     if (activeRentalTab === "electric") return m.type_id === 6;
-    if (activeRentalTab === "self") return m.type_id !== 6;
-    return true;
+    return m.type_id !== 6;
   });
 
   const currentStationName =
@@ -110,44 +111,27 @@ export const HomeScreen: React.FC = () => {
       ? "TP. Hồ Chí Minh (Tất cả trạm)"
       : stations[selectedStationIndex % stations.length]?.name;
 
-  const toggleStation = () => {
-    if (stations.length > 0) {
-      if (selectedStationIndex === -1) {
-        setSelectedStationIndex(0);
-      } else if (selectedStationIndex === stations.length - 1) {
-        setSelectedStationIndex(-1); // cycle back to all stations
-      } else {
-        setSelectedStationIndex((prev) => prev + 1);
-      }
-    }
-  };
-
   const getDayOfWeekName = (month: number, day: number) => {
     const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-    if (month === 11) {
-      const idx = (6 + (day - 1)) % 7;
-      return weekdays[idx];
-    } else {
-      const idx = (1 + (day - 1)) % 7;
-      return weekdays[idx];
-    }
+    const offset = month === 11 ? 6 : 1;
+    return weekdays[(offset + (day - 1)) % 7];
   };
 
   const getDurationText = () => {
     if (timeRentalMode === "day") {
-      let diffDays = 0;
-      if (calEndMonth === calStartMonth) {
-        diffDays = Math.max(1, calEndDay - calStartDay);
-      } else {
-        diffDays = (30 - calStartDay) + calEndDay;
-      }
+      const diffDays =
+        calEndMonth === calStartMonth
+          ? Math.max(1, calEndDay - calStartDay)
+          : 30 - calStartDay + calEndDay;
       return `${diffDays} ngày`;
-    } else {
-      const pickH = parseInt(pickupHour.split(":")[0], 10);
-      const retH = parseInt(returnHour.split(":")[0], 10);
-      const diffHours = Math.max(1, retH >= pickH ? retH - pickH : 24 - pickH + retH);
-      return `${diffHours} giờ`;
     }
+    const pickH = parseInt(pickupHour.split(":")[0], 10);
+    const retH = parseInt(returnHour.split(":")[0], 10);
+    const diffHours = Math.max(
+      1,
+      retH >= pickH ? retH - pickH : 24 - pickH + retH
+    );
+    return `${diffHours} giờ`;
   };
 
   const getSummaryText = () => {
@@ -155,9 +139,8 @@ export const HomeScreen: React.FC = () => {
     const endWd = getDayOfWeekName(calEndMonth, calEndDay);
     if (timeRentalMode === "day") {
       return `${pickupHour} ${startWd}, ${calStartDay}/${calStartMonth} - ${returnHour} ${endWd}, ${calEndDay}/${calEndMonth}`;
-    } else {
-      return `${pickupHour} - ${returnHour} ${startWd}, ${calStartDay}/${calStartMonth}`;
     }
+    return `${pickupHour} - ${returnHour} ${startWd}, ${calStartDay}/${calStartMonth}`;
   };
 
   const handleDayClick = (month: number, day: number) => {
@@ -194,10 +177,12 @@ export const HomeScreen: React.FC = () => {
     else if (selectedDemand === "địa hình") typeId = 2;
     else if (selectedDemand === "cặp đôi") typeId = 8;
     else if (selectedDemand === "cắm trại") typeId = 4;
-    else if (selectedDemand === "dạo phố" || selectedDemand === "công việc") typeId = 1;
+    else if (selectedDemand === "dạo phố" || selectedDemand === "công việc")
+      typeId = 1;
 
     if (selectedTrend === "xe điện") typeId = 6;
-    else if (selectedTrend === "xe hybrid" || selectedTrend === "xe thể thao") typeId = 3;
+    else if (selectedTrend === "xe hybrid" || selectedTrend === "xe thể thao")
+      typeId = 3;
 
     navigation.navigate("ModelsTab", {
       category:
@@ -219,7 +204,9 @@ export const HomeScreen: React.FC = () => {
         `${pickupHour} ${calStartDay}/${calStartMonth} - ${returnHour} ${calEndDay}/${calEndMonth} (${getDurationText()})`
       );
     } else {
-      setRentalTimeDisplay(`Hôm nay: ${pickupHour} - ${returnHour} (${getDurationText()})`);
+      setRentalTimeDisplay(
+        `Hôm nay: ${pickupHour} - ${returnHour} (${getDurationText()})`
+      );
     }
   };
 
@@ -235,27 +222,27 @@ export const HomeScreen: React.FC = () => {
     },
     {
       id: 2,
-      tag: "Cuối tuần thảnh thơi",
+      tag: "Cuối tuần",
       title: "Thuê 3 giờ tặng 1 giờ",
-      desc: "Áp dụng cho mọi trạm tại Quận 1 & Quận 7",
+      desc: "Áp dụng tại các trạm Quận 1 và Quận 7",
       code: "WEEKEND4H",
-      expiry: "Chủ nhật hàng tuần",
+      expiry: "Chủ nhật hằng tuần",
       bg: "https://images.unsplash.com/photo-1474962558142-9ca83af74bb7?auto=format&fit=crop&w=600&q=80",
     },
     {
       id: 3,
       tag: "Học sinh · Sinh viên",
-      title: "Ưu đãi xe phố & xe gấp",
-      desc: "Đồng giá chỉ từ 15.000 đ/giờ trải nghiệm",
+      title: "Ưu đãi xe phố và xe gấp",
+      desc: "Đồng giá từ 15.000 đ/giờ",
       code: "STUDENT30",
       expiry: "HSD: 30/11/2026",
       bg: "https://images.unsplash.com/photo-1529651737248-dad5e287768e?auto=format&fit=crop&w=600&q=80",
     },
     {
       id: 4,
-      tag: "Trợ lực điện E-Bike",
-      title: "Giảm 15% đạp nhẹ tênh",
-      desc: "Pin 60km vượt cầu Thủ Thiêm & Cầu Ba Son",
+      tag: "Trợ lực điện",
+      title: "Giảm 15% dòng E-Bike",
+      desc: "Pin 60 km đi qua cầu Thủ Thiêm và Ba Son",
       code: "EBIKE15",
       expiry: "Áp dụng hôm nay",
       bg: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80",
@@ -265,156 +252,177 @@ export const HomeScreen: React.FC = () => {
   const BIKE_CATEGORIES = [
     {
       id: 1,
-      name: "Xe Thành Phố",
+      name: "Xe thành phố",
       sub: "City Bike",
       price: "Từ 15.000 đ/h",
-      tag: "Giỏ xe & Dạo phố",
+      tag: "Giỏ xe · Dạo phố",
       typeId: 1,
       category: "self",
-      image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=500&q=80",
     },
     {
       id: 6,
-      name: "Xe Trợ Lực Điện",
-      sub: "E-Bike Thông Minh",
+      name: "Xe trợ lực điện",
+      sub: "E-Bike",
       price: "Từ 50.000 đ/h",
-      tag: "Pin 60km · Leo dốc",
+      tag: "Pin 60 km · Trợ lực",
       typeId: 6,
       category: "electric",
-      image: "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=500&q=80",
     },
     {
       id: 2,
-      name: "Xe Địa Hình (MTB)",
+      name: "Xe địa hình (MTB)",
       sub: "Mountain Bike",
       price: "Từ 35.000 đ/h",
       tag: "Phuộc nhún · Bám đường",
       typeId: 2,
       category: "self",
-      image: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=500&q=80",
     },
     {
       id: 3,
-      name: "Đường Trường (Road)",
+      name: "Xe đường trường",
       sub: "Road Bike",
       price: "Từ 40.000 đ/h",
-      tag: "Tốc độ · Lướt gió",
+      tag: "Khung nhẹ · Tốc độ",
       typeId: 3,
       category: "self",
-      image: "https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=500&q=80",
     },
     {
       id: 5,
-      name: "Xe Đạp Gấp",
+      name: "Xe đạp gấp",
       sub: "Folding Bike",
       price: "Từ 20.000 đ/h",
-      tag: "Bỏ cốp xe · Tàu Metro",
+      tag: "Gấp gọn · Mang theo",
       typeId: 5,
       category: "self",
-      image: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=500&q=80",
     },
     {
       id: 8,
-      name: "Xe Đạp Đôi (Tandem)",
-      sub: "Couple Bike",
+      name: "Xe đạp đôi",
+      sub: "Tandem Bike",
       price: "Từ 35.000 đ/h",
-      tag: "2 chỗ · Cặp đôi ngắm cảnh",
+      tag: "2 chỗ · Đi cùng nhau",
       typeId: 8,
       category: "self",
-      image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80",
+      image:
+        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80",
     },
   ];
 
   const CYCLING_ARTICLES = [
     {
       id: 1,
-      title: "Top 5 cung đường đạp xe đón bình minh và hoàng hôn đẹp nhất TP.HCM",
+      title: "5 cung đường đạp xe đón bình minh và hoàng hôn tại TP.HCM",
       time: "5 phút đọc",
       date: "16/11/2026",
-      tag: "Cẩm nang vi vu",
-      image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
-      desc: "Từ cung đường ven sông Bến Bạch Đằng, Cầu Ba Son lộng gió đến đại lộ cây xanh Phú Mỹ Hưng.",
+      tag: "Cung đường",
+      image:
+        "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
+      desc: "Từ tuyến ven sông Bến Bạch Đằng, Cầu Ba Son đến đại lộ cây xanh Phú Mỹ Hưng.",
     },
     {
       id: 2,
-      title: "Kinh nghiệm đạp xe đêm ngắm sông Sài Gòn và Landmark 81",
+      title: "Lưu ý khi đạp xe buổi tối dọc bờ sông Sài Gòn",
       time: "4 phút đọc",
       date: "14/11/2026",
-      tag: "Trải nghiệm đô thị",
-      image: "https://images.unsplash.com/photo-1508873696983-2df5703bc20d?auto=format&fit=crop&w=600&q=80",
-      desc: "Những lưu ý quan trọng về đèn phản quang, tốc độ an toàn và các điểm dừng chân ngắm cảnh.",
+      tag: "Kinh nghiệm",
+      image:
+        "https://images.unsplash.com/photo-1508873696983-2df5703bc20d?auto=format&fit=crop&w=600&q=80",
+      desc: "Kiểm tra đèn phản quang, giữ tốc độ ổn định và chọn trạm trả xe thuận đường.",
     },
     {
       id: 3,
-      title: "Lợi ích sức khỏe và mẹo đạp xe trợ lực điện đi làm mỗi ngày",
+      title: "Đi làm bằng xe trợ lực điện trong khu vực nội thành",
       time: "6 phút đọc",
       date: "12/11/2026",
-      tag: "Sống xanh 2026",
-      image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=600&q=80",
-      desc: "Cách phối hợp nhịp nhàng giữa đạp cơ và mô-tơ trợ lực để đi làm nhẹ nhàng, tiết kiệm chi phí.",
+      tag: "Di chuyển",
+      image:
+        "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=600&q=80",
+      desc: "Cách phối hợp giữa đạp cơ và mô-tơ trợ lực để di chuyển nhẹ nhàng mỗi ngày.",
     },
   ];
 
   const FAQS = [
     {
-      q: "Tôi cần những giấy tờ gì để bắt đầu thuê xe?",
-      a: "Bạn chỉ cần có tài khoản Bike Rental đã đăng ký số điện thoại và email. Toàn bộ thủ tục nhận và trả xe đều được thực hiện mô phỏng nhanh chóng trên ứng dụng mà không cần giữ lại giấy tờ tùy thân hay đặt cọc tiền mặt lớn.",
+      q: "Cần những giấy tờ gì để bắt đầu thuê xe",
+      a: "Bạn chỉ cần tài khoản Bike Rental đã đăng ký số điện thoại và email. Thủ tục nhận và trả xe được thực hiện mô phỏng trên ứng dụng mà không giữ giấy tờ tùy thân hay đặt cọc tiền mặt.",
     },
     {
-      q: "Thời gian thuê tối thiểu và cách tính cước như thế nào?",
-      a: "Hệ thống áp dụng thời gian thuê tối thiểu là 1 giờ. Thời lượng thuê được làm tròn lên theo mốc giờ tiếp theo và đơn giá được chốt cố định (snapshot) tại thời điểm bạn đặt xe.",
+      q: "Thời gian thuê tối thiểu và cách tính cước như thế nào",
+      a: "Thời gian thuê tối thiểu là 1 giờ. Thời lượng thuê được làm tròn lên theo mốc giờ tiếp theo và đơn giá được chốt cố định (snapshot) tại thời điểm đặt xe.",
     },
     {
-      q: "Nếu tôi trả xe muộn hơn giờ dự kiến thì sao?",
-      a: "Nếu trả xe sau thời gian kết thúc dự kiến, thời gian quá hạn sẽ được tính với phụ phí 120% đơn giá. Chi phí thực tế được tính toán minh bạch và hiển thị chi tiết khi bạn hoàn tất trả xe.",
+      q: "Nếu trả xe muộn hơn giờ dự kiến thì tính phí ra sao",
+      a: "Thời gian quá hạn sau giờ kết thúc dự kiến được tính phụ phí 120% đơn giá. Chi phí thực tế được hiển thị rõ ràng khi hoàn tất trả xe.",
     },
     {
-      q: "Trợ lý AI giúp tôi chọn xe như thế nào?",
-      a: "Trợ lý AI của Bike Rental sẽ phân tích mục đích chuyến đi (đi làm, dạo phố, thể thao, đi hai người...), thời lượng và ngân sách của bạn để đề xuất những mẫu xe tối ưu và phù hợp nhất từ kho xe tại trạm.",
+      q: "Trợ lý AI hỗ trợ chọn xe bằng cách nào",
+      a: "Trợ lý AI phân tích mục đích chuyến đi (đi làm, dạo phố, thể thao, đi hai người), thời lượng và ngân sách để gợi ý các mẫu xe đang sẵn sàng tại trạm.",
     },
   ];
 
   const TESTIMONIALS = [
     {
       name: "Nguyễn Tuấn Anh",
-      role: "Nhân viên văn phòng Q.1",
-      station: "Trạm Bến Bạch Đằng, Q.1",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      role: "Nhân viên văn phòng, Quận 1",
+      station: "Trạm Bến Bạch Đằng",
+      avatar:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
       bike: "Giant Escape 2 City Disc",
       comment:
-        "Dịch vụ thuê xe rất tiện lợi, xe đời mới phanh đĩa êm ái, đạp nhẹ nhàng vòng quanh phố đi bộ. Đặt xe trên app chưa tới 1 phút là có xe ngay!",
+        "Xe đời mới, phanh đĩa êm và giữ giá cố định rõ ràng. Đặt xe trên ứng dụng mất chưa tới một phút là có thể nhận xe tại trạm.",
     },
     {
       name: "Trần Minh Thảo",
       role: "Sinh viên ĐH RMIT",
-      station: "Trạm Thảo Cầm Viên, Q.1",
-      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80",
-      bike: "Xe đạp đôi Asama Tandem",
+      station: "Trạm Thảo Cầm Viên",
+      avatar:
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80",
+      bike: "Asama Tandem",
       comment:
-        "Rất thích tính năng AI tư vấn xe. Mình nhập muốn chở bạn gái đi dạo công viên, AI gợi ý ngay mẫu xe đạp đôi với ngân sách cực kỳ hợp lý.",
+        "Phần tư vấn AI gợi ý đúng mẫu xe đạp đôi phù hợp ngân sách khi mình cần xe đi dạo công viên cuối tuần.",
     },
     {
       name: "Lê Hoàng Nam",
       role: "Kỹ sư phần mềm",
-      station: "Trạm Công viên Tao Đàn, Q.1",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+      station: "Trạm Công viên Tao Đàn",
+      avatar:
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
       bike: "Trek Verve+ 2 E-Bike",
       comment:
-        "Đơn giá chốt cố định rất minh bạch, giao diện mượt mà giống hệt Mioto. Thói quen đạp xe mỗi chiều sau giờ làm giúp mình thư giãn hơn rất nhiều.",
+        "Đơn giá hiển thị minh bạch theo giờ, kiểm tra lịch trống trước khi đi nên không lo tới trạm bị hết xe.",
     },
     {
-      name: "Chú Đặng Tuấn Hùng",
+      name: "Đặng Tuấn Hùng",
       role: "Cư dân Phú Mỹ Hưng",
-      station: "Trạm Cầu Ánh Sao, Q.7",
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+      station: "Trạm Cầu Ánh Sao",
+      avatar:
+        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
       bike: "Giant Talon 29 MTB",
       comment:
-        "Gia đình tôi thuê 3 chiếc đạp dạo quanh Hồ Bán Nguyệt cuối tuần. Trạm nhận xe sạch sẽ, nhân viên hỗ trợ nhiệt tình, trả xe linh hoạt.",
+        "Cuối tuần gia đình tôi thuê 3 chiếc đạp quanh Hồ Bán Nguyệt. Điểm nhận và trả xe sạch sẽ, thao tác đơn giản.",
     },
   ];
 
+  const heroMaskStyle: any =
+    Platform.OS === "web" && isDesktop
+      ? {
+          backgroundImage:
+            "linear-gradient(90deg, #F7F7F5 0%, rgba(247,247,245,0.96) 38%, rgba(247,247,245,0.45) 64%, rgba(247,247,245,0.04) 100%)",
+        }
+      : {};
+
   return (
-    <View style={{ flex: 1, backgroundColor: "#F8FAF9" }}>
+    <View style={styles.screenRoot}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[styles.scrollContainer, { alignItems: "center" }]}
@@ -426,21 +434,21 @@ export const HomeScreen: React.FC = () => {
             { opacity: fadeAnim, width: "100%", maxWidth: 1160 },
           ]}
         >
-          {/* MIOTO-STYLE TOP NAVBAR */}
+          {/* QUIET TOP NAVBAR */}
           <View style={styles.topNav}>
             <TouchableOpacity
               accessibilityRole="button"
               style={styles.navBrand}
-              onPress={() => navigation.navigate("HomeTab")}
+              onPress={() => navigation.navigate("Trang chủ")}
             >
-              <View style={styles.navLogoIcon}>
-                <Ionicons name="bicycle" size={18} color={colors.primary} />
+              <View style={styles.navLogoMark}>
+                <Ionicons name="bicycle" size={16} color={colors.primary} />
               </View>
               <Text style={styles.navBrandText}>Bike Rental</Text>
             </TouchableOpacity>
 
             <View style={styles.navRight}>
-              {width >= 768 && (
+              {isTablet && (
                 <View style={styles.navDesktopLinks}>
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -470,7 +478,7 @@ export const HomeScreen: React.FC = () => {
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.userProfilePill}
-                  onPress={() => navigation.navigate("AccountTab")}
+                  onPress={() => navigation.navigate("Tài khoản")}
                 >
                   <View style={styles.userAvatarSm}>
                     <Text style={styles.userAvatarSmText}>
@@ -478,13 +486,8 @@ export const HomeScreen: React.FC = () => {
                     </Text>
                   </View>
                   <Text style={styles.userGreetingText} numberOfLines={1}>
-                    {user.full_name?.split(" ").slice(-1)[0] || "Tôi"}
+                    {user.full_name?.split(" ").slice(-1)[0] || "Tài khoản"}
                   </Text>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={14}
-                    color={colors.textSubtle}
-                  />
                 </TouchableOpacity>
               ) : (
                 <View style={styles.authButtonsRow}>
@@ -512,460 +515,354 @@ export const HomeScreen: React.FC = () => {
             </View>
           </View>
 
-          {/* MIOTO-STYLE HERO BANNER */}
-          <View style={styles.heroOuter}>
-            <ImageBackground
-              source={{ uri: HERO_BG }}
-              style={styles.heroBg}
-              imageStyle={styles.heroBgImage}
-              resizeMode="cover"
-            >
-              <View style={styles.heroOverlay}>
-                <View style={styles.heroTextContainer}>
-                  <Text style={styles.heroMainTitle}>
-                    Bike Rental - Cùng Bạn Trên Mọi Hành Trình
-                  </Text>
-                  <Text style={styles.heroSubtitle}>
-                    Một chiếc xe, vạn nẻo đường xanh. Trải nghiệm sự khác biệt từ
-                    hơn 48 xe đạp đời mới khắp TP. Hồ Chí Minh
-                  </Text>
-                </View>
+          {/* SCENE HERO SECTION */}
+          <View style={styles.heroSection}>
+            {isDesktop ? (
+              <ImageBackground
+                source={HERO_SCENE}
+                style={styles.heroDesktopScene}
+                imageStyle={styles.heroSceneImgDesktop}
+                resizeMode="cover"
+              >
+                <View style={[styles.heroDesktopOverlay, heroMaskStyle]}>
+                  <View style={styles.heroLeftColumn}>
+                    <View style={styles.heroLiveTag}>
+                      <View style={styles.signatureDot} />
+                      <Text style={styles.heroLiveTagText}>
+                        6 trạm hoạt động tại TP. Hồ Chí Minh
+                      </Text>
+                    </View>
 
-                {/* SEARCH BOX TABS */}
-                <View
-                  style={[
-                    styles.searchTabsRow,
-                    width < 768 && { width: "100%", alignSelf: "center", gap: 4 },
-                  ]}
-                >
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    style={[
-                      styles.searchTab,
-                      width < 768 && { flex: 1, paddingHorizontal: 6 },
-                      activeRentalTab === "self" && styles.searchTabActive,
-                    ]}
-                    onPress={() => setActiveRentalTab("self")}
-                  >
-                    <Ionicons
-                      name="bicycle"
-                      size={16}
-                      color={
-                        activeRentalTab === "self" ? colors.white : colors.text
-                      }
-                    />
-                    <Text
-                      style={[
-                        styles.searchTabText,
-                        activeRentalTab === "self" && styles.searchTabTextActive,
-                      ]}
-                    >
-                      Xe tự đạp
+                    <Text style={styles.heroMainTitle}>
+                      Thuê xe đạp theo giờ trong thành phố
                     </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    style={[
-                      styles.searchTab,
-                      width < 768 && { flex: 1, paddingHorizontal: 6 },
-                      activeRentalTab === "electric" && styles.searchTabActive,
-                    ]}
-                    onPress={() => setActiveRentalTab("electric")}
-                  >
-                    <Ionicons
-                      name="flash"
-                      size={15}
-                      color={
-                        activeRentalTab === "electric"
-                          ? colors.white
-                          : colors.text
-                      }
-                    />
-                    <Text
-                      style={[
-                        styles.searchTabText,
-                        activeRentalTab === "electric" &&
-                        styles.searchTabTextActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {width < 400 ? "Trợ lực điện" : "Xe trợ lực điện"}
+                    <Text style={styles.heroSubtitle}>
+                      Một chiếc xe sẵn sàng tại trạm gần bạn, đơn giá chốt cố định từ 15.000 đ/giờ và mở khóa bằng mã QR.
                     </Text>
-                  </TouchableOpacity>
 
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    style={[
-                      styles.searchTab,
-                      width < 768 && { flex: 1, paddingHorizontal: 6 },
-                      activeRentalTab === "ai" && styles.searchTabActive,
-                    ]}
-                    onPress={() => {
-                      setActiveRentalTab("ai");
-                      setIsAiChatOpen(true);
-                    }}
-                  >
-                    <Ionicons
-                      name="sparkles"
-                      size={15}
-                      color={
-                        activeRentalTab === "ai" ? colors.white : colors.text
-                      }
-                    />
-                    <Text
-                      style={[
-                        styles.searchTabText,
-                        activeRentalTab === "ai" && styles.searchTabTextActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      Tư vấn AI
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+                    {/* INTEGRATED SEARCH CONSOLE */}
+                    <View style={styles.searchCard}>
+                      <View style={styles.segmentedRow}>
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          style={[
+                            styles.segmentBtn,
+                            activeRentalTab === "self" && styles.segmentBtnActive,
+                          ]}
+                          onPress={() => setActiveRentalTab("self")}
+                        >
+                          <Text
+                            style={[
+                              styles.segmentText,
+                              activeRentalTab === "self" && styles.segmentTextActive,
+                            ]}
+                          >
+                            Xe tự đạp
+                          </Text>
+                        </TouchableOpacity>
 
-                {/* MAIN SEARCH BOX */}
-                <View style={styles.searchCard}>
-                  <View
-                    style={[
-                      styles.searchInputsGrid,
-                      !isDesktop && { flexDirection: "column", alignItems: "stretch", gap: 10 },
-                    ]}
-                  >
-                    {/* FIELD 1: LOCATION */}
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      style={[
-                        styles.searchField,
-                        !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
-                      ]}
-                      onPress={() => setIsLocationModalOpen(true)}
-                    >
-                      <View style={styles.fieldIcon}>
-                        <Ionicons
-                          name="location"
-                          size={20}
-                          color={colors.primary}
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          style={[
+                            styles.segmentBtn,
+                            activeRentalTab === "electric" && styles.segmentBtnActive,
+                          ]}
+                          onPress={() => setActiveRentalTab("electric")}
+                        >
+                          <Text
+                            style={[
+                              styles.segmentText,
+                              activeRentalTab === "electric" && styles.segmentTextActive,
+                            ]}
+                          >
+                            Xe trợ lực điện
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.searchFieldsStack}>
+                        <View style={styles.searchFieldsSplit}>
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            style={[styles.searchField, { flex: 1 }]}
+                            onPress={() => setIsLocationModalOpen(true)}
+                          >
+                            <Ionicons
+                              name="location-outline"
+                              size={16}
+                              color={colors.textSubtle}
+                            />
+                            <View style={{ flex: 1, marginLeft: 8 }}>
+                              <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
+                              <Text style={styles.fieldValue} numberOfLines={1}>
+                                {selectedStationIndex === -1
+                                  ? "TP. Hồ Chí Minh"
+                                  : currentStationName}
+                              </Text>
+                            </View>
+                            <Ionicons
+                              name="chevron-down"
+                              size={16}
+                              color={colors.textSubtle}
+                            />
+                          </TouchableOpacity>
+
+                          <View style={styles.fieldDividerVertical} />
+
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            style={[styles.searchField, { flex: 1.25 }]}
+                            onPress={() => setIsTimeModalOpen(true)}
+                          >
+                            <Ionicons
+                              name="calendar-outline"
+                              size={16}
+                              color={colors.textSubtle}
+                            />
+                            <View style={{ flex: 1, marginLeft: 8 }}>
+                              <Text style={styles.fieldLabel}>Thời gian thuê</Text>
+                              <Text style={styles.fieldValue} numberOfLines={1}>
+                                {rentalTimeDisplay}
+                              </Text>
+                            </View>
+                            <Ionicons
+                              name="chevron-down"
+                              size={16}
+                              color={colors.textSubtle}
+                            />
+                          </TouchableOpacity>
+                        </View>
+
+                        <Button
+                          title="Tìm xe đạp"
+                          accessibilityLabel="Tìm xe đạp"
+                          icon="search"
+                          size="md"
+                          onPress={() =>
+                            navigation.navigate("ModelsTab", {
+                              category:
+                                activeRentalTab === "electric"
+                                  ? "electric"
+                                  : "self",
+                              selectedType:
+                                activeRentalTab === "electric" ? 6 : undefined,
+                              selectedStation:
+                                selectedStationIndex >= 0 && stations.length > 0
+                                  ? stations[
+                                      selectedStationIndex % stations.length
+                                    ]?.id
+                                  : undefined,
+                            })
+                          }
+                          style={{ marginTop: 12 }}
                         />
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
-                        <Text style={styles.fieldValue} numberOfLines={1}>
-                          {selectedStationIndex === -1 ? "TP. Hồ Chí Minh" : currentStationName}
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-down"
-                        size={18}
-                        color="#64748B"
-                      />
-                    </TouchableOpacity>
-
-                    {isDesktop ? (
-                      <View style={styles.fieldDivider} />
-                    ) : (
-                      <View style={styles.fieldDividerHorizontal} />
-                    )}
-
-                    {/* FIELD 2: TIME */}
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      style={[
-                        styles.searchField,
-                        !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
-                      ]}
-                      onPress={() => setIsTimeModalOpen(true)}
-                    >
-                      <View style={styles.fieldIcon}>
-                        <Ionicons
-                          name="calendar"
-                          size={19}
-                          color={colors.primary}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.fieldLabel}>Thời gian thuê</Text>
-                        <Text style={styles.fieldValue} numberOfLines={1}>
-                          {rentalTimeDisplay}
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-down"
-                        size={16}
-                        color={colors.textSubtle}
-                      />
-                    </TouchableOpacity>
-
-                    {/* SUBMIT BUTTON */}
-                    <View
-                      style={[
-                        styles.searchButtonWrapper,
-                        !isDesktop && { minWidth: "100%", width: "100%", marginTop: 4 },
-                      ]}
-                    >
-                      <Button
-                        title="Tìm xe đạp"
-                        accessibilityLabel="Tìm xe đạp"
-                        icon="search"
-                        size="lg"
-                        onPress={() =>
-                          navigation.navigate("ModelsTab", {
-                            category:
-                              activeRentalTab === "electric"
-                                ? "electric"
-                                : "self",
-                            selectedType:
-                              activeRentalTab === "electric" ? 6 : undefined,
-                            selectedStation:
-                              selectedStationIndex >= 0 && stations.length > 0
-                                ? stations[selectedStationIndex % stations.length]?.id
-                                : undefined,
-                          })
-                        }
-                        style={styles.searchSubmitBtn}
-                      />
                     </View>
                   </View>
                 </View>
+              </ImageBackground>
+            ) : (
+              /* MOBILE / SMALL VIEWPORT STACK IN READING ORDER */
+              <View style={styles.heroMobileStack}>
+                <View style={styles.heroLiveTag}>
+                  <View style={styles.signatureDot} />
+                  <Text style={styles.heroLiveTagText}>
+                    6 trạm tại TP. Hồ Chí Minh
+                  </Text>
+                </View>
+
+                <Text style={styles.heroMobileTitle}>
+                  Thuê xe đạp theo giờ trong thành phố
+                </Text>
+                <Text style={styles.heroMobileSubtitle}>
+                  Một chiếc xe sẵn sàng tại trạm gần bạn, đơn giá cố định từ 15.000 đ/giờ.
+                </Text>
+
+                <View style={styles.searchCard}>
+                  <View style={[styles.segmentedRow, { width: "100%" }]}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={[
+                        styles.segmentBtn,
+                        { flex: 1, alignItems: "center" },
+                        activeRentalTab === "self" && styles.segmentBtnActive,
+                      ]}
+                      onPress={() => setActiveRentalTab("self")}
+                    >
+                      <Text
+                        style={[
+                          styles.segmentText,
+                          activeRentalTab === "self" && styles.segmentTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Xe tự đạp
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={[
+                        styles.segmentBtn,
+                        { flex: 1, alignItems: "center" },
+                        activeRentalTab === "electric" && styles.segmentBtnActive,
+                      ]}
+                      onPress={() => setActiveRentalTab("electric")}
+                    >
+                      <Text
+                        style={[
+                          styles.segmentText,
+                          activeRentalTab === "electric" && styles.segmentTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Trợ lực điện
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.searchFieldMobile}
+                    onPress={() => setIsLocationModalOpen(true)}
+                  >
+                    <Ionicons
+                      name="location-outline"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
+                      <Text style={styles.fieldValue} numberOfLines={1}>
+                        {selectedStationIndex === -1
+                          ? "TP. Hồ Chí Minh"
+                          : currentStationName}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
+                  </TouchableOpacity>
+
+                  <View style={styles.fieldDividerHorizontal} />
+
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.searchFieldMobile}
+                    onPress={() => setIsTimeModalOpen(true)}
+                  >
+                    <Ionicons
+                      name="calendar-outline"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={styles.fieldLabel}>Thời gian thuê</Text>
+                      <Text style={styles.fieldValue} numberOfLines={1}>
+                        {rentalTimeDisplay}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
+                  </TouchableOpacity>
+
+                  <Button
+                    title="Tìm xe đạp"
+                    accessibilityLabel="Tìm xe đạp"
+                    icon="search"
+                    size="md"
+                    onPress={() =>
+                      navigation.navigate("ModelsTab", {
+                        category:
+                          activeRentalTab === "electric" ? "electric" : "self",
+                        selectedType:
+                          activeRentalTab === "electric" ? 6 : undefined,
+                        selectedStation:
+                          selectedStationIndex >= 0 && stations.length > 0
+                            ? stations[selectedStationIndex % stations.length]?.id
+                            : undefined,
+                      })
+                    }
+                    style={{ marginTop: 12 }}
+                  />
+                </View>
+
+                <Image
+                  source={HERO_SCENE}
+                  style={styles.heroMobileImage}
+                  resizeMode="cover"
+                />
               </View>
-            </ImageBackground>
+            )}
           </View>
 
-          {/* AI PROMO BANNER */}
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={() => setIsAiChatOpen(true)}
-            style={styles.aiPromoBanner}
-          >
-            <View style={styles.aiPromoLeft}>
-              <View style={styles.aiPromoIcon}>
-                <Ionicons name="sparkles" size={20} color={colors.white} />
+          {/* METRIC STRIP */}
+          <View style={[styles.metricStrip, !isTablet && styles.metricStripMobile]}>
+            {[
+              { num: "48+", label: "Xe sẵn sàng tại trạm" },
+              { num: "6", label: "Trạm trung tâm TP.HCM" },
+              { num: "100%", label: "Kiểm định định kỳ" },
+              { num: "15.000đ", label: "Mức giá từ mỗi giờ" },
+            ].map((m, idx) => (
+              <View
+                key={idx}
+                style={[
+                  isTablet ? styles.metricItemDesktop : styles.metricItemMobile,
+                  isTablet && idx > 0 && styles.metricItemBorderLeft,
+                ]}
+              >
+                <Text style={styles.metricValue}>{m.num}</Text>
+                <Text style={styles.metricLabel}>{m.label}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* QUIET AI ADVISOR ROW */}
+          <View style={styles.aiAdvisorRow}>
+            <View style={styles.aiAdvisorLeft}>
+              <View style={styles.aiAdvisorIconBox}>
+                <Ionicons
+                  name="chatbubble-ellipses-outline"
+                  size={18}
+                  color={colors.primary}
+                />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.aiPromoTitle}>
-                  Trợ lý AI tư vấn chọn xe thông minh
+                <Text style={styles.aiAdvisorTitle}>
+                  Trợ lý tư vấn chọn xe theo nhu cầu
                 </Text>
-                <Text style={styles.aiPromoDesc}>
-                  Chat trực tiếp với AI để nhận gợi ý mẫu xe tối ưu nhất cho bạn
+                <Text style={styles.aiAdvisorDesc}>
+                  Gợi ý nhanh mẫu xe phù hợp theo quãng đường, mục đích và ngân sách của bạn
                 </Text>
               </View>
             </View>
             <Button
               title="Nhờ AI chọn xe"
+              accessibilityLabel="Nhờ AI chọn xe"
               size="sm"
               variant="secondary"
               onPress={() => setIsAiChatOpen(true)}
-              style={{ marginLeft: 8 }}
+              style={!isTablet ? { marginTop: 12, alignSelf: "flex-start" } : { marginLeft: 16 }}
             />
-          </TouchableOpacity>
+          </View>
 
-          {/* PROMO CAROUSEL WITH REAL IMAGES (MIOTO STYLE) */}
+          {/* FEATURED BIKES SECTION */}
           <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
-              <Text style={styles.sectionSubTitle}>Nhận ngay ưu đãi hấp dẫn cho chuyến vi vu tiếp theo của bạn</Text>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.sectionTitle}>
+                {activeRentalTab === "electric"
+                  ? "Xe trợ lực điện đời mới"
+                  : "Mẫu xe đạp nổi bật"}
+              </Text>
+              <Text style={styles.sectionSubTitle}>
+                Giá niêm yết cố định theo giờ khi đặt xe
+              </Text>
             </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => navigation.navigate("ModelsTab")}
-            >
-              <Text style={styles.seeAllText}>Xem tất cả</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.promoScroll}
-          >
-            {PROMOTIONS.map((promo) => (
-              <TouchableOpacity
-                key={promo.id}
-                activeOpacity={0.9}
-                accessibilityRole="button"
-                onPress={() => navigation.navigate("ModelsTab")}
-                style={styles.promoCardContainer}
-              >
-                <ImageBackground
-                  source={{ uri: promo.bg }}
-                  style={styles.promoCardBg}
-                  imageStyle={{ borderRadius: 20 }}
-                  resizeMode="cover"
-                >
-                  <View style={styles.promoCardOverlay}>
-                    <View style={styles.promoCardBadge}>
-                      <Text style={styles.promoCardBadgeText}>{promo.tag}</Text>
-                    </View>
-                    <Text style={styles.promoCardTitle}>{promo.title}</Text>
-                    <Text style={styles.promoCardDesc}>{promo.desc}</Text>
-
-                    <View style={styles.promoCardFooter}>
-                      <View style={styles.promoCodePill}>
-                        <Ionicons name="copy-outline" size={12} color={colors.primary} />
-                        <Text style={styles.promoCodeText}>{promo.code}</Text>
-                      </View>
-                      <Text style={styles.promoExpiryText}>{promo.expiry}</Text>
-                    </View>
-                  </View>
-                </ImageBackground>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          {/* 4 QUICK STATS */}
-          <View style={[styles.statsRow, !isDesktop && styles.statsRowMobile]}>
-            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-              <Ionicons name="bicycle" size={22} color={colors.primary} />
-              <Text style={styles.statNumber}>48+ Xe</Text>
-              <Text style={styles.statLabel}>Sẵn sàng tại trạm</Text>
-            </Card>
-            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-              <Ionicons name="location" size={22} color={colors.primary} />
-              <Text style={styles.statNumber}>6 Trạm</Text>
-              <Text style={styles.statLabel}>Trung tâm TP.HCM</Text>
-            </Card>
-            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-              <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
-              <Text style={styles.statNumber}>100%</Text>
-              <Text style={styles.statLabel}>Bảo dưỡng định kỳ</Text>
-            </Card>
-            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-              <Ionicons name="leaf" size={22} color={colors.primary} />
-              <Text style={styles.statNumber}>0g CO2</Text>
-              <Text style={styles.statLabel}>Di chuyển xanh</Text>
-            </Card>
-          </View>
-
-          {/* HOW IT WORKS (HƯỚNG DẪN 4 BƯỚC THUÊ XE) */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Quy trình thuê xe đơn giản</Text>
-          </View>
-
-          <View style={styles.stepsContainer}>
-            {[
-              {
-                step: "1",
-                icon: "search-outline",
-                title: "Chọn xe & trạm",
-                desc: "Tìm mẫu xe yêu thích và chọn trạm nhận xe thuận tiện gần bạn nhất.",
-              },
-              {
-                step: "2",
-                icon: "calendar-outline",
-                title: "Kiểm tra & đặt trước",
-                desc: "Chọn giờ thuê, hệ thống kiểm tra lịch tức thì và snapshot cố định giá.",
-              },
-              {
-                step: "3",
-                icon: "bicycle-outline",
-                title: "Nhận xe tại trạm",
-                desc: "Đến trạm trong khung giờ, bấm nhận xe mô phỏng và bắt đầu chuyến đi.",
-              },
-              {
-                step: "4",
-                icon: "checkmark-circle-outline",
-                title: "Trả xe & hoàn tất",
-                desc: "Đưa xe về trạm, bấm trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
-              },
-            ].map((item, idx) => (
-              <Card key={idx} style={styles.stepCard}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepBadgeText}>Bước {item.step}</Text>
-                </View>
-                <View style={styles.stepIconWrap}>
-                  <Ionicons
-                    name={item.icon as any}
-                    size={26}
-                    color={colors.primary}
-                  />
-                </View>
-                <Text style={styles.stepTitle}>{item.title}</Text>
-                <Text style={styles.stepDesc}>{item.desc}</Text>
-              </Card>
-            ))}
-          </View>
-
-          {/* VISUAL CATEGORIES (MIOTO STYLE) */}
-          <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Dòng xe cho thuê theo nhu cầu</Text>
-              <Text style={styles.sectionSubTitle}>Đa dạng lựa chọn từ xe dạo phố, thể thao tốc độ đến xe trợ lực điện cao cấp</Text>
-            </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => navigation.navigate("ModelsTab")}
-            >
-              <Text style={styles.seeAllText}>Tất cả ({types.length || 8} loại)</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* 6 VISUAL CATEGORY PHOTO CARDS */}
-          <View style={styles.categoryGrid}>
-            {BIKE_CATEGORIES.map((cat) => (
-              <TouchableOpacity
-                key={cat.id}
-                activeOpacity={0.88}
-                accessibilityRole="button"
-                onPress={() =>
-                  navigation.navigate("ModelsTab", {
-                    selectedType: cat.typeId,
-                    category: cat.category,
-                  })
-                }
-                style={[
-                  styles.categoryCard,
-                  { width: isDesktop ? "31.8%" : "48.2%" },
-                ]}
-              >
-                <Image
-                  source={{ uri: cat.image }}
-                  style={styles.categoryCardImage}
-                  resizeMode="cover"
-                />
-                <View style={styles.categoryCardContent}>
-                  <View style={styles.categoryCardTag}>
-                    <Text style={styles.categoryCardTagText}>{cat.tag}</Text>
-                  </View>
-                  <Text style={styles.categoryCardTitle}>{cat.name}</Text>
-                  <Text style={styles.categoryCardSub}>{cat.sub}</Text>
-                  <Text style={styles.categoryCardPrice}>{cat.price}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryScroll}
-          >
-            {types.map((type) => (
-              <TouchableOpacity
-                key={type.id}
-                accessibilityRole="button"
-                style={styles.categoryChip}
-                onPress={() =>
-                  navigation.navigate("ModelsTab", {
-                    selectedType: type.id,
-                    category: type.id === 6 ? "electric" : "self",
-                  })
-                }
-              >
-                <Text style={styles.categoryChipText}>
-                  {type.id === 6 ? "Xe trợ lực điện" : type.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          {/* FEATURED BIKES */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
-              {activeRentalTab === "electric"
-                ? "Xe trợ lực điện đời mới"
-                : "Mẫu xe đạp nổi bật"}
-            </Text>
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() =>
@@ -976,7 +873,7 @@ export const HomeScreen: React.FC = () => {
               }
             >
               <Text style={styles.seeAllText}>
-                Xem tất cả ({displayedHomeModels.length} xe)
+                Xem tất cả ({displayedHomeModels.length})
               </Text>
             </TouchableOpacity>
           </View>
@@ -1015,6 +912,130 @@ export const HomeScreen: React.FC = () => {
             ))}
           </View>
 
+          {/* PROMOTIONS (EDITORIAL CARDS — NO OVERLAID BADGES ON DARK IMAGES) */}
+          <View style={styles.sectionHeader}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
+              <Text style={styles.sectionSubTitle}>
+                Mã giảm giá áp dụng trực tiếp khi xác nhận đơn thuê mô phỏng
+              </Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+            >
+              <Text style={styles.seeAllText}>Xem tất cả</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.promoScroll}
+          >
+            {PROMOTIONS.map((promo) => (
+              <TouchableOpacity
+                key={promo.id}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("ModelsTab")}
+                style={styles.promoCard}
+              >
+                <Image
+                  source={{ uri: promo.bg }}
+                  style={styles.promoCardImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.promoCardBody}>
+                  <Text style={styles.promoCardTag}>{promo.tag}</Text>
+                  <Text style={styles.promoCardTitle}>{promo.title}</Text>
+                  <Text style={styles.promoCardDesc} numberOfLines={2}>
+                    {promo.desc}
+                  </Text>
+                  <View style={styles.promoCardFooter}>
+                    <View style={styles.keycapCode}>
+                      <Text style={styles.keycapCodeText}>{promo.code}</Text>
+                    </View>
+                    <Text style={styles.promoExpiryText}>{promo.expiry}</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* BIKE CATEGORIES */}
+          <View style={styles.sectionHeader}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.sectionTitle}>Dòng xe theo nhu cầu</Text>
+              <Text style={styles.sectionSubTitle}>
+                Từ xe dạo phố hằng ngày đến xe thể thao và xe trợ lực điện
+              </Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+            >
+              <Text style={styles.seeAllText}>
+                Tất cả ({types.length || 8})
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.categoryGrid}>
+            {BIKE_CATEGORIES.map((cat) => (
+              <TouchableOpacity
+                key={cat.id}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                onPress={() =>
+                  navigation.navigate("ModelsTab", {
+                    selectedType: cat.typeId,
+                    category: cat.category,
+                  })
+                }
+                style={[
+                  styles.categoryCard,
+                  { width: isTablet ? "31.8%" : "48.2%" },
+                ]}
+              >
+                <Image
+                  source={{ uri: cat.image }}
+                  style={styles.categoryCardImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.categoryCardContent}>
+                  <Text style={styles.categoryCardTitle}>{cat.name}</Text>
+                  <Text style={styles.categoryCardMeta}>{cat.tag}</Text>
+                  <Text style={styles.categoryCardPrice}>{cat.price}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryScroll}
+          >
+            {types.map((type) => (
+              <TouchableOpacity
+                key={type.id}
+                accessibilityRole="button"
+                style={styles.categoryChip}
+                onPress={() =>
+                  navigation.navigate("ModelsTab", {
+                    selectedType: type.id,
+                    category: type.id === 6 ? "electric" : "self",
+                  })
+                }
+              >
+                <Text style={styles.categoryChipText}>
+                  {type.id === 6 ? "Xe trợ lực điện" : type.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
           {/* POPULAR STATIONS */}
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Địa điểm trạm thuận tiện</Text>
@@ -1042,126 +1063,149 @@ export const HomeScreen: React.FC = () => {
             ))}
           </View>
 
-          {/* PARTNER / OWNER & BUSINESS BANNER */}
-          <TouchableOpacity
-            activeOpacity={0.92}
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("Partner")}
-            style={styles.partnerCtaCard}
-          >
-            <View style={styles.partnerCtaContent}>
-              <View style={styles.partnerCtaBadge}>
-                <Ionicons name="briefcase" size={14} color={colors.primary} />
-                <Text style={styles.partnerCtaBadgeText}>Dành cho chủ xe & doanh nghiệp</Text>
-              </View>
-              <Text style={styles.partnerCtaTitle}>
-                Đăng ký cho thuê xe đạp hoặc mở điểm trạm mới
+          {/* HOW IT WORKS (4 MONO NUMBERED STEPS) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Quy trình thuê xe bốn bước</Text>
+              <Text style={styles.sectionSubTitle}>
+                Thao tác trực tiếp trên ứng dụng từ lúc chọn xe đến khi hoàn trả
               </Text>
-              <Text style={styles.partnerCtaDesc}>
-                Bạn có xe đạp nhàn rỗi muốn ký gửi tăng thu nhập 2-5tr/tháng, hay doanh nghiệp có sảnh/mặt bằng muốn nhận chia sẻ 15-25% doanh thu hàng tuần? Lắp đặt trụ khóa QR và bảo hiểm 100% miễn phí.
-              </Text>
-              <View style={styles.partnerCtaBtn}>
-                <Text style={styles.partnerCtaBtnText}>Đăng ký hợp tác ngay</Text>
-                <Ionicons name="arrow-forward" size={15} color={colors.white} style={{ marginLeft: 6 }} />
-              </View>
-            </View>
-          </TouchableOpacity>
-
-          {/* GREEN IMPACT BANNER */}
-          <View style={styles.greenImpactBanner}>
-            <View style={styles.greenImpactContent}>
-              <View style={styles.greenImpactTag}>
-                <Ionicons name="planet" size={16} color={colors.primary} />
-                <Text style={styles.greenImpactTagText}>Vì một đô thị không khói bụi</Text>
-              </View>
-              <Text style={styles.greenImpactHeading}>
-                Mỗi vòng đạp là một hành động bảo vệ môi trường
-              </Text>
-              <Text style={styles.greenImpactDesc}>
-                Đạp xe không chỉ giúp bạn rèn luyện sức khỏe, giảm căng thẳng mà còn góp phần giảm thiểu ùn tắc giao thông và khí thải carbon cho thành phố.
-              </Text>
-              <View style={styles.greenImpactStatsRow}>
-                <View style={styles.greenStatItem}>
-                  <Text style={styles.greenStatNum}>300+</Text>
-                  <Text style={styles.greenStatLabel}>Kcal đốt cháy/giờ</Text>
-                </View>
-                <View style={styles.greenStatItem}>
-                  <Text style={styles.greenStatNum}>0%</Text>
-                  <Text style={styles.greenStatLabel}>Khí thải độc hại</Text>
-                </View>
-                <View style={styles.greenStatItem}>
-                  <Text style={styles.greenStatNum}>80%</Text>
-                  <Text style={styles.greenStatLabel}>Tiết kiệm chi phí</Text>
-                </View>
-              </View>
             </View>
           </View>
 
-          {/* VALUE PROPOSITIONS WITH REAL PHOTOS (MIOTO STYLE) */}
+          <View style={styles.stepsContainer}>
+            {[
+              {
+                step: "01",
+                title: "Chọn xe và trạm",
+                desc: "Tìm mẫu xe phù hợp và chọn trạm nhận xe gần tuyến đường của bạn.",
+              },
+              {
+                step: "02",
+                title: "Kiểm tra và đặt trước",
+                desc: "Chọn khung giờ thuê, hệ thống kiểm tra lịch trống và chốt đơn giá cố định.",
+              },
+              {
+                step: "03",
+                title: "Nhận xe tại trạm",
+                desc: "Đến trạm trong khung giờ, kiểm tra tình trạng xe và mở khóa QR mô phỏng.",
+              },
+              {
+                step: "04",
+                title: "Trả xe và hoàn tất",
+                desc: "Đưa xe về trạm, xác nhận trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
+              },
+            ].map((item, idx) => (
+              <Card
+                key={idx}
+                style={[
+                  styles.stepCard,
+                  { width: isTablet ? "48.8%" : "100%" },
+                ]}
+              >
+                <Text style={styles.stepMonoNum}>{item.step}</Text>
+                <Text style={styles.stepTitle}>{item.title}</Text>
+                <Text style={styles.stepDesc}>{item.desc}</Text>
+              </Card>
+            ))}
+          </View>
+
+          {/* PARTNER CTA */}
+          <View style={styles.partnerSurfaceCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.partnerEyebrow}>
+                Dành cho chủ xe và doanh nghiệp
+              </Text>
+              <Text style={styles.partnerSurfaceTitle}>
+                Đăng ký cho thuê xe đạp hoặc mở điểm trạm mới
+              </Text>
+              <Text style={styles.partnerSurfaceDesc}>
+                Ký gửi xe nhàn rỗi hoặc kết nối mặt bằng quán cà phê, tòa nhà để lắp đặt trụ khóa QR và chia sẻ doanh thu hằng tuần.
+              </Text>
+              <Button
+                title="Đăng ký hợp tác"
+                variant="primary"
+                size="sm"
+                icon="arrow-forward"
+                iconPosition="right"
+                onPress={() => navigation.navigate("Partner")}
+                style={{ alignSelf: "flex-start", marginTop: 14 }}
+              />
+            </View>
+          </View>
+
+          {/* VALUE PROPOSITIONS */}
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Ưu điểm vượt trội của Bike Rental</Text>
-              <Text style={styles.sectionSubTitle}>Trải nghiệm thuê xe đạp công nghệ hiện đại, tiện lợi và an tâm tuyệt đối</Text>
+              <Text style={styles.sectionTitle}>Tiêu chuẩn dịch vụ Bike Rental</Text>
+              <Text style={styles.sectionSubTitle}>
+                Bảo dưỡng định kỳ, khóa QR và biểu phí công khai theo giờ
+              </Text>
             </View>
           </View>
 
           <View style={styles.valuePropsGrid}>
             {[
               {
-                icon: "bicycle",
+                icon: "bicycle-outline",
                 title: "Đa dạng dòng xe đời mới",
-                desc: "Hơn 48+ mẫu xe từ dạo phố, thể thao đường trường đến xe trợ lực điện cao cấp, bảo dưỡng 100% trước mỗi chuyến đi.",
-                image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80",
+                desc: "Hơn 48 mẫu xe từ dạo phố, đường trường đến xe trợ lực điện, kiểm tra kỹ thuật trước mỗi chuyến.",
               },
               {
-                icon: "qr-code",
-                title: "Nhận xe QR chỉ trong 30 giây",
-                desc: "Đặt trước trên ứng dụng, đến trạm quét mã mở khóa thông minh ngay tại dock mà không cần giữ lại CCCD gốc hay cọc tiền mặt.",
-                image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80",
+                icon: "qr-code-outline",
+                title: "Nhận xe bằng mã QR",
+                desc: "Đặt trước trên ứng dụng, mở khóa trực tiếp tại trạm mà không giữ giấy tờ tùy thân.",
               },
               {
-                icon: "pricetags",
-                title: "Giá niêm yết snapshot minh bạch",
-                desc: "Đơn giá cố định từ 15k/h khi đặt xe, không phát sinh phụ phí ẩn, không tăng giá cuối tuần hay giờ cao điểm.",
-                image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80",
+                icon: "pricetag-outline",
+                title: "Đơn giá cố định khi đặt",
+                desc: "Chốt giá snapshot từ 15.000 đ/giờ khi xác nhận đơn, không phát sinh phụ phí ẩn.",
               },
               {
-                icon: "shield-checkmark",
-                title: "Bảo hiểm chuyến đi & Cứu hộ 24/7",
-                desc: "Trang bị sẵn mũ bảo hiểm đạt chuẩn, tích hợp gói bảo hiểm tai nạn và đội ngũ hỗ trợ kỹ thuật lưu động toàn TP.HCM.",
-                image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=400&q=80",
+                icon: "shield-checkmark-outline",
+                title: "Bảo hiểm và hỗ trợ kỹ thuật",
+                desc: "Trang bị nón bảo hiểm tại trạm cùng đội ngũ hỗ trợ kỹ thuật trong khu vực TP.HCM.",
               },
             ].map((vp, idx) => (
-              <Card key={idx} style={styles.valuePropCard}>
-                <View style={styles.valuePropImageWrap}>
-                  <Image
-                    source={{ uri: vp.image }}
-                    style={styles.valuePropImage}
-                    resizeMode="cover"
+              <Card
+                key={idx}
+                style={[
+                  styles.valuePropCard,
+                  { width: isTablet ? "48.8%" : "100%" },
+                ]}
+              >
+                <View style={styles.valuePropIconBox}>
+                  <Ionicons
+                    name={vp.icon as any}
+                    size={18}
+                    color={colors.primary}
                   />
-                  <View style={styles.valuePropIconOverlay}>
-                    <Ionicons name={vp.icon as any} size={20} color={colors.white} />
-                  </View>
                 </View>
-                <View style={{ padding: 14 }}>
-                  <Text style={styles.valuePropTitle}>{vp.title}</Text>
-                  <Text style={styles.valuePropDesc}>{vp.desc}</Text>
-                </View>
+                <Text style={styles.valuePropTitle}>{vp.title}</Text>
+                <Text style={styles.valuePropDesc}>{vp.desc}</Text>
               </Card>
             ))}
           </View>
 
-          {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS WITH REAL PHOTOS) */}
+          {/* CUSTOMER TESTIMONIALS (NO ITALIC) */}
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Khách hàng nói gì về Bike Rental?</Text>
-              <Text style={styles.sectionSubTitle}>Hơn 12.000+ chuyến đi hạnh phúc đã được thực hiện khắp nẻo đường Sài Gòn</Text>
+              <Text style={styles.sectionTitle}>Phản hồi từ người dùng</Text>
+              <Text style={styles.sectionSubTitle}>
+                Trải nghiệm thực tế tại các trạm xe khu vực trung tâm
+              </Text>
             </View>
           </View>
 
           <View style={styles.testimonialsGrid}>
             {TESTIMONIALS.map((item, idx) => (
-              <Card key={idx} style={styles.testimonialCard}>
+              <Card
+                key={idx}
+                style={[
+                  styles.testimonialCard,
+                  { width: isTablet ? "48.8%" : "100%" },
+                ]}
+              >
                 <View style={styles.testimonialHeader}>
                   <Image
                     source={{ uri: item.avatar }}
@@ -1169,29 +1213,26 @@ export const HomeScreen: React.FC = () => {
                   />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.testimonialName}>{item.name}</Text>
-                    <Text style={styles.testimonialStation}>{item.role} · {item.station}</Text>
-                    <View style={styles.bikeRentedBadge}>
-                      <Ionicons name="bicycle" size={11} color={colors.primary} />
-                      <Text style={styles.bikeRentedBadgeText}>Xe đã thuê: {item.bike}</Text>
-                    </View>
+                    <Text style={styles.testimonialStation}>
+                      {item.role} · {item.station}
+                    </Text>
                   </View>
                 </View>
-                <View style={styles.starsRow}>
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Ionicons key={s} name="star" size={14} color="#F59E0B" />
-                  ))}
-                  <Text style={styles.starsScoreText}>5.0 · Rất hài lòng</Text>
-                </View>
-                <Text style={styles.testimonialComment}>"{item.comment}"</Text>
+                <Text style={styles.testimonialComment}>{item.comment}</Text>
+                <Text style={styles.testimonialBikeMeta}>
+                  Đã thuê: {item.bike}
+                </Text>
               </Card>
             ))}
           </View>
 
-          {/* CYCLING ARTICLES & TRAVEL GUIDES (MIOTO BLOG STYLE) */}
+          {/* CYCLING ARTICLES */}
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Cẩm nang vi vu xe đạp Sài Gòn</Text>
-              <Text style={styles.sectionSubTitle}>Khám phá những cung đường đẹp, mẹo đạp xe an toàn và phong cách sống xanh</Text>
+              <Text style={styles.sectionTitle}>Cẩm nang đạp xe TP.HCM</Text>
+              <Text style={styles.sectionSubTitle}>
+                Gợi ý cung đường và lưu ý di chuyển an toàn trong đô thị
+              </Text>
             </View>
             <TouchableOpacity
               accessibilityRole="button"
@@ -1210,7 +1251,7 @@ export const HomeScreen: React.FC = () => {
                 onPress={() => navigation.navigate("ModelsTab")}
                 style={[
                   styles.articleCard,
-                  { width: isDesktop ? "31.8%" : "100%" },
+                  { width: isTablet ? "31.8%" : "100%" },
                 ]}
               >
                 <Image
@@ -1221,7 +1262,9 @@ export const HomeScreen: React.FC = () => {
                 <View style={styles.articleContent}>
                   <View style={styles.articleTagRow}>
                     <Text style={styles.articleTagText}>{article.tag}</Text>
-                    <Text style={styles.articleMetaText}>{article.date} · {article.time}</Text>
+                    <Text style={styles.articleMetaText}>
+                      {article.date} · {article.time}
+                    </Text>
                   </View>
                   <Text style={styles.articleTitle} numberOfLines={2}>
                     {article.title}
@@ -1229,10 +1272,6 @@ export const HomeScreen: React.FC = () => {
                   <Text style={styles.articleDesc} numberOfLines={2}>
                     {article.desc}
                   </Text>
-                  <View style={styles.articleReadMore}>
-                    <Text style={styles.articleReadMoreText}>Khám phá ngay</Text>
-                    <Ionicons name="arrow-forward" size={13} color={colors.primary} />
-                  </View>
                 </View>
               </TouchableOpacity>
             ))}
@@ -1242,7 +1281,9 @@ export const HomeScreen: React.FC = () => {
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
-              <Text style={styles.sectionSubTitle}>Giải đáp mọi thắc mắc về quy trình thuê, biểu phí và hỗ trợ kỹ thuật</Text>
+              <Text style={styles.sectionSubTitle}>
+                Quy trình nhận trả xe, biểu phí và hỗ trợ trên ứng dụng
+              </Text>
             </View>
           </View>
 
@@ -1260,8 +1301,8 @@ export const HomeScreen: React.FC = () => {
                     <Text style={styles.faqQuestionText}>{faq.q}</Text>
                     <Ionicons
                       name={isExpanded ? "chevron-up" : "chevron-down"}
-                      size={18}
-                      color={colors.primary}
+                      size={16}
+                      color={colors.textSubtle}
                     />
                   </View>
                   {isExpanded && (
@@ -1272,100 +1313,34 @@ export const HomeScreen: React.FC = () => {
             })}
           </View>
 
-          {/* MOBILE APP DOWNLOAD SHOWCASE BANNER (MIOTO STYLE) */}
-          <View style={styles.appDownloadBanner}>
-            <View style={styles.appDownloadLeft}>
-              <View style={styles.appDownloadBadge}>
-                <Ionicons name="phone-portrait" size={14} color={colors.primary} />
-                <Text style={styles.appDownloadBadgeText}>Ứng dụng di động 2026</Text>
-              </View>
-              <Text style={styles.appDownloadTitle}>
-                Đặt và mở khóa xe đạp trên ứng dụng Bike Rental
-              </Text>
-              <Text style={styles.appDownloadSubtitle}>
-                Mở khóa xe bằng mã QR chỉ với một chạm, theo dõi trực tiếp quãng đường, lượng calo tiêu thụ và nhận ưu đãi dành riêng cho bạn trên điện thoại.
-              </Text>
-
-              <View style={styles.appDownloadFeatures}>
-                <View style={styles.appFeatureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                  <Text style={styles.appFeatureText}>Quét mã QR nhận xe trong 30 giây</Text>
-                </View>
-                <View style={styles.appFeatureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                  <Text style={styles.appFeatureText}>Đo lường chỉ số sức khỏe & giảm thiểu CO2</Text>
-                </View>
-                <View style={styles.appFeatureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                  <Text style={styles.appFeatureText}>Thanh toán mô phỏng MoMo, VNPay, VietQR tiện lợi</Text>
-                </View>
-              </View>
-
-              <View style={styles.appButtonsRow}>
-                <View style={styles.storeButton}>
-                  <Ionicons name="logo-apple" size={20} color={colors.white} />
-                  <View style={{ marginLeft: 8 }}>
-                    <Text style={styles.storeSubText}>Tải trên</Text>
-                    <Text style={styles.storeMainText}>App Store</Text>
-                  </View>
-                </View>
-
-                <View style={styles.storeButton}>
-                  <Ionicons name="logo-google-playstore" size={18} color={colors.white} />
-                  <View style={{ marginLeft: 8 }}>
-                    <Text style={styles.storeSubText}>Khám phá tại</Text>
-                    <Text style={styles.storeMainText}>Google Play</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-
-            {isDesktop && (
-              <View style={styles.appDownloadRight}>
-                <Image
-                  source={{
-                    uri: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80",
-                  }}
-                  style={styles.appMockupImage}
-                  resizeMode="cover"
-                />
-              </View>
-            )}
-          </View>
-
-          {/* MIOTO-STYLE PARTNER BANNER */}
+          {/* PARTNER VISUAL BANNER */}
           <View style={styles.partnerBannerCard}>
             <ImageBackground
-              source={{ uri: HERO_BG }}
+              source={{ uri: PARTNER_BG }}
               style={styles.partnerBannerBg}
-              imageStyle={{ borderRadius: 20 }}
+              imageStyle={{ borderRadius: radii.panel }}
               resizeMode="cover"
             >
               <View style={styles.partnerBannerOverlay}>
                 <View style={styles.partnerBannerContent}>
-                  <View style={styles.partnerTag}>
-                    <Text style={styles.partnerTagText}>Đối tác điểm trạm & chủ xe</Text>
-                  </View>
+                  <Text style={styles.partnerBannerEyebrow}>
+                    Mạng lưới trạm đối tác
+                  </Text>
                   <Text style={styles.partnerBannerTitle}>
-                    Hợp tác mở điểm trạm & ký gửi xe đạp cùng Bike Rental
+                    Hợp tác mở điểm trạm và ký gửi xe đạp cùng Bike Rental
                   </Text>
                   <Text style={styles.partnerBannerDesc}>
-                    Bike Rental hỗ trợ 100% chi phí lắp đặt trụ khóa thông minh QR và bảo hiểm phương tiện. Tận dụng mặt bằng quán cafe, khách sạn, toà nhà để nhận chia sẻ 15-25% doanh thu hàng tháng.
+                    Hỗ trợ lắp đặt trụ khóa QR và bảo hiểm phương tiện cho quán cà phê, khách sạn và tòa nhà tại TP. Hồ Chí Minh.
                   </Text>
                   <View style={styles.partnerBtnRow}>
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      style={styles.partnerActionBtn}
+                    <Button
+                      title="Đăng ký hợp tác ngay"
+                      variant="primary"
+                      size="sm"
+                      icon="arrow-forward"
+                      iconPosition="right"
                       onPress={() => navigation.navigate("Partner")}
-                    >
-                      <Text style={styles.partnerActionBtnText}>Đăng ký hợp tác ngay</Text>
-                      <Ionicons
-                        name="arrow-forward"
-                        size={16}
-                        color={colors.white}
-                        style={{ marginLeft: 6 }}
-                      />
-                    </TouchableOpacity>
+                    />
                     <Text style={styles.partnerHotlineText}>
                       Hotline: 1900 6868 (07:00 - 22:00)
                     </Text>
@@ -1375,14 +1350,13 @@ export const HomeScreen: React.FC = () => {
             </ImageBackground>
           </View>
 
-          {/* FULL PROFESSIONAL WEBSITE FOOTER (MIOTO STYLE) */}
+          {/* FOOTER */}
           <View style={styles.footerContainer}>
             <View style={styles.footerTop}>
-              {/* COLUMN 1: CORPORATE INFO */}
               <View style={styles.footerBrand}>
                 <View style={styles.footerBrandRow}>
-                  <View style={styles.footerLogoBadge}>
-                    <Ionicons name="bicycle" size={22} color={colors.primary} />
+                  <View style={styles.navLogoMark}>
+                    <Ionicons name="bicycle" size={16} color={colors.primary} />
                   </View>
                   <Text style={styles.footerBrandName}>Bike Rental</Text>
                 </View>
@@ -1390,61 +1364,56 @@ export const HomeScreen: React.FC = () => {
                   Công ty TNHH Dịch vụ Vận tải Xanh Bike Rental Việt Nam
                 </Text>
                 <Text style={styles.footerBrandDesc}>
-                  Nền tảng chia sẻ xe đạp công cộng & xe trợ lực điện thông minh hàng đầu TP. Hồ Chí Minh. Tiên phong giải pháp giao thông xanh, giảm phát thải carbon và nâng cao sức khỏe cộng đồng.
+                  Nền tảng thuê xe đạp theo giờ và xe trợ lực điện tại TP. Hồ Chí Minh.
                 </Text>
                 <Text style={styles.footerDetailText}>
-                  Trụ sở chính: Tòa nhà Green Tower, Đường Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP.HCM
-                </Text>
-                <Text style={styles.footerDetailText}>
-                  Hotline CSKH: <Text style={{ fontWeight: "700", color: colors.primary }}>1900 6868</Text> (07:00 - 22:00)
-                </Text>
-                <Text style={styles.footerDetailText}>
-                  Email hỗ trợ: <Text style={{ fontWeight: "600" }}>hotro@bikerental.vn</Text>
+                  Tòa nhà Green Tower, Đường Tôn Đức Thắng, Quận 1, TP.HCM · 1900 6868 · hotro@bikerental.vn
                 </Text>
               </View>
 
-              {/* COLUMN 2, 3, 4: LINKS & CERTS */}
               <View style={styles.footerLinksGrid}>
                 <View style={styles.footerCol}>
-                  <Text style={styles.footerColTitle}>Dịch vụ & Bảng giá</Text>
-                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Bảng giá thuê xe 2026</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}><Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { category: "electric" })}><Text style={styles.footerLink}>Dòng xe trợ lực điện E-Bike</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { selectedType: 8 })}><Text style={styles.footerLink}>Xe đạp đôi dạo phố</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Gói thuê 4 giờ tiết kiệm</Text></TouchableOpacity>
+                  <Text style={styles.footerColTitle}>Dịch vụ</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}>
+                    <Text style={styles.footerLink}>Bảng giá thuê xe</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}>
+                    <Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate("ModelsTab", { category: "electric" })
+                    }
+                  >
+                    <Text style={styles.footerLink}>Xe trợ lực điện</Text>
+                  </TouchableOpacity>
                 </View>
 
                 <View style={styles.footerCol}>
-                  <Text style={styles.footerColTitle}>Chính sách & Quy định</Text>
-                  <Text style={styles.footerLink}>Quy chế hoạt động ứng dụng</Text>
-                  <Text style={styles.footerLink}>Chính sách bảo mật thông tin</Text>
-                  <Text style={styles.footerLink}>Quy định nhận và trả xe</Text>
-                  <Text style={styles.footerLink}>Biểu phí trả xe trễ hạn</Text>
-                  <Text style={styles.footerLink}>Chính sách giải quyết sự cố</Text>
+                  <Text style={styles.footerColTitle}>Quy định</Text>
+                  <Text style={styles.footerLink}>Quy trình nhận và trả xe</Text>
+                  <Text style={styles.footerLink}>Biểu phí quá giờ</Text>
+                  <Text style={styles.footerLink}>Chính sách bảo mật</Text>
                 </View>
 
                 <View style={styles.footerCol}>
-                  <Text style={styles.footerColTitle}>Đối tác & Tuyển dụng</Text>
-                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Đăng ký cho thuê xe cá nhân</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Doanh nghiệp mở điểm trạm</Text></TouchableOpacity>
-                  <Text style={styles.footerLink}>Cơ hội nghề nghiệp</Text>
-                  <Text style={styles.footerLink}>Đóng góp sáng kiến xanh</Text>
-                  <Text style={styles.footerLink}>Liên hệ hợp tác truyền thông</Text>
+                  <Text style={styles.footerColTitle}>Đối tác</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}>
+                    <Text style={styles.footerLink}>Ký gửi xe cá nhân</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}>
+                    <Text style={styles.footerLink}>Mở điểm trạm doanh nghiệp</Text>
+                  </TouchableOpacity>
                 </View>
 
                 <View style={styles.footerCol}>
-                  <Text style={styles.footerColTitle}>Phương thức thanh toán</Text>
+                  <Text style={styles.footerColTitle}>Thanh toán mô phỏng</Text>
                   <View style={styles.paymentBadgesRow}>
-                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>MoMo</Text></View>
-                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VNPay</Text></View>
-                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VietQR</Text></View>
-                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>Visa</Text></View>
-                  </View>
-
-                  <Text style={[styles.footerColTitle, { marginTop: 14 }]}>Chứng nhận tin cậy</Text>
-                  <View style={styles.ministryBadge}>
-                    <Ionicons name="shield-checkmark" size={14} color="#00A550" />
-                    <Text style={styles.ministryBadgeText}>Đã thông báo Bộ Công Thương</Text>
+                    {["MoMo", "VNPay", "VietQR", "Visa"].map((pm) => (
+                      <View key={pm} style={styles.paymentBadge}>
+                        <Text style={styles.paymentBadgeText}>{pm}</Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
               </View>
@@ -1452,97 +1421,81 @@ export const HomeScreen: React.FC = () => {
 
             <View style={styles.footerDivider} />
 
-            <View style={styles.footerBottom}>
-              <Text style={styles.footerCopyright}>
-                © 2026 Bike Rental Inc. Nền tảng cho thuê xe đạp công cộng và xe trợ lực điện thông minh số 1 TP. Hồ Chí Minh.
-              </Text>
-            </View>
+            <Text style={styles.footerCopyright}>
+              © 2026 Bike Rental · Ứng dụng thuê xe đạp theo giờ tại TP. Hồ Chí Minh
+            </Text>
           </View>
         </Animated.View>
       </ScrollView>
 
-      {/* FLOATING AI CHAT LAUNCHER BUTTON */}
-      {!isAiChatOpen && (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Mở trợ lý AI"
-          style={styles.floatingAiButton}
-          onPress={() => setIsAiChatOpen(true)}
-          activeOpacity={0.88}
-        >
-          <Ionicons name="sparkles" size={18} color={colors.white} />
-          <Text style={styles.floatingAiText}>Trợ lý AI</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* FLOATING AI CHAT BOX WIDGET */}
+      {/* AI CHAT BOX WIDGET (TRIGGERED BY TOP NAV OR BANNER) */}
       <AiChatBox
         isOpen={isAiChatOpen}
         onClose={() => setIsAiChatOpen(false)}
         mode="floating"
       />
 
-      {/* MIOTO-STYLE MODAL 1: TÌM KIẾM ĐỊA ĐIỂM & NHU CẦU */}
+      {/* MODAL 1: LOCATION & PREFERENCES */}
       <Modal
         visible={isLocationModalOpen}
         transparent
         animationType="fade"
         onRequestClose={() => setIsLocationModalOpen(false)}
       >
-        <View style={styles.miotoModalBackdrop}>
-          <View style={styles.miotoSearchModalCard}>
-            {/* HEADER */}
-            <View style={styles.miotoModalHeader}>
-              <Text style={styles.miotoModalTitle}>Tìm kiếm</Text>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Chọn địa điểm và nhu cầu</Text>
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => setIsLocationModalOpen(false)}
-                style={styles.miotoModalCloseBtn}
+                style={styles.modalCloseBtn}
               >
-                <Ionicons name="close" size={20} color="#475569" />
+                <Ionicons name="close" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
-              {/* 1. LOCATION DROPDOWN */}
-              <View style={styles.miotoSectionBlock}>
-                <View style={styles.miotoSectionLabelRow}>
-                  <Ionicons name="location" size={17} color="#0F172A" />
-                  <Text style={styles.miotoSectionLabel}>Địa điểm</Text>
-                </View>
+            <ScrollView style={{ maxHeight: 500 }} showsVerticalScrollIndicator={false}>
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>Địa điểm nhận xe</Text>
                 <TouchableOpacity
-                  style={styles.miotoSelectTrigger}
-                  onPress={() => setIsStationPickerDropdownOpen(!isStationPickerDropdownOpen)}
+                  style={styles.selectTrigger}
+                  onPress={() =>
+                    setIsStationPickerDropdownOpen(!isStationPickerDropdownOpen)
+                  }
                 >
-                  <Text style={styles.miotoSelectTriggerText}>{currentStationName}</Text>
+                  <Text style={styles.selectTriggerText}>
+                    {currentStationName}
+                  </Text>
                   <Ionicons
-                    name={isStationPickerDropdownOpen ? "chevron-up" : "chevron-down"}
-                    size={18}
-                    color="#64748B"
+                    name={
+                      isStationPickerDropdownOpen
+                        ? "chevron-up"
+                        : "chevron-down"
+                    }
+                    size={16}
+                    color={colors.textSubtle}
                   />
                 </TouchableOpacity>
 
                 {isStationPickerDropdownOpen && (
-                  <View style={styles.miotoDropdownList}>
+                  <View style={styles.dropdownList}>
                     <TouchableOpacity
                       style={[
-                        styles.miotoDropdownItem,
-                        selectedStationIndex === -1 && styles.miotoDropdownItemActive,
+                        styles.dropdownItem,
+                        selectedStationIndex === -1 &&
+                          styles.dropdownItemActive,
                       ]}
                       onPress={() => {
                         setSelectedStationIndex(-1);
                         setIsStationPickerDropdownOpen(false);
                       }}
                     >
-                      <Ionicons
-                        name="business"
-                        size={16}
-                        color={selectedStationIndex === -1 ? colors.primary : "#64748B"}
-                      />
                       <Text
                         style={[
-                          styles.miotoDropdownItemText,
-                          selectedStationIndex === -1 && styles.miotoDropdownItemTextActive,
+                          styles.dropdownItemText,
+                          selectedStationIndex === -1 &&
+                            styles.dropdownItemTextActive,
                         ]}
                       >
                         TP. Hồ Chí Minh (Tất cả trạm)
@@ -1553,26 +1506,23 @@ export const HomeScreen: React.FC = () => {
                       <TouchableOpacity
                         key={st.id}
                         style={[
-                          styles.miotoDropdownItem,
-                          selectedStationIndex === idx && styles.miotoDropdownItemActive,
+                          styles.dropdownItem,
+                          selectedStationIndex === idx &&
+                            styles.dropdownItemActive,
                         ]}
                         onPress={() => {
                           setSelectedStationIndex(idx);
                           setIsStationPickerDropdownOpen(false);
                         }}
                       >
-                        <Ionicons
-                          name="location-sharp"
-                          size={16}
-                          color={selectedStationIndex === idx ? colors.primary : "#64748B"}
-                        />
                         <Text
                           style={[
-                            styles.miotoDropdownItemText,
-                            selectedStationIndex === idx && styles.miotoDropdownItemTextActive,
+                            styles.dropdownItemText,
+                            selectedStationIndex === idx &&
+                              styles.dropdownItemTextActive,
                           ]}
                         >
-                          {st.name} ({st.address.includes("Quận 1") ? "Quận 1" : st.address.includes("Quận 4") ? "Quận 4" : st.address.includes("Quận 7") ? "Quận 7" : "Gò Vấp"})
+                          {st.name}
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -1580,52 +1530,31 @@ export const HomeScreen: React.FC = () => {
                 )}
               </View>
 
-              <View style={styles.miotoModalDivider} />
+              <View style={styles.modalDivider} />
 
-              {/* 2. THEO NHU CẦU */}
-              <View style={styles.miotoSectionBlock}>
-                <View style={styles.miotoSectionLabelRow}>
-                  <Ionicons name="bicycle" size={17} color="#0F172A" />
-                  <Text style={styles.miotoSectionLabel}>Theo nhu cầu</Text>
-                </View>
-                <View style={styles.miotoChipsWrap}>
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>Theo nhu cầu</Text>
+                <View style={styles.chipsWrap}>
                   {[
-                    { id: "ghế trẻ em", label: "Ghế trẻ em", isHot: true, icon: "happy-outline" },
-                    { id: "dạo phố", label: "Di chuyển mở rộng", isHot: true, icon: "map-outline" },
-                    { id: "lái mới", label: "Lái mới", icon: "shield-checkmark-outline" },
-                    { id: "công việc", label: "Công việc, đi lại", icon: "briefcase-outline" },
-                    { id: "gia đình", label: "Gia đình", icon: "people-outline" },
-                    { id: "cắm trại", label: "Cắm trại, chở đồ", icon: "bonfire-outline" },
-                    { id: "nhóm bạn", label: "Nhóm bạn", icon: "people-circle-outline" },
-                    { id: "cặp đôi", label: "Tiếp khách, dự tiệc", icon: "wine-outline" },
+                    { id: "ghế trẻ em", label: "Ghế trẻ em" },
+                    { id: "dạo phố", label: "Dạo phố" },
+                    { id: "công việc", label: "Đi làm hằng ngày" },
+                    { id: "cắm trại", label: "Chở đồ, dã ngoại" },
+                    { id: "cặp đôi", label: "Đi hai người" },
                   ].map((chip) => {
                     const isSelected = selectedDemand === chip.id;
                     return (
                       <TouchableOpacity
                         key={chip.id}
-                        style={[
-                          styles.miotoChip,
-                          isSelected && styles.miotoChipActive,
-                        ]}
-                        onPress={() => setSelectedDemand(isSelected ? null : chip.id)}
+                        style={[styles.chip, isSelected && styles.chipActive]}
+                        onPress={() =>
+                          setSelectedDemand(isSelected ? null : chip.id)
+                        }
                       >
-                        {chip.isHot && (
-                          <View style={styles.hotBadge}>
-                            <Text style={styles.hotBadgeText}>HOT</Text>
-                          </View>
-                        )}
-                        {chip.icon && (
-                          <Ionicons
-                            name={chip.icon as any}
-                            size={14}
-                            color={isSelected ? colors.primary : "#64748B"}
-                            style={{ marginRight: 4 }}
-                          />
-                        )}
                         <Text
                           style={[
-                            styles.miotoChipText,
-                            isSelected && styles.miotoChipTextActive,
+                            styles.chipText,
+                            isSelected && styles.chipTextActive,
                           ]}
                         >
                           {chip.label}
@@ -1636,40 +1565,29 @@ export const HomeScreen: React.FC = () => {
                 </View>
               </View>
 
-              <View style={styles.miotoModalDivider} />
+              <View style={styles.modalDivider} />
 
-              {/* 3. THEO XU HƯỚNG */}
-              <View style={styles.miotoSectionBlock}>
-                <View style={styles.miotoSectionLabelRow}>
-                  <Ionicons name="trending-up" size={17} color="#0F172A" />
-                  <Text style={styles.miotoSectionLabel}>Theo xu hướng</Text>
-                </View>
-                <View style={styles.miotoChipsWrap}>
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>Loại truyền động</Text>
+                <View style={styles.chipsWrap}>
                   {[
-                    { id: "xe điện", icon: "flash-outline", label: "Xe điện" },
-                    { id: "xe hybrid", icon: "git-merge-outline", label: "Xe hybrid" },
-                    { id: "xe thể thao", icon: "speedometer-outline", label: "Xe thể thao" },
+                    { id: "xe điện", label: "Xe trợ lực điện" },
+                    { id: "xe hybrid", label: "Xe hybrid" },
+                    { id: "xe thể thao", label: "Xe thể thao" },
                   ].map((chip) => {
                     const isSelected = selectedTrend === chip.id;
                     return (
                       <TouchableOpacity
                         key={chip.id}
-                        style={[
-                          styles.miotoChip,
-                          isSelected && styles.miotoChipActive,
-                        ]}
-                        onPress={() => setSelectedTrend(isSelected ? null : chip.id)}
+                        style={[styles.chip, isSelected && styles.chipActive]}
+                        onPress={() =>
+                          setSelectedTrend(isSelected ? null : chip.id)
+                        }
                       >
-                        <Ionicons
-                          name={chip.icon as any}
-                          size={14}
-                          color={isSelected ? colors.primary : "#64748B"}
-                          style={{ marginRight: 4 }}
-                        />
                         <Text
                           style={[
-                            styles.miotoChipText,
-                            isSelected && styles.miotoChipTextActive,
+                            styles.chipText,
+                            isSelected && styles.chipTextActive,
                           ]}
                         >
                           {chip.label}
@@ -1680,39 +1598,28 @@ export const HomeScreen: React.FC = () => {
                 </View>
               </View>
 
-              <View style={styles.miotoModalDivider} />
+              <View style={styles.modalDivider} />
 
-              {/* 4. THEO NGÂN SÁCH */}
-              <View style={styles.miotoSectionBlock}>
-                <View style={styles.miotoSectionLabelRow}>
-                  <Ionicons name="wallet-outline" size={17} color="#0F172A" />
-                  <Text style={styles.miotoSectionLabel}>Theo ngân sách</Text>
-                </View>
-                <View style={styles.miotoChipsWrap}>
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>Ngân sách</Text>
+                <View style={styles.chipsWrap}>
                   {[
-                    { id: "giá rẻ", label: "Giá rẻ" },
-                    { id: "tiết kiệm", label: "Tiết kiệm" },
+                    { id: "giá rẻ", label: "Dưới 25.000 đ/h" },
+                    { id: "tiết kiệm", label: "Tiết kiệm gói 4h" },
                   ].map((chip) => {
                     const isSelected = selectedBudget === chip.id;
                     return (
                       <TouchableOpacity
                         key={chip.id}
-                        style={[
-                          styles.miotoChip,
-                          isSelected && styles.miotoChipActive,
-                        ]}
-                        onPress={() => setSelectedBudget(isSelected ? null : chip.id)}
+                        style={[styles.chip, isSelected && styles.chipActive]}
+                        onPress={() =>
+                          setSelectedBudget(isSelected ? null : chip.id)
+                        }
                       >
-                        <Ionicons
-                          name="pricetag-outline"
-                          size={13}
-                          color={isSelected ? colors.primary : "#64748B"}
-                          style={{ marginRight: 4 }}
-                        />
                         <Text
                           style={[
-                            styles.miotoChipText,
-                            isSelected && styles.miotoChipTextActive,
+                            styles.chipText,
+                            isSelected && styles.chipTextActive,
                           ]}
                         >
                           {chip.label}
@@ -1724,46 +1631,43 @@ export const HomeScreen: React.FC = () => {
               </View>
             </ScrollView>
 
-            {/* FOOTER ACTIONS */}
-            <View style={styles.miotoModalFooter}>
-              <TouchableOpacity
-                style={styles.miotoSubmitBtn}
+            <View style={styles.modalFooter}>
+              <Button
+                title="Tìm xe"
+                variant="primary"
+                size="sm"
                 onPress={handleApplyLocationSearch}
-              >
-                <Text style={styles.miotoSubmitBtnText}>Tìm xe</Text>
-              </TouchableOpacity>
+              />
             </View>
           </View>
         </View>
       </Modal>
 
-      {/* MIOTO-STYLE MODAL 2: THỜI GIAN THUÊ XE */}
+      {/* MODAL 2: TIME PICKER */}
       <Modal
         visible={isTimeModalOpen}
         transparent
         animationType="fade"
         onRequestClose={() => setIsTimeModalOpen(false)}
       >
-        <View style={styles.miotoModalBackdrop}>
-          <View style={styles.miotoTimeModalCard}>
-            {/* HEADER */}
-            <View style={styles.miotoModalHeader}>
-              <Text style={styles.miotoModalTitle}>Thời gian</Text>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { maxWidth: 660 }]}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Thời gian thuê</Text>
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => setIsTimeModalOpen(false)}
-                style={styles.miotoModalCloseBtn}
+                style={styles.modalCloseBtn}
               >
-                <Ionicons name="close" size={20} color="#475569" />
+                <Ionicons name="close" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
-            {/* TABS: THUÊ NGÀY / THUÊ GIỜ */}
-            <View style={styles.miotoTimeTabsRow}>
+            <View style={styles.timeTabsRow}>
               <TouchableOpacity
                 style={[
-                  styles.miotoTimeTab,
-                  timeRentalMode === "day" && styles.miotoTimeTabActive,
+                  styles.timeTab,
+                  timeRentalMode === "day" && styles.timeTabActive,
                 ]}
                 onPress={() => {
                   setTimeRentalMode("day");
@@ -1772,8 +1676,8 @@ export const HomeScreen: React.FC = () => {
               >
                 <Text
                   style={[
-                    styles.miotoTimeTabText,
-                    timeRentalMode === "day" && styles.miotoTimeTabTextActive,
+                    styles.timeTabText,
+                    timeRentalMode === "day" && styles.timeTabTextActive,
                   ]}
                 >
                   Thuê ngày
@@ -1782,8 +1686,8 @@ export const HomeScreen: React.FC = () => {
 
               <TouchableOpacity
                 style={[
-                  styles.miotoTimeTab,
-                  timeRentalMode === "hour" && styles.miotoTimeTabActive,
+                  styles.timeTab,
+                  timeRentalMode === "hour" && styles.timeTabActive,
                 ]}
                 onPress={() => {
                   setTimeRentalMode("hour");
@@ -1792,8 +1696,8 @@ export const HomeScreen: React.FC = () => {
               >
                 <Text
                   style={[
-                    styles.miotoTimeTabText,
-                    timeRentalMode === "hour" && styles.miotoTimeTabTextActive,
+                    styles.timeTabText,
+                    timeRentalMode === "hour" && styles.timeTabTextActive,
                   ]}
                 >
                   Thuê giờ
@@ -1801,27 +1705,29 @@ export const HomeScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
-              {/* CALENDAR SECTION */}
-              <View style={styles.miotoCalendarWrapper}>
-                {/* MONTH HEADER */}
-                <View style={styles.miotoMonthHeader}>
+            <ScrollView style={{ maxHeight: 500 }} showsVerticalScrollIndicator={false}>
+              <View style={styles.calendarWrapper}>
+                <View style={styles.monthHeader}>
                   <TouchableOpacity
                     style={styles.monthNavBtn}
-                    disabled={!isDesktop && mobileViewMonth === 11}
+                    disabled={!isTablet && mobileViewMonth === 11}
                     onPress={() => {
-                      if (!isDesktop) setMobileViewMonth(11);
+                      if (!isTablet) setMobileViewMonth(11);
                     }}
                   >
                     <Ionicons
                       name="chevron-back"
                       size={16}
-                      color={!isDesktop && mobileViewMonth === 11 ? "#CBD5E1" : "#0F172A"}
+                      color={
+                        !isTablet && mobileViewMonth === 11
+                          ? colors.border
+                          : colors.text
+                      }
                     />
                   </TouchableOpacity>
 
                   <View style={styles.monthHeaderTitlesRow}>
-                    {isDesktop ? (
+                    {isTablet ? (
                       <>
                         <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
                           Tháng 11
@@ -1839,24 +1745,31 @@ export const HomeScreen: React.FC = () => {
 
                   <TouchableOpacity
                     style={styles.monthNavBtn}
-                    disabled={!isDesktop && mobileViewMonth === 12}
+                    disabled={!isTablet && mobileViewMonth === 12}
                     onPress={() => {
-                      if (!isDesktop) setMobileViewMonth(12);
+                      if (!isTablet) setMobileViewMonth(12);
                     }}
                   >
                     <Ionicons
                       name="chevron-forward"
                       size={16}
-                      color={!isDesktop && mobileViewMonth === 12 ? "#CBD5E1" : "#0F172A"}
+                      color={
+                        !isTablet && mobileViewMonth === 12
+                          ? colors.border
+                          : colors.text
+                      }
                     />
                   </TouchableOpacity>
                 </View>
 
-                {/* DUAL CALENDARS */}
-                <View style={[styles.dualCalendarContainer, !isDesktop && styles.singleCalendarContainer]}>
-                  {/* MONTH 1: THÁNG 11 */}
-                  {(isDesktop || mobileViewMonth === 11) && (
-                    <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                <View
+                  style={[
+                    styles.dualCalendarContainer,
+                    !isTablet && { flexDirection: "column" },
+                  ]}
+                >
+                  {(isTablet || mobileViewMonth === 11) && (
+                    <View style={[styles.monthColumn, !isTablet && { width: "100%" }]}>
                       <View style={styles.weekdaysRow}>
                         {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
                           <Text key={`nov-w-${i}`} style={styles.weekdayText}>
@@ -1864,12 +1777,10 @@ export const HomeScreen: React.FC = () => {
                           </Text>
                         ))}
                       </View>
-
                       <View style={styles.datesGrid}>
                         {[null, null, null, null, null, null].map((_, i) => (
                           <View key={`nov-empty-${i}`} style={styles.calendarCell} />
                         ))}
-
                         {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
                           const val = 1100 + day;
                           const startVal = calStartMonth * 100 + calStartDay;
@@ -1877,9 +1788,10 @@ export const HomeScreen: React.FC = () => {
                           const isStart = val === startVal;
                           const isEnd = val === endVal;
                           const isInRange =
-                            timeRentalMode === "day" && val > startVal && val < endVal;
+                            timeRentalMode === "day" &&
+                            val > startVal &&
+                            val < endVal;
                           const isPast = day < 17;
-                          const isHoliday = day === 24;
 
                           return (
                             <TouchableOpacity
@@ -1903,7 +1815,6 @@ export const HomeScreen: React.FC = () => {
                                   style={[
                                     styles.dayNumberText,
                                     isPast && styles.dayNumberPast,
-                                    isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
                                     (isStart || isEnd) && styles.dayNumberActive,
                                   ]}
                                 >
@@ -1917,9 +1828,8 @@ export const HomeScreen: React.FC = () => {
                     </View>
                   )}
 
-                  {/* MONTH 2: THÁNG 12 */}
-                  {(isDesktop || mobileViewMonth === 12) && (
-                    <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                  {(isTablet || mobileViewMonth === 12) && (
+                    <View style={[styles.monthColumn, !isTablet && { width: "100%" }]}>
                       <View style={styles.weekdaysRow}>
                         {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
                           <Text key={`dec-w-${i}`} style={styles.weekdayText}>
@@ -1927,12 +1837,10 @@ export const HomeScreen: React.FC = () => {
                           </Text>
                         ))}
                       </View>
-
                       <View style={styles.datesGrid}>
                         {[null].map((_, i) => (
                           <View key={`dec-empty-${i}`} style={styles.calendarCell} />
                         ))}
-
                         {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
                           const val = 1200 + day;
                           const startVal = calStartMonth * 100 + calStartDay;
@@ -1940,8 +1848,9 @@ export const HomeScreen: React.FC = () => {
                           const isStart = val === startVal;
                           const isEnd = val === endVal;
                           const isInRange =
-                            timeRentalMode === "day" && val > startVal && val < endVal;
-                          const isHoliday = day === 24 || day === 25;
+                            timeRentalMode === "day" &&
+                            val > startVal &&
+                            val < endVal;
 
                           return (
                             <TouchableOpacity
@@ -1963,7 +1872,6 @@ export const HomeScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.dayNumberText,
-                                    isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
                                     (isStart || isEnd) && styles.dayNumberActive,
                                   ]}
                                 >
@@ -1977,18 +1885,10 @@ export const HomeScreen: React.FC = () => {
                     </View>
                   )}
                 </View>
-
-                {/* HOLIDAY NOTES */}
-                <View style={styles.holidayNotesRow}>
-                  <Text style={styles.holidayNoteItem}>• 24/11: Ngày Văn Hóa Việt Nam</Text>
-                  <Text style={styles.holidayNoteItem}>• 24/12: Lễ Giáng sinh</Text>
-                  <Text style={styles.holidayNoteItem}>• 25/12: Lễ Giáng sinh</Text>
-                </View>
               </View>
 
-              {/* TIME DROPDOWNS ROW */}
+              {/* HOUR DROPDOWNS */}
               <View style={styles.timeDropdownsContainer}>
-                {/* PICKUP HOUR */}
                 <View style={styles.timeDropdownBlock}>
                   <Text style={styles.timeDropdownLabel}>Nhận xe</Text>
                   <TouchableOpacity
@@ -1999,7 +1899,11 @@ export const HomeScreen: React.FC = () => {
                     }}
                   >
                     <Text style={styles.timeBoxText}>{pickupHour}</Text>
-                    <Ionicons name="chevron-down" size={16} color="#64748B" />
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
                   </TouchableOpacity>
 
                   {isPickupHourDropdownOpen && (
@@ -2010,18 +1914,12 @@ export const HomeScreen: React.FC = () => {
                         "08:00",
                         "09:00",
                         "10:00",
-                        "11:00",
                         "12:00",
-                        "13:00",
                         "14:00",
-                        "15:00",
                         "16:00",
-                        "17:00",
                         "18:00",
-                        "19:00",
                         "20:00",
                         "21:00",
-                        "22:00",
                       ].map((h) => (
                         <TouchableOpacity
                           key={`p-${h}`}
@@ -2045,12 +1943,14 @@ export const HomeScreen: React.FC = () => {
                   )}
                 </View>
 
-                {/* ARROW */}
-                <View style={styles.timeArrowCircle}>
-                  <Ionicons name="arrow-forward" size={16} color="#94A3B8" />
+                <View style={styles.timeArrowBox}>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={16}
+                    color={colors.textSubtle}
+                  />
                 </View>
 
-                {/* RETURN HOUR */}
                 <View style={styles.timeDropdownBlock}>
                   <Text style={styles.timeDropdownLabel}>Trả xe</Text>
                   <TouchableOpacity
@@ -2061,26 +1961,22 @@ export const HomeScreen: React.FC = () => {
                     }}
                   >
                     <Text style={styles.timeBoxText}>{returnHour}</Text>
-                    <Ionicons name="chevron-down" size={16} color="#64748B" />
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color={colors.textSubtle}
+                    />
                   </TouchableOpacity>
 
                   {isReturnHourDropdownOpen && (
                     <View style={styles.hoursDropdownList}>
                       {[
-                        "06:00",
-                        "07:00",
                         "08:00",
-                        "09:00",
                         "10:00",
-                        "11:00",
                         "12:00",
-                        "13:00",
                         "14:00",
-                        "15:00",
                         "16:00",
-                        "17:00",
                         "18:00",
-                        "19:00",
                         "20:00",
                         "21:00",
                         "22:00",
@@ -2109,25 +2005,23 @@ export const HomeScreen: React.FC = () => {
               </View>
             </ScrollView>
 
-            {/* BOTTOM FOOTER */}
-            <View style={styles.miotoTimeFooter}>
-              <View style={styles.timeSummaryLeft}>
+            <View style={styles.timeFooter}>
+              <View>
                 <Text style={styles.timeSummaryDate}>{getSummaryText()}</Text>
                 <Text style={styles.timeSummaryDuration}>
                   Thời gian thuê:{" "}
-                  <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                  <Text style={{ color: colors.primary, fontWeight: "600" }}>
                     {getDurationText()}
                   </Text>
                 </Text>
               </View>
 
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.miotoTimeContinueBtn}
+              <Button
+                title="Tiếp tục"
+                variant="primary"
+                size="sm"
                 onPress={handleApplyTimeSelection}
-              >
-                <Text style={styles.miotoTimeContinueBtnText}>Tiếp tục</Text>
-              </TouchableOpacity>
+              />
             </View>
           </View>
         </View>
@@ -2137,812 +2031,652 @@ export const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  floatingAiButton: {
-    position: "absolute",
-    bottom: 24,
-    right: 20,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 8,
-    zIndex: 9998,
-    gap: 6,
-  },
-  floatingAiText: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.white,
+  screenRoot: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
   scrollContainer: {
-    paddingBottom: 40,
+    paddingBottom: 48,
   },
   contentWrapper: {
     width: "100%",
   },
+  /* TOP NAV */
   topNav: {
     width: "100%",
+    height: 60,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.07)",
-    marginBottom: 12,
+    borderBottomColor: colors.borderLight,
   },
   navBrand: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-  navLogoIcon: {
+  navLogoMark: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: radii.control,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
   navBrandText: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.text,
   },
   navRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 16,
   },
   navDesktopLinks: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    marginRight: 8,
+    gap: 20,
   },
   navLinkItem: {
     paddingVertical: 6,
-    paddingHorizontal: 8,
   },
   navLinkText: {
     fontSize: 14,
-    fontWeight: "600",
-    color: colors.text,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
   authButtonsRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 12,
   },
   registerNavBtn: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
   },
   registerNavText: {
     fontSize: 14,
-    fontWeight: "700",
-    color: colors.text,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
   loginNavBtn: {
-    paddingVertical: 7,
+    height: 36,
     paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: colors.text,
-    backgroundColor: colors.white,
+    borderRadius: radii.control,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cardBg,
+    alignItems: "center",
+    justifyContent: "center",
   },
   loginNavText: {
-    fontSize: 14,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "600",
     color: colors.text,
   },
   userProfilePill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 10,
     backgroundColor: colors.cardBg,
-    borderRadius: 20,
+    borderRadius: radii.control,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: colors.border,
   },
   userAvatarSm: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 6,
     backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
   userAvatarSmText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.white,
   },
   userGreetingText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "500",
     color: colors.text,
-    maxWidth: 90,
+    maxWidth: 96,
   },
-  heroOuter: {
+  /* HERO SECTION */
+  heroSection: {
     width: "100%",
-    marginBottom: 20,
-    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 24,
+  },
+  heroDesktopScene: {
+    width: "100%",
+    minHeight: 480,
+    borderRadius: radii.panel,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    backgroundColor: colors.background,
   },
-  heroBg: {
-    width: "100%",
-    minHeight: 380,
+  heroSceneImgDesktop: {
+    borderRadius: radii.panel,
   },
-  heroBgImage: {
-    opacity: 0.82,
-    resizeMode: "cover",
-  },
-  heroOverlay: {
+  heroDesktopOverlay: {
     flex: 1,
-    backgroundColor: "rgba(12, 38, 29, 0.45)",
-    paddingHorizontal: 20,
-    paddingTop: 44,
-    paddingBottom: 32,
-    alignItems: "center",
+    paddingHorizontal: 40,
+    paddingVertical: 48,
+    justifyContent: "center",
   },
-  heroTextContainer: {
+  heroLeftColumn: {
+    maxWidth: 520,
+  },
+  heroLiveTag: {
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 28,
-    maxWidth: 780,
+    gap: 8,
+    marginBottom: 12,
+  },
+  signatureDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primaryDot,
+  },
+  heroLiveTagText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
   heroMainTitle: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: colors.white,
-    textAlign: "center",
-    lineHeight: 40,
-    textShadowColor: "rgba(0,0,0,0.35)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    fontSize: 40,
+    fontWeight: "600",
+    color: colors.text,
+    lineHeight: 46,
+    letterSpacing: -0.6,
   },
   heroSubtitle: {
-    fontSize: 15,
-    color: "rgba(255, 255, 255, 0.95)",
-    textAlign: "center",
-    lineHeight: 22,
-    marginTop: 10,
-    maxWidth: 680,
+    fontSize: 16,
+    color: colors.textMuted,
+    lineHeight: 24,
+    marginTop: 12,
+    marginBottom: 24,
+    maxWidth: 460,
   },
-  searchTabsRow: {
-    flexDirection: "row",
-    alignSelf: "flex-start",
-    marginBottom: -1,
-    zIndex: 10,
-    gap: 6,
-    maxWidth: 960,
+  heroMobileStack: {
+    paddingTop: 8,
   },
-  searchTab: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderTopLeftRadius: 14,
-    borderTopRightRadius: 14,
-    gap: 6,
-  },
-  searchTabActive: {
-    backgroundColor: colors.primary,
-  },
-  searchTabText: {
-    fontSize: 13,
-    fontWeight: "700",
+  heroMobileTitle: {
+    fontSize: 28,
+    fontWeight: "600",
     color: colors.text,
+    lineHeight: 34,
+    letterSpacing: -0.4,
   },
-  searchTabTextActive: {
-    color: colors.white,
+  heroMobileSubtitle: {
+    fontSize: 14,
+    color: colors.textMuted,
+    lineHeight: 21,
+    marginTop: 8,
+    marginBottom: 16,
   },
-  searchCard: {
-    backgroundColor: colors.white,
-    borderRadius: 22,
-    padding: 18,
+  heroMobileImage: {
     width: "100%",
-    maxWidth: 960,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 8,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
+    height: 180,
+    borderRadius: radii.card,
+    marginTop: 16,
   },
-  searchInputsGrid: {
+  /* SEARCH CONSOLE */
+  searchCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    shadowColor: "#181816",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  segmentedRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    backgroundColor: colors.surfaceRaised,
+    padding: 4,
+    borderRadius: radii.control,
+    alignSelf: "flex-start",
+    gap: 4,
+    marginBottom: 12,
+  },
+  segmentBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radii.tag,
+  },
+  segmentBtnActive: {
+    backgroundColor: colors.cardBg,
+    shadowColor: "#181816",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  segmentText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.textMuted,
+  },
+  segmentTextActive: {
+    color: colors.text,
+    fontWeight: "600",
+  },
+  searchFieldsStack: {},
+  searchFieldsSplit: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    backgroundColor: colors.background,
+    borderRadius: radii.control,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   searchField: {
-    flex: 1,
-    minWidth: 200,
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 4,
   },
-  fieldIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.primaryLight,
+  searchFieldMobile: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
   },
   fieldLabel: {
-    fontSize: 12,
-    color: colors.textMuted,
+    fontSize: 11,
+    color: colors.textSubtle,
     fontWeight: "500",
   },
   fieldValue: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.text,
     marginTop: 2,
   },
-  fieldDivider: {
+  fieldDividerVertical: {
     width: 1,
-    height: 36,
-    backgroundColor: colors.borderLight,
+    height: 32,
+    backgroundColor: colors.border,
+    marginHorizontal: 12,
   },
   fieldDividerHorizontal: {
-    width: "100%",
     height: 1,
-    backgroundColor: "#EAEFEA",
-    marginVertical: 4,
+    backgroundColor: colors.borderLight,
+    marginVertical: 2,
   },
-  searchButtonWrapper: {
-    minWidth: 150,
-  },
-  searchSubmitBtn: {
-    borderRadius: 12,
-    height: 48,
-  },
-  aiPromoBanner: {
+  /* METRIC STRIP */
+  metricStrip: {
     flexDirection: "row",
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginHorizontal: 16,
+    marginBottom: 20,
+    paddingVertical: 16,
+  },
+  metricStripMobile: {
+    flexWrap: "wrap",
+    paddingVertical: 12,
+  },
+  metricItemDesktop: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  metricItemMobile: {
+    width: "50%",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  metricItemBorderLeft: {
+    borderLeftWidth: 1,
+    borderLeftColor: colors.borderLight,
+  },
+  metricValue: {
+    fontSize: 24,
+    fontWeight: "500",
+    color: colors.text,
+    fontFamily: fonts.mono,
+  },
+  metricLabel: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    marginTop: 4,
+  },
+  /* AI ADVISOR ROW */
+  aiAdvisorRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: colors.white,
-    borderRadius: 18,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
     padding: 16,
     marginHorizontal: 16,
-    marginBottom: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    marginBottom: 32,
   },
-  aiPromoLeft: {
+  aiAdvisorLeft: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
+    minWidth: 240,
   },
-  aiPromoIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.primary,
+  aiAdvisorIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.control,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  aiPromoTitle: {
-    fontSize: 15,
-    fontWeight: "800",
+  aiAdvisorTitle: {
+    fontSize: 14,
+    fontWeight: "600",
     color: colors.text,
   },
-  aiPromoDesc: {
-    fontSize: 12,
+  aiAdvisorDesc: {
+    fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
   },
+  /* SECTION HEADERS */
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-end",
     paddingHorizontal: 16,
-    marginBottom: 14,
-    marginTop: 14,
+    marginBottom: 16,
+    marginTop: 24,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: "600",
     color: colors.text,
+    letterSpacing: -0.2,
   },
   sectionSubTitle: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
-    marginTop: 2,
-    maxWidth: 700,
+    marginTop: 4,
   },
   seeAllText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: colors.primary,
-  },
-  promoScroll: {
-    paddingHorizontal: 16,
-    gap: 12,
-    paddingBottom: 20,
-  },
-  promoCardContainer: {
-    width: 280,
-    height: 180,
-    borderRadius: 20,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  promoCardBg: {
-    width: "100%",
-    height: "100%",
-  },
-  promoCardOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.65)",
-    padding: 16,
-    justifyContent: "space-between",
-  },
-  promoCardBadge: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-  },
-  promoCardBadgeText: {
-    color: colors.white,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  promoCardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.white,
-    marginTop: 4,
-  },
-  promoCardDesc: {
-    fontSize: 12,
-    color: "#E2E8F0",
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  promoCardFooter: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.2)",
-    paddingTop: 8,
-  },
-  promoCodePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.white,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    gap: 4,
-  },
-  promoCodeText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: colors.primary,
-  },
-  promoExpiryText: {
-    fontSize: 10,
-    color: "#CBD5E1",
     fontWeight: "500",
-  },
-  categoryGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    marginBottom: 8,
-  },
-  categoryCard: {
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#EAEFEA",
-    overflow: "hidden",
-    marginBottom: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  categoryCardImage: {
-    width: "100%",
-    height: 110,
-  },
-  categoryCardContent: {
-    padding: 12,
-  },
-  categoryCardTag: {
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    alignSelf: "flex-start",
-    marginBottom: 4,
-  },
-  categoryCardTagText: {
-    color: colors.primary,
-    fontSize: 10,
-    fontWeight: "700",
-  },
-  categoryCardTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  categoryCardSub: {
-    fontSize: 11,
-    color: colors.textSubtle,
-    marginTop: 1,
-  },
-  categoryCardPrice: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.primary,
-    marginTop: 4,
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 16,
-    marginBottom: 20,
-  },
-  statsRowMobile: {
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-  statCard: {
-    flex: 1,
-    alignItems: "center",
-    padding: 14,
-    marginBottom: 0,
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#EAEFEA",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
-  },
-  statCardMobile: {
-    flex: 0,
-    width: "48.2%",
-    marginBottom: 10,
-  },
-  partnerCtaCard: {
-    marginHorizontal: 16,
-    marginBottom: 24,
-    borderRadius: 20,
-    backgroundColor: "#F0FDF4",
-    borderWidth: 1.5,
-    borderColor: "#BBF7D0",
-    padding: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  partnerCtaContent: {},
-  partnerCtaBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colors.white,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-    marginBottom: 10,
-  },
-  partnerCtaBadgeText: {
-    fontSize: 11,
-    fontWeight: "800",
     color: colors.primary,
   },
-  partnerCtaTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.text,
-    lineHeight: 24,
-  },
-  partnerCtaDesc: {
-    fontSize: 13,
-    color: colors.textMuted,
-    lineHeight: 19,
-    marginTop: 6,
-    marginBottom: 14,
-  },
-  partnerCtaBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-  },
-  partnerCtaBtnText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  statNumber: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: colors.text,
-    marginTop: 4,
-  },
-  statLabel: {
-    fontSize: 11,
-    color: colors.textSubtle,
-    marginTop: 2,
-    textAlign: "center",
-  },
-  stepsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    marginBottom: 20,
-  },
-  stepCard: {
-    width: "48.5%",
-    padding: 18,
-    borderRadius: 20,
-    marginBottom: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#EAEFEA",
-  },
-  stepBadge: {
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-    marginBottom: 10,
-  },
-  stepBadgeText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: colors.primary,
-  },
-  stepIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primaryLighter,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  stepTitle: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  stepDesc: {
-    fontSize: 12,
-    color: colors.textMuted,
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  categoryScroll: {
-    paddingHorizontal: 16,
-    gap: 8,
-    paddingBottom: 16,
-  },
-  categoryChip: {
-    backgroundColor: colors.white,
-    borderColor: "#E2E8F0",
-    borderWidth: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  categoryChipText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.text,
-  },
+  /* FEATURED BIKES & STATIONS GRID */
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 16,
     justifyContent: "flex-start",
     paddingHorizontal: 16,
+    marginBottom: 24,
   },
-  greenImpactBanner: {
-    marginHorizontal: 16,
-    marginVertical: 20,
-    borderRadius: 22,
-    backgroundColor: "#E8F7EE",
+  /* PROMOTIONS */
+  promoScroll: {
+    paddingHorizontal: 16,
+    gap: 12,
+    paddingBottom: 24,
+  },
+  promoCard: {
+    width: 260,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: "#C6ECD4",
-    padding: 22,
+    borderColor: colors.border,
+    overflow: "hidden",
   },
-  greenImpactContent: {},
-  greenImpactTag: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.white,
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    marginBottom: 10,
-    gap: 6,
+  promoCardImage: {
+    width: "100%",
+    height: 112,
+    backgroundColor: colors.surfaceRaised,
   },
-  greenImpactTagText: {
-    fontSize: 12,
-    fontWeight: "700",
+  promoCardBody: {
+    padding: 16,
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  promoCardTag: {
+    fontSize: 11,
+    fontWeight: "500",
     color: colors.primary,
+    marginBottom: 4,
   },
-  greenImpactHeading: {
+  promoCardTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  promoCardDesc: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 4,
+    lineHeight: 17,
+  },
+  promoCardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+    paddingTop: 10,
+    marginTop: 12,
+  },
+  keycapCode: {
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.tag,
+  },
+  keycapCodeText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.text,
+    fontFamily: fonts.mono,
+  },
+  promoExpiryText: {
+    fontSize: 11,
+    color: colors.textSubtle,
+  },
+  /* CATEGORIES */
+  categoryGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
+  categoryCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
+    marginBottom: 12,
+  },
+  categoryCardImage: {
+    width: "100%",
+    height: 116,
+    backgroundColor: colors.surfaceRaised,
+  },
+  categoryCardContent: {
+    padding: 14,
+  },
+  categoryCardTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  categoryCardMeta: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    marginTop: 2,
+  },
+  categoryCardPrice: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.primary,
+    marginTop: 6,
+    fontFamily: fonts.mono,
+  },
+  categoryScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
+    paddingBottom: 20,
+  },
+  categoryChip: {
+    backgroundColor: colors.cardBg,
+    borderColor: colors.border,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radii.control,
+  },
+  categoryChipText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.text,
+  },
+  /* STEPS */
+  stepsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 24,
+  },
+  stepCard: {
+    width: "48.8%",
+    padding: 20,
+    marginBottom: 12,
+  },
+  stepMonoNum: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.primary,
+    fontFamily: fonts.mono,
+    marginBottom: 8,
+  },
+  stepTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  stepDesc: {
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  /* PARTNER SURFACE */
+  partnerSurfaceCard: {
+    marginHorizontal: 16,
+    marginBottom: 24,
+    borderRadius: radii.card,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 24,
+  },
+  partnerEyebrow: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.primary,
+    marginBottom: 6,
+  },
+  partnerSurfaceTitle: {
     fontSize: 20,
     fontWeight: "600",
     color: colors.text,
     lineHeight: 26,
   },
-  greenImpactDesc: {
-    fontSize: 13,
+  partnerSurfaceDesc: {
+    fontSize: 14,
     color: colors.textMuted,
     lineHeight: 20,
-    marginTop: 6,
+    marginTop: 8,
+    maxWidth: 640,
   },
-  greenImpactStatsRow: {
-    flexDirection: "row",
-    marginTop: 16,
-    gap: 16,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(0, 165, 80, 0.15)",
-    paddingTop: 14,
-  },
-  greenStatItem: {
-    flex: 1,
-  },
-  greenStatNum: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: colors.primary,
-  },
-  greenStatLabel: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
+  /* VALUE PROPS */
   valuePropsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     paddingHorizontal: 16,
+    marginBottom: 20,
   },
   valuePropCard: {
-    width: "48.5%",
-    padding: 0,
-    overflow: "hidden",
-    marginBottom: 14,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#EAEFEA",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    padding: 20,
+    marginBottom: 12,
   },
-  valuePropImageWrap: {
-    width: "100%",
-    height: 110,
-    backgroundColor: "#E2E8F0",
-    position: "relative",
-  },
-  valuePropImage: {
-    width: "100%",
-    height: "100%",
-  },
-  valuePropIconOverlay: {
-    position: "absolute",
-    bottom: 8,
-    left: 8,
+  valuePropIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
+    borderRadius: radii.control,
+    backgroundColor: colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    marginBottom: 12,
   },
   valuePropTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   valuePropDesc: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
-    lineHeight: 18,
+    lineHeight: 19,
     marginTop: 4,
   },
+  /* TESTIMONIALS */
   testimonialsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
-    gap: 12,
-    marginBottom: 16,
+    marginBottom: 20,
   },
   testimonialCard: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#EAEFEA",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 2,
+    padding: 20,
+    marginBottom: 12,
   },
   testimonialHeader: {
     flexDirection: "row",
     alignItems: "center",
+    marginBottom: 12,
   },
   testimonialAvatarImage: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#E2E8F0",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surfaceRaised,
   },
   testimonialName: {
-    fontSize: 15,
-    fontWeight: "800",
+    fontSize: 14,
+    fontWeight: "600",
     color: colors.text,
   },
   testimonialStation: {
@@ -2950,63 +2684,37 @@ const styles = StyleSheet.create({
     color: colors.textSubtle,
     marginTop: 2,
   },
-  bikeRentedBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    alignSelf: "flex-start",
-    marginTop: 4,
-  },
-  bikeRentedBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: colors.primary,
-  },
-  starsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    marginVertical: 10,
-  },
-  starsScoreText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#D97706",
-    marginLeft: 6,
-  },
   testimonialComment: {
     fontSize: 13,
     color: colors.text,
     lineHeight: 20,
   },
+  testimonialBikeMeta: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    marginTop: 10,
+    fontWeight: "500",
+  },
+  /* ARTICLES */
   articlesGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    marginBottom: 16,
+    marginBottom: 20,
   },
   articleCard: {
-    backgroundColor: colors.white,
-    borderRadius: 20,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
     overflow: "hidden",
-    marginBottom: 14,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    marginBottom: 12,
   },
   articleImage: {
     width: "100%",
     height: 140,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: colors.surfaceRaised,
   },
   articleContent: {
     padding: 16,
@@ -3019,7 +2727,7 @@ const styles = StyleSheet.create({
   },
   articleTagText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "500",
     color: colors.primary,
   },
   articleMetaText: {
@@ -3028,132 +2736,27 @@ const styles = StyleSheet.create({
   },
   articleTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     lineHeight: 21,
   },
   articleDesc: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
     lineHeight: 18,
     marginTop: 6,
   },
-  articleReadMore: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 10,
-    gap: 4,
-  },
-  articleReadMoreText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.primary,
-  },
-  appDownloadBanner: {
-    marginHorizontal: 16,
-    marginVertical: 20,
-    borderRadius: 24,
-    backgroundColor: "#F0FDF4",
-    borderWidth: 1.5,
-    borderColor: "#BBF7D0",
-    padding: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  appDownloadLeft: {
-    flex: 1,
-    maxWidth: 620,
-  },
-  appDownloadRight: {
-    marginLeft: 24,
-    alignItems: "center",
-  },
-  appMockupImage: {
-    width: 220,
-    height: 200,
-    borderRadius: 16,
-  },
-  appDownloadBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colors.white,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-    marginBottom: 10,
-  },
-  appDownloadBadgeText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: colors.primary,
-  },
-  appDownloadTitle: {
-    fontSize: 22,
-    fontWeight: "600",
-    color: colors.text,
-    lineHeight: 30,
-  },
-  appDownloadSubtitle: {
-    fontSize: 13,
-    color: colors.textMuted,
-    lineHeight: 20,
-    marginTop: 8,
-    marginBottom: 14,
-  },
-  appDownloadFeatures: {
-    gap: 8,
-    marginBottom: 18,
-  },
-  appFeatureItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  appFeatureText: {
-    fontSize: 13,
-    color: colors.text,
-    fontWeight: "600",
-  },
-  appButtonsRow: {
-    flexDirection: "row",
-    gap: 12,
-    flexWrap: "wrap",
-  },
-  storeButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#0F172A",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-  },
-  storeSubText: {
-    fontSize: 10,
-    color: "#94A3B8",
-  },
-  storeMainText: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.white,
-  },
+  /* FAQ */
   faqContainer: {
     paddingHorizontal: 16,
-    gap: 10,
-    marginBottom: 24,
+    gap: 8,
+    marginBottom: 28,
   },
   faqCard: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
     padding: 16,
   },
   faqQuestionRow: {
@@ -3163,70 +2766,112 @@ const styles = StyleSheet.create({
   },
   faqQuestionText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     flex: 1,
-    paddingRight: 10,
+    paddingRight: 12,
   },
   faqAnswerText: {
     fontSize: 13,
     color: colors.textMuted,
-    marginTop: 10,
+    marginTop: 12,
     lineHeight: 20,
     borderTopWidth: 1,
     borderTopColor: colors.borderLight,
-    paddingTop: 10,
+    paddingTop: 12,
   },
-  footerContainer: {
-    marginTop: 20,
+  /* PARTNER VISUAL BANNER */
+  partnerBannerCard: {
     marginHorizontal: 16,
-    backgroundColor: colors.white,
-    borderRadius: 24,
+    marginBottom: 28,
+    borderRadius: radii.panel,
+    overflow: "hidden",
+  },
+  partnerBannerBg: {
+    minHeight: 240,
+    justifyContent: "center",
+  },
+  partnerBannerOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(24, 24, 22, 0.72)",
+    justifyContent: "center",
+    padding: 28,
+    borderRadius: radii.panel,
+  },
+  partnerBannerContent: {
+    maxWidth: 600,
+  },
+  partnerBannerEyebrow: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#A7F3D0",
+    marginBottom: 8,
+  },
+  partnerBannerTitle: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: "600",
+    lineHeight: 28,
+  },
+  partnerBannerDesc: {
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 8,
+    marginBottom: 16,
+  },
+  partnerBtnRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 16,
+  },
+  partnerHotlineText: {
+    color: "rgba(255,255,255,0.75)",
+    fontSize: 13,
+    fontFamily: fonts.mono,
+  },
+  /* FOOTER */
+  footerContainer: {
+    marginHorizontal: 16,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.panel,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: colors.border,
     padding: 24,
   },
   footerTop: {
-    gap: 20,
+    gap: 24,
   },
   footerBrand: {
-    maxWidth: 500,
+    maxWidth: 520,
   },
   footerBrandRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     marginBottom: 8,
   },
-  footerLogoBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   footerBrandName: {
-    fontSize: 20,
+    fontSize: 17,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.text,
   },
   footerLegalName: {
-    fontSize: 12,
-    fontWeight: "800",
+    fontSize: 13,
+    fontWeight: "500",
     color: colors.text,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   footerBrandDesc: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
     lineHeight: 19,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   footerDetailText: {
     fontSize: 12,
     color: colors.textSubtle,
-    marginBottom: 4,
     lineHeight: 18,
   },
   footerLinksGrid: {
@@ -3240,12 +2885,12 @@ const styles = StyleSheet.create({
   },
   footerColTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 8,
   },
   footerLink: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
     marginBottom: 6,
   },
@@ -3256,345 +2901,197 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   paymentBadge: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.surfaceRaised,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: radii.tag,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
   },
   paymentBadgeText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#334155",
-  },
-  ministryBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#ECFDF5",
-    borderWidth: 1,
-    borderColor: "#A7F3D0",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    alignSelf: "flex-start",
-    marginTop: 6,
-  },
-  ministryBadgeText: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: "#065F46",
+    fontWeight: "500",
+    color: colors.text,
+    fontFamily: fonts.mono,
   },
   footerDivider: {
     height: 1,
-    backgroundColor: "#EAEFEA",
-    marginVertical: 18,
-  },
-  footerBottom: {
-    alignItems: "center",
+    backgroundColor: colors.borderLight,
+    marginVertical: 20,
   },
   footerCopyright: {
     fontSize: 12,
     color: colors.textSubtle,
-    textAlign: "center",
-    lineHeight: 18,
   },
-  partnerBannerCard: {
-    marginHorizontal: 16,
-    marginVertical: 24,
-    borderRadius: 20,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  partnerBannerBg: {
-    minHeight: 280,
-    justifyContent: "center",
-  },
-  partnerBannerOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(15, 23, 42, 0.72)",
-    justifyContent: "center",
-    padding: 24,
-    borderRadius: 20,
-  },
-  partnerBannerContent: {
-    maxWidth: 620,
-  },
-  partnerTag: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-    marginBottom: 10,
-  },
-  partnerTagText: {
-    color: colors.white,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  partnerBannerTitle: {
-    color: colors.white,
-    fontSize: 22,
-    fontWeight: "600",
-    lineHeight: 30,
-  },
-  partnerBannerDesc: {
-    color: "#E2E8F0",
-    fontSize: 13,
-    lineHeight: 20,
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  partnerBtnRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 14,
-  },
-  partnerActionBtn: {
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  partnerActionBtnText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  partnerHotlineText: {
-    color: "#94A3B8",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  /* MIOTO SEARCH & TIME MODALS STYLES */
-  miotoModalBackdrop: {
+  /* MODALS */
+  modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.65)",
+    backgroundColor: "rgba(24, 24, 22, 0.55)",
     justifyContent: "center",
     alignItems: "center",
     padding: 16,
   },
-  miotoSearchModalCard: {
+  modalCard: {
     width: "100%",
-    maxWidth: 620,
-    backgroundColor: colors.white,
-    borderRadius: 24,
+    maxWidth: 560,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.panel,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
+    shadowColor: "#181816",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 8,
   },
-  miotoTimeModalCard: {
-    width: "100%",
-    maxWidth: 680,
-    backgroundColor: colors.white,
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  miotoModalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-    marginBottom: 16,
-  },
-  miotoModalTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#0F172A",
-  },
-  miotoModalCloseBtn: {
-    position: "absolute",
-    right: 0,
-    top: -2,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  miotoSectionBlock: {
-    marginBottom: 16,
-  },
-  miotoSectionLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 10,
-  },
-  miotoSectionLabel: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#0F172A",
-  },
-  miotoSelectTrigger: {
+  modalHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderLight,
+    marginBottom: 16,
   },
-  miotoSelectTriggerText: {
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.control,
+    backgroundColor: colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalSection: {
+    marginBottom: 12,
+  },
+  modalSectionLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.text,
+    marginBottom: 8,
+  },
+  selectTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    paddingHorizontal: 14,
+    height: 44,
+  },
+  selectTriggerText: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "500",
+    color: colors.text,
   },
-  miotoDropdownList: {
-    backgroundColor: colors.white,
+  dropdownList: {
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.control,
     marginTop: 6,
     overflow: "hidden",
   },
-  miotoDropdownItem: {
-    flexDirection: "row",
-    alignItems: "center",
+  dropdownItem: {
     paddingHorizontal: 14,
-    paddingVertical: 11,
-    gap: 10,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: colors.borderLight,
   },
-  miotoDropdownItemActive: {
-    backgroundColor: "#F0FDF4",
+  dropdownItemActive: {
+    backgroundColor: colors.primaryLighter,
   },
-  miotoDropdownItemText: {
+  dropdownItemText: {
     fontSize: 13,
-    color: "#334155",
+    color: colors.textMuted,
+    fontWeight: "500",
+  },
+  dropdownItemTextActive: {
+    color: colors.primary,
     fontWeight: "600",
   },
-  miotoDropdownItemTextActive: {
-    color: colors.primary,
-    fontWeight: "800",
-  },
-  miotoModalDivider: {
+  modalDivider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.borderLight,
     marginVertical: 12,
   },
-  miotoChipsWrap: {
+  chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
   },
-  miotoChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.white,
+  chip: {
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 20,
-    paddingHorizontal: 14,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  miotoChipActive: {
+  chipActive: {
     borderColor: colors.primary,
-    backgroundColor: "#F0FDF4",
+    backgroundColor: colors.primaryLighter,
   },
-  hotBadge: {
-    backgroundColor: "#EF4444",
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 6,
-    marginRight: 6,
+  chipText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
-  hotBadgeText: {
-    color: colors.white,
-    fontSize: 9,
-    fontWeight: "700",
-  },
-  miotoChipText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#475569",
-  },
-  miotoChipTextActive: {
+  chipTextActive: {
     color: colors.primary,
-    fontWeight: "800",
+    fontWeight: "600",
   },
-  miotoModalFooter: {
+  modalFooter: {
     flexDirection: "row",
     justifyContent: "flex-end",
     marginTop: 16,
-    paddingTop: 14,
+    paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: colors.borderLight,
   },
-  miotoSubmitBtn: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  miotoSubmitBtnText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  /* TIME MODAL TABS */
-  miotoTimeTabsRow: {
+  /* TIME MODAL */
+  timeTabsRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: colors.borderLight,
     marginBottom: 16,
   },
-  miotoTimeTab: {
+  timeTab: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 10,
     alignItems: "center",
     borderBottomWidth: 2,
     borderBottomColor: "transparent",
   },
-  miotoTimeTabActive: {
+  timeTabActive: {
     borderBottomColor: colors.primary,
   },
-  miotoTimeTabText: {
+  timeTabText: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#64748B",
+    color: colors.textSubtle,
   },
-  miotoTimeTabTextActive: {
+  timeTabTextActive: {
     color: colors.primary,
     fontWeight: "600",
   },
-  /* CALENDAR */
-  miotoCalendarWrapper: {
-    backgroundColor: "#FAFAFA",
-    borderRadius: 16,
+  calendarWrapper: {
+    backgroundColor: colors.background,
+    borderRadius: radii.card,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: colors.borderLight,
     marginBottom: 16,
   },
-  miotoMonthHeader: {
+  monthHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -3603,17 +3100,17 @@ const styles = StyleSheet.create({
   monthNavBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.white,
+    borderRadius: radii.control,
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
   monthTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: colors.text,
   },
   monthHeaderTitlesRow: {
     flex: 1,
@@ -3627,9 +3124,6 @@ const styles = StyleSheet.create({
     gap: 20,
     justifyContent: "space-between",
   },
-  singleCalendarContainer: {
-    flexDirection: "column",
-  },
   monthColumn: {
     flex: 1,
   },
@@ -3642,8 +3136,8 @@ const styles = StyleSheet.create({
     width: "14%",
     textAlign: "center",
     fontSize: 11,
-    fontWeight: "700",
-    color: "#94A3B8",
+    fontWeight: "500",
+    color: colors.textSubtle,
   },
   datesGrid: {
     flexDirection: "row",
@@ -3652,7 +3146,7 @@ const styles = StyleSheet.create({
   },
   calendarCell: {
     width: "14.28%",
-    height: 38,
+    height: 36,
     alignItems: "center",
     justifyContent: "center",
     marginVertical: 1,
@@ -3662,18 +3156,18 @@ const styles = StyleSheet.create({
   },
   cellStart: {
     backgroundColor: colors.primaryLight,
-    borderTopLeftRadius: 16,
-    borderBottomLeftRadius: 16,
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   cellEnd: {
     backgroundColor: colors.primaryLight,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
   },
   dayCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3683,34 +3177,16 @@ const styles = StyleSheet.create({
   dayNumberText: {
     fontSize: 13,
     fontWeight: "500",
-    color: "#0F172A",
+    color: colors.text,
+    fontFamily: fonts.mono,
   },
   dayNumberPast: {
-    color: "#CBD5E1",
-  },
-  dayNumberHoliday: {
-    color: "#EA580C",
-    fontWeight: "600",
+    color: colors.border,
   },
   dayNumberActive: {
     color: colors.white,
     fontWeight: "600",
   },
-  holidayNotesRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    marginTop: 12,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-  },
-  holidayNoteItem: {
-    fontSize: 11,
-    color: "#EA580C",
-    fontWeight: "600",
-  },
-  /* TIME DROPDOWNS */
   timeDropdownsContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -3723,97 +3199,80 @@ const styles = StyleSheet.create({
   },
   timeDropdownLabel: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "500",
+    color: colors.textMuted,
     marginBottom: 6,
   },
   timeBox: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.control,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    height: 44,
   },
   timeBoxText: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: colors.text,
+    fontFamily: fonts.mono,
   },
-  timeArrowCircle: {
+  timeArrowBox: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
-    marginHorizontal: 12,
-    marginTop: 18,
+    marginHorizontal: 8,
+    marginTop: 20,
   },
   hoursDropdownList: {
     position: "absolute",
-    top: 64,
+    top: 68,
     left: 0,
     right: 0,
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.control,
     zIndex: 99,
     maxHeight: 160,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 8,
   },
   hourItem: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: colors.borderLight,
   },
   hourItemText: {
     fontSize: 13,
-    color: "#334155",
-    fontWeight: "600",
+    color: colors.textMuted,
+    fontWeight: "500",
+    fontFamily: fonts.mono,
   },
   hourItemTextActive: {
     color: colors.primary,
-    fontWeight: "800",
+    fontWeight: "600",
   },
-  /* TIME FOOTER */
-  miotoTimeFooter: {
+  timeFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: colors.borderLight,
   },
-  timeSummaryLeft: {},
   timeSummaryDate: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: colors.text,
+    fontFamily: fonts.mono,
   },
   timeSummaryDuration: {
     fontSize: 12,
-    color: "#64748B",
+    color: colors.textMuted,
     marginTop: 2,
-  },
-  miotoTimeContinueBtn: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  miotoTimeContinueBtnText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: "600",
   },
 });

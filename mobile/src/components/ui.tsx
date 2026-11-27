@@ -13,7 +13,7 @@ import {
   Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../theme/config";
+import { colors, radii, fonts } from "../theme/config";
 import { formatVND, getImageUrl } from "../utils/format";
 import { BikeModel, RentalStatus, Station } from "../types";
 
@@ -47,30 +47,33 @@ export const Button: React.FC<ButtonProps> = ({
   testID,
 }) => {
   const getBackgroundColor = (pressed: boolean) => {
-    if (disabled) return colors.border;
+    if (disabled) return colors.surfaceSunken;
     if (variant === "primary") return pressed ? colors.primaryHover : colors.primary;
-    if (variant === "secondary") return pressed ? colors.primaryLight : colors.primaryLighter;
-    if (variant === "danger") return pressed ? "#882320" : colors.error;
-    if (variant === "outline" || variant === "ghost") return "transparent";
+    if (variant === "secondary") return pressed ? colors.surfaceSunken : colors.surfaceRaised;
+    if (variant === "danger") return pressed ? "#991B1B" : colors.error;
+    if (variant === "outline" || variant === "ghost") {
+      return pressed ? colors.surfaceRaised : "transparent";
+    }
     return colors.primary;
   };
 
   const getTextColor = () => {
     if (disabled) return colors.textSubtle;
     if (variant === "primary" || variant === "danger") return colors.white;
-    if (variant === "secondary" || variant === "outline" || variant === "ghost") return colors.primary;
+    if (variant === "secondary" || variant === "outline") return colors.text;
+    if (variant === "ghost") return colors.primary;
     return colors.white;
   };
 
   const getBorderColor = () => {
-    if (disabled) return colors.border;
-    if (variant === "outline") return colors.primary;
+    if (disabled) return "transparent";
+    if (variant === "outline" || variant === "secondary") return colors.border;
     return "transparent";
   };
 
-  const minHeight = size === "sm" ? 38 : size === "lg" ? 54 : 48;
-  const paddingHorizontal = size === "sm" ? 14 : size === "lg" ? 24 : 18;
-  const fontSize = size === "sm" ? 14 : size === "lg" ? 17 : 15;
+  const minHeight = size === "sm" ? 36 : size === "lg" ? 48 : 44;
+  const paddingHorizontal = size === "sm" ? 16 : size === "lg" ? 20 : 16;
+  const fontSize = size === "sm" ? 13 : size === "lg" ? 15 : 14;
 
   return (
     <Pressable
@@ -87,9 +90,9 @@ export const Button: React.FC<ButtonProps> = ({
           paddingHorizontal,
           backgroundColor: getBackgroundColor(pressed),
           borderColor: getBorderColor(),
-          borderWidth: variant === "outline" ? 1.5 : 0,
-          transform: [{ scale: pressed && !disabled && !loading ? 0.985 : 1 }],
-          opacity: disabled ? 0.7 : 1,
+          borderWidth: variant === "outline" || variant === "secondary" ? 1 : 0,
+          transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],
+          opacity: disabled ? 0.65 : 1,
         },
         style,
       ]}
@@ -101,7 +104,7 @@ export const Button: React.FC<ButtonProps> = ({
           {icon && iconPosition === "left" && (
             <Ionicons
               name={icon}
-              size={fontSize + 2}
+              size={16}
               color={getTextColor()}
               style={{ marginRight: 8 }}
             />
@@ -118,7 +121,7 @@ export const Button: React.FC<ButtonProps> = ({
           {icon && iconPosition === "right" && (
             <Ionicons
               name={icon}
-              size={fontSize + 2}
+              size={16}
               color={getTextColor()}
               style={{ marginLeft: 8 }}
             />
@@ -193,8 +196,8 @@ export const Input: React.FC<InputProps> = ({
           styles.textInput,
           {
             borderColor: error ? colors.error : colors.border,
-            minHeight: multiline ? 80 : 48,
-            backgroundColor: editable ? colors.white : colors.borderLight,
+            minHeight: multiline ? 80 : 44,
+            backgroundColor: editable ? colors.white : colors.surfaceRaised,
           },
           inputStyle as any,
         ]}
@@ -228,7 +231,7 @@ export const Badge: React.FC<{
   color?: string;
   bg?: string;
   size?: "sm" | "md";
-}> = ({ label, color = colors.primary, bg = colors.primaryLight, size = "md" }) => {
+}> = ({ label, color = colors.textMuted, bg = colors.surfaceRaised, size = "md" }) => {
   return (
     <View
       style={[
@@ -269,7 +272,7 @@ export const StatusBadge: React.FC<{ status: RentalStatus | string }> = ({
     color = colors.primary;
   } else if (status === "CANCELLED") {
     label = "Đã hủy";
-    bg = "#F3F4F6";
+    bg = colors.surfaceRaised;
     color = colors.textSubtle;
   }
 
@@ -290,7 +293,6 @@ export const BikeCard: React.FC<{
         ? Math.min(...model.bikes.map((b) => b.price_per_hour))
         : 20000;
 
-  const originalPrice = Math.round(minPrice * 1.2);
   const package4hPrice = Math.round(minPrice * 4 * 0.85);
 
   const imagePath =
@@ -320,20 +322,30 @@ export const BikeCard: React.FC<{
   const activeBikesCount =
     model.bikes?.filter((b) => b.status === "ACTIVE").length || 2;
 
-  // Domain-specific feature tag — Ionicon names, no emoji
   let featureTagIcon: keyof typeof Ionicons.glyphMap = "basket-outline";
   let featureTagLabel = "Có giỏ xe";
-  if (isElectric) { featureTagIcon = "flash-outline"; featureTagLabel = "Pin 40–60 km"; }
-  else if (isFolding) { featureTagIcon = "resize-outline"; featureTagLabel = "Gấp gọn"; }
-  else if (isTandem) { featureTagIcon = "people-outline"; featureTagLabel = "2 người lái"; }
-  else if (isKids) { featureTagIcon = "shield-checkmark-outline"; featureTagLabel = "Bánh phụ an toàn"; }
-  else if (model.type_id === 2 || model.type_id === 3) { featureTagIcon = "settings-outline"; featureTagLabel = "Đề Shimano"; }
+  if (isElectric) {
+    featureTagIcon = "flash-outline";
+    featureTagLabel = "Pin 40–60 km";
+  } else if (isFolding) {
+    featureTagIcon = "resize-outline";
+    featureTagLabel = "Gấp gọn";
+  } else if (isTandem) {
+    featureTagIcon = "people-outline";
+    featureTagLabel = "2 người lái";
+  } else if (isKids) {
+    featureTagIcon = "shield-checkmark-outline";
+    featureTagLabel = "Bánh phụ an toàn";
+  } else if (model.type_id === 2 || model.type_id === 3) {
+    featureTagIcon = "settings-outline";
+    featureTagLabel = "Bộ đề Shimano";
+  }
 
   const tripCount = 20 + ((model.id * 7) % 35);
 
   return (
     <Card style={[styles.bikeCard, style]}>
-      {/* IMAGE CONTAINER WITH MIOTO STYLE OVERLAYS */}
+      {/* CLEAN PHOTO CANVAS — NO CLUTTERED OVERLAY PILLS */}
       <View style={styles.bikeImageWrapper}>
         <Image
           source={{ uri: getImageUrl(imagePath, true) }}
@@ -341,25 +353,6 @@ export const BikeCard: React.FC<{
           resizeMode="contain"
         />
 
-        {/* TOP-LEFT TYPE BADGE */}
-        <View
-          style={[
-            styles.typeTag,
-            isElectric ? styles.typeTagElectric : styles.typeTagManual,
-          ]}
-        >
-          <Ionicons
-            name={isElectric ? "flash" : "bicycle"}
-            size={11}
-            color={colors.white}
-            style={{ marginRight: 3 }}
-          />
-          <Text style={styles.typeTagText}>
-            {isElectric ? "Xe trợ lực điện" : model.type?.name || "Xe tự đạp"}
-          </Text>
-        </View>
-
-        {/* TOP-RIGHT FAVORITE BUTTON */}
         {onToggleFavorite && (
           <TouchableOpacity
             accessibilityRole="button"
@@ -369,36 +362,25 @@ export const BikeCard: React.FC<{
           >
             <Ionicons
               name={isFavorite ? "heart" : "heart-outline"}
-              size={18}
-              color={isFavorite ? colors.error : "#4A5568"}
+              size={16}
+              color={isFavorite ? colors.error : colors.textMuted}
             />
           </TouchableOpacity>
         )}
-
-        {/* BOTTOM-LEFT STATION READY BADGE */}
-        <View style={styles.readyBadge}>
-          <Ionicons name="shield-checkmark" size={10} color="#008E44" />
-          <Text style={styles.readyBadgeText}>Sẵn sàng tại trạm</Text>
-        </View>
-
-        {/* BOTTOM-RIGHT PROMO PILL */}
-        <View style={styles.promoTag}>
-          <Text style={styles.promoTagText}>Giảm 15% · Chuyến đầu</Text>
-        </View>
       </View>
 
       {/* BIKE DETAILS BODY */}
       <View style={styles.bikeInfo}>
         <View style={styles.bikeTopBlock}>
-          {/* SPEC & FEATURE TAGS ROW */}
+          {/* QUIET META ROW: TYPE + FEATURE */}
           <View style={styles.featureTagsRow}>
-            <View style={styles.featureTagGreen}>
-              <Ionicons name="checkmark-circle" size={12} color="#00A550" />
-              <Text style={styles.featureTagGreenText}>Miễn cọc tiền mặt</Text>
-            </View>
-            <View style={styles.featureTagMuted}>
-              <Ionicons name={featureTagIcon} size={11} color="#475569" style={{ marginRight: 3 }} />
-              <Text style={styles.featureTagMutedText}>{featureTagLabel}</Text>
+            <Text style={styles.bikeTypeMeta}>
+              {isElectric ? "Xe trợ lực điện" : model.type?.name || "Xe tự đạp"}
+            </Text>
+            <Text style={styles.metaDotSep}>·</Text>
+            <View style={styles.featureInline}>
+              <Ionicons name={featureTagIcon} size={13} color={colors.textSubtle} />
+              <Text style={styles.featureInlineText}>{featureTagLabel}</Text>
             </View>
           </View>
 
@@ -407,36 +389,31 @@ export const BikeCard: React.FC<{
             {model.name}
           </Text>
 
-          {/* BIKE SPECS LINE */}
+          {/* SPECS LINE */}
           <Text style={styles.bikeSpecsLine} numberOfLines={1}>
-            {model.brand} · {model.type?.name} · Khung nhôm AluxX · Khóa QR
+            {model.brand} · Khung nhôm · Khóa QR
           </Text>
 
-          {/* LOCATION WITH REAL BIKES COUNT */}
+          {/* SIGNATURE DETAIL: GREEN STATUS DOT + STATION */}
           <View style={styles.bikeLocationRow}>
-            <Ionicons name="location" size={12} color={colors.primary} />
+            <View style={styles.signatureDot} />
             <Text style={styles.bikeLocationText} numberOfLines={1}>
-              {stationName} <Text style={{ color: colors.primary, fontWeight: "600" }}>· Còn {activeBikesCount} xe</Text>
+              {stationName} · Còn {activeBikesCount} xe
             </Text>
           </View>
         </View>
 
         <View style={styles.bikeBottomBlock}>
-          {/* DIVIDER */}
           <View style={styles.bikeCardDivider} />
 
-          {/* RATING & PRICING ROW */}
           <View style={styles.bikeFooterRow}>
             <View style={styles.ratingBadge}>
-              <Ionicons name="star" size={13} color="#F59E0B" />
+              <Ionicons name="star" size={13} color="#D97706" />
               <Text style={styles.ratingText}>5.0</Text>
               <Text style={styles.tripsText}>· {tripCount} chuyến</Text>
             </View>
 
             <View style={styles.priceContainer}>
-              <Text style={styles.priceStrikethrough}>
-                {formatVND(originalPrice)}
-              </Text>
               <View style={styles.priceRow}>
                 <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
                 <Text style={styles.priceUnit}>/giờ</Text>
@@ -447,14 +424,13 @@ export const BikeCard: React.FC<{
             </View>
           </View>
 
-          {/* CTA BUTTON */}
           <Button
             title={`Xem xe ${model.name}`}
             accessibilityLabel={`Xem xe ${model.name}`}
             variant="secondary"
             size="sm"
             onPress={onPress}
-            style={{ marginTop: 10 }}
+            style={{ marginTop: 12 }}
           />
         </View>
       </View>
@@ -481,59 +457,51 @@ export const StationCard: React.FC<{
     STATION_IMAGES[station.id] ||
     "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80";
 
+  const districtLabel = station.address.includes("Quận 1")
+    ? "Quận 1"
+    : station.address.includes("Quận 4")
+      ? "Quận 4"
+      : station.address.includes("Quận 7")
+        ? "Quận 7"
+        : station.address.includes("Gò Vấp")
+          ? "Gò Vấp"
+          : "TP.HCM";
+
   return (
     <Card style={[styles.stationCard, style]} onPress={onPress}>
-      {/* STATION LANDMARK PHOTO */}
       <View style={styles.stationImageWrapper}>
         <Image
           source={{ uri: imageUrl }}
           style={styles.stationImage}
           resizeMode="cover"
         />
-        <View style={styles.stationImageOverlay}>
-          <View style={styles.stationDistrictBadge}>
-            <Ionicons name="location" size={11} color={colors.white} />
-            <Text style={styles.stationDistrictBadgeText}>
-              {station.address.includes("Quận 1")
-                ? "Quận 1"
-                : station.address.includes("Quận 4")
-                  ? "Quận 4"
-                  : station.address.includes("Quận 7")
-                    ? "Quận 7"
-                    : station.address.includes("Gò Vấp")
-                      ? "Gò Vấp"
-                      : "TP.HCM"}
-            </Text>
-          </View>
-
-          <View style={styles.stationStatusBadge}>
-            <View style={styles.liveGreenDot} />
-            <Text style={styles.stationStatusBadgeText}>Mở cửa 05:00 - 22:00</Text>
-          </View>
-        </View>
       </View>
 
-      <View style={{ padding: 12 }}>
-        <View style={styles.stationRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.stationName} numberOfLines={1}>
-              {station.name}
-            </Text>
-            <Text style={styles.stationAddress} numberOfLines={2}>
-              {station.address}
-            </Text>
-            <View style={styles.stationMeta}>
-              <Ionicons name="bicycle" size={14} color={colors.primary} />
-              <Text style={styles.stationMetaText}>
-                {bikeCount} xe đang sẵn sàng tại trạm
-              </Text>
-            </View>
-          </View>
+      <View style={styles.stationBody}>
+        <View style={styles.stationStatusRow}>
+          <View style={styles.signatureDot} />
+          <Text style={styles.stationStatusText}>
+            Mở cửa 05:00 - 22:00 · {districtLabel}
+          </Text>
+        </View>
+
+        <Text style={styles.stationName} numberOfLines={1}>
+          {station.name}
+        </Text>
+        <Text style={styles.stationAddress} numberOfLines={2}>
+          {station.address}
+        </Text>
+
+        <View style={styles.stationMeta}>
+          <Ionicons name="bicycle-outline" size={16} color={colors.textSubtle} />
+          <Text style={styles.stationMetaText}>
+            {bikeCount} xe đang sẵn sàng tại trạm
+          </Text>
         </View>
 
         <Button
           title="Xem trạm và xe"
-          variant="outline"
+          variant="secondary"
           size="sm"
           onPress={onPress}
           style={{ marginTop: 12 }}
@@ -549,7 +517,7 @@ export const ErrorBanner: React.FC<{
 }> = ({ message, onRetry }) => {
   return (
     <View style={styles.errorBanner}>
-      <Ionicons name="alert-circle" size={22} color={colors.error} />
+      <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
       <Text style={styles.errorBannerText}>{message}</Text>
       {onRetry && (
         <Button
@@ -577,28 +545,30 @@ export const EmptyState: React.FC<{
   actionText,
   onAction,
 }) => {
-    return (
-      <View style={styles.emptyContainer}>
-        <Ionicons name={icon} size={64} color={colors.textSubtle} />
-        <Text style={styles.emptyTitle}>{title}</Text>
-        {description ? (
-          <Text style={styles.emptyDescription}>{description}</Text>
-        ) : null}
-        {actionText && onAction && (
-          <Button
-            title={actionText}
-            variant="primary"
-            onPress={onAction}
-            style={{ marginTop: 16 }}
-          />
-        )}
+  return (
+    <View style={styles.emptyContainer}>
+      <View style={styles.emptyIconBox}>
+        <Ionicons name={icon} size={32} color={colors.textSubtle} />
       </View>
-    );
-  };
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {description ? (
+        <Text style={styles.emptyDescription}>{description}</Text>
+      ) : null}
+      {actionText && onAction && (
+        <Button
+          title={actionText}
+          variant="primary"
+          onPress={onAction}
+          style={{ marginTop: 16 }}
+        />
+      )}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   buttonBase: {
-    borderRadius: 10,
+    borderRadius: radii.control,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -618,16 +588,16 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "500",
     color: colors.text,
     marginBottom: 6,
   },
   textInput: {
-    height: 50,
-    borderRadius: 12,
+    height: 44,
+    borderRadius: radii.control,
     borderWidth: 1,
-    paddingHorizontal: 16,
-    fontSize: 15,
+    paddingHorizontal: 14,
+    fontSize: 14,
     color: colors.text,
   },
   inputError: {
@@ -638,19 +608,19 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: 16,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.07)",
-    padding: 16,
+    borderColor: colors.border,
+    padding: 20,
     marginBottom: 12,
-    shadowColor: "#000",
+    shadowColor: "#181816",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
     elevation: 1,
   },
   badge: {
-    borderRadius: 6,
+    borderRadius: radii.tag,
     alignSelf: "flex-start",
   },
   badgeText: {
@@ -658,16 +628,11 @@ const styles = StyleSheet.create({
   },
   bikeCard: {
     padding: 12,
-    borderRadius: 16,
-    marginBottom: 16,
-    backgroundColor: colors.white,
+    borderRadius: radii.card,
+    marginBottom: 0,
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.07)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    borderColor: colors.border,
     flex: 1,
     height: "100%",
     justifyContent: "space-between",
@@ -675,8 +640,8 @@ const styles = StyleSheet.create({
   bikeImageWrapper: {
     width: "100%",
     aspectRatio: 1.5,
-    backgroundColor: "#F5F7F5",
-    borderRadius: 12,
+    backgroundColor: "#F2F1ED",
+    borderRadius: radii.control, // 14 outer - 6/12 padding = 8 inner
     overflow: "hidden",
     position: "relative",
     justifyContent: "center",
@@ -686,139 +651,76 @@ const styles = StyleSheet.create({
   bikeImage: {
     width: "100%",
     height: "100%",
-    resizeMode: "contain",
   },
   favButton: {
     position: "absolute",
     top: 8,
     right: 8,
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  typeTag: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    flexDirection: "row",
+    width: 32,
+    height: 32,
+    borderRadius: radii.tag,
+    backgroundColor: "rgba(255, 255, 255, 0.92)",
+    borderWidth: 1,
+    borderColor: colors.borderLight,
     alignItems: "center",
-  },
-  typeTagElectric: {
-    backgroundColor: "rgba(15, 23, 42, 0.85)",
-  },
-  typeTagManual: {
-    backgroundColor: "rgba(0, 165, 80, 0.9)",
-  },
-  typeTagText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: "600",
-  },
-  readyBadge: {
-    position: "absolute",
-    bottom: 8,
-    left: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 6,
-    gap: 3,
-  },
-  readyBadgeText: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#00804A",
-  },
-  promoTag: {
-    position: "absolute",
-    bottom: 8,
-    right: 8,
-    backgroundColor: "#D95C0E",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  promoTagText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: "600",
+    justifyContent: "center",
   },
   featureTagsRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 6,
-    minHeight: 24,
+    marginBottom: 4,
     flexWrap: "wrap",
   },
-  featureTagGreen: {
+  bikeTypeMeta: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.primary,
+  },
+  metaDotSep: {
+    fontSize: 12,
+    color: colors.textSubtle,
+  },
+  featureInline: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E8F7EE",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    gap: 3,
+    gap: 4,
   },
-  featureTagGreenText: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: "#00804A",
-  },
-  featureTagMuted: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F1F5F9",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  featureTagMutedText: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: "#64748B",
+  featureInlineText: {
+    fontSize: 12,
+    fontWeight: "400",
+    color: colors.textSubtle,
   },
   bikeSpecsLine: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSubtle,
     marginTop: 2,
     fontWeight: "400",
   },
   bikeCardDivider: {
     height: 1,
-    backgroundColor: "rgba(0,0,0,0.06)",
-    marginVertical: 8,
+    backgroundColor: colors.borderLight,
+    marginVertical: 10,
   },
   bikeFooterRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-end",
   },
   priceContainer: {
     alignItems: "flex-end",
   },
-  priceStrikethrough: {
+  subPricePackage: {
     fontSize: 11,
     color: colors.textSubtle,
-    textDecorationLine: "line-through",
-  },
-  subPricePackage: {
-    fontSize: 10,
-    color: colors.textMuted,
     marginTop: 2,
-    fontWeight: "500",
+    fontWeight: "400",
+    fontFamily: fonts.mono,
   },
   bikeInfo: {
-    marginTop: 8,
+    marginTop: 12,
+    paddingHorizontal: 4,
+    paddingBottom: 4,
     flex: 1,
     justifyContent: "space-between",
   },
@@ -829,17 +731,12 @@ const styles = StyleSheet.create({
   bikeBottomBlock: {
     display: "flex",
     flexDirection: "column",
-    marginTop: 8,
-  },
-  bikeMetaHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    marginTop: 4,
   },
   ratingBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
+    gap: 4,
   },
   ratingText: {
     fontSize: 12,
@@ -847,16 +744,11 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   tripsText: {
-    fontSize: 11,
-    color: colors.textSubtle,
-  },
-  bikeBrand: {
     fontSize: 12,
     color: colors.textSubtle,
-    fontWeight: "500",
   },
   bikeName: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "600",
     color: colors.text,
     marginTop: 2,
@@ -864,8 +756,14 @@ const styles = StyleSheet.create({
   bikeLocationRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
-    gap: 4,
+    marginTop: 8,
+    gap: 6,
+  },
+  signatureDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primaryDot,
   },
   bikeLocationText: {
     fontSize: 12,
@@ -875,116 +773,75 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: "row",
     alignItems: "baseline",
-    marginTop: 4,
   },
   priceAmount: {
     fontSize: 17,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.text,
+    fontFamily: fonts.mono,
   },
   priceUnit: {
     fontSize: 12,
-    color: colors.textMuted,
-    marginLeft: 3,
+    color: colors.textSubtle,
+    marginLeft: 2,
   },
   stationCard: {
-    marginBottom: 14,
+    marginBottom: 12,
     padding: 0,
     overflow: "hidden",
   },
   stationImageWrapper: {
     width: "100%",
-    height: 120,
-    backgroundColor: "#E2E8F0",
-    position: "relative",
+    height: 140,
+    backgroundColor: colors.surfaceRaised,
   },
   stationImage: {
     width: "100%",
     height: "100%",
   },
-  stationImageOverlay: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    right: 8,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  stationBody: {
+    padding: 16,
   },
-  stationDistrictBadge: {
+  stationStatusRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    gap: 3,
+    gap: 6,
+    marginBottom: 4,
   },
-  stationDistrictBadgeText: {
-    color: colors.white,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  stationStatusBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.9)",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 6,
-    gap: 4,
-  },
-  liveGreenDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#00A550",
-  },
-  stationStatusBadgeText: {
-    color: "#0F172A",
-    fontSize: 10,
-    fontWeight: "700",
-  },
-  stationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  stationIconWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
+  stationStatusText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
   stationName: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   stationAddress: {
     fontSize: 13,
     color: colors.textMuted,
-    marginTop: 2,
+    marginTop: 4,
+    lineHeight: 18,
   },
   stationMeta: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
+    marginTop: 10,
+    gap: 6,
   },
   stationMetaText: {
     fontSize: 12,
-    fontWeight: "600",
-    color: colors.primary,
-    marginLeft: 4,
+    fontWeight: "500",
+    color: colors.textMuted,
   },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.errorLight,
-    borderColor: colors.error,
+    borderColor: "rgba(220, 38, 38, 0.2)",
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radii.control,
     padding: 12,
     marginVertical: 12,
   },
@@ -992,7 +849,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.error,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
     marginLeft: 8,
   },
   emptyContainer: {
@@ -1000,11 +857,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 40,
   },
+  emptyIconBox: {
+    width: 60,
+    height: 60,
+    borderRadius: radii.card,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   emptyTitle: {
-    fontSize: 18,
-    fontWeight: "700",
+    fontSize: 17,
+    fontWeight: "600",
     color: colors.text,
-    marginTop: 14,
+    marginTop: 16,
     textAlign: "center",
   },
   emptyDescription: {
@@ -1013,5 +880,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: "center",
     lineHeight: 20,
+    maxWidth: 360,
   },
 });

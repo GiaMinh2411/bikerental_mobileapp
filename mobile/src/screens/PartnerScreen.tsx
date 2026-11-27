@@ -116,12 +116,12 @@ export const PartnerScreen: React.FC = () => {
           <View style={styles.heroOverlay}>
             <View style={[styles.heroCard, isDesktop && styles.heroCardDesktop]}>
               <View style={styles.heroBadge}>
-                <Ionicons name="sparkles" size={14} color={colors.primary} />
-                <Text style={styles.heroBadgeText}>CHƯƠNG TRÌNH ĐỐI TÁC 2026</Text>
+                <Ionicons name="briefcase-outline" size={14} color={colors.primary} />
+                <Text style={styles.heroBadgeText}>Chương trình đối tác 2026</Text>
               </View>
 
               <Text style={styles.heroCardTitle}>
-                <Text style={{ color: colors.primary }}>Cho Thuê Xe Đạp</Text> & Hợp Tác Doanh Nghiệp Gia Tăng Thu Nhập Vượt Trội!
+                <Text style={{ color: colors.primary }}>Cho thuê xe đạp</Text> và hợp tác mở điểm trạm
               </Text>
 
               <Text style={styles.heroCardDesc}>
@@ -133,7 +133,7 @@ export const PartnerScreen: React.FC = () => {
               <View style={styles.hotlineRow}>
                 <Ionicons name="call" size={16} color={colors.primary} />
                 <Text style={styles.hotlineText}>
-                  Hotline Hợp Tác: <Text style={{ fontWeight: "800", color: colors.text }}>1900 6868</Text> (07:00 - 22:00)
+                  Hotline Hợp Tác: <Text style={{ fontWeight: "600", color: colors.text }}>1900 6868</Text> (07:00 - 22:00)
                 </Text>
               </View>
             </View>
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
   },
   heroBadgeText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
   },
   heroCardTitle: {
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   },
   modeTabTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   modeTabTitleActive: {
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 0,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
   },
   benefitIconBox: {
     width: 42,
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   },
   benefitTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   benefitDesc: {
@@ -858,7 +858,7 @@ const styles = StyleSheet.create({
   calculatorCard: {
     padding: 18,
     borderRadius: 18,
-    backgroundColor: "#F8FAF9",
+    backgroundColor: "#F7F7F5",
     borderWidth: 1,
     borderColor: "#E2E8F0",
     marginBottom: 24,
@@ -871,7 +871,7 @@ const styles = StyleSheet.create({
   },
   calcTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   calcRow: {
@@ -887,7 +887,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
   },
   calcResultCol: {
     backgroundColor: "#E8F7EE",
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
   },
   calcValHighlight: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginTop: 4,
   },
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
     marginBottom: 24,
   },
   formHeaderRow: {
@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
   },
   formCardTitle: {
     fontSize: 17,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   formCardSub: {
@@ -953,7 +953,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   formInput: {
-    backgroundColor: "#F8FAF9",
+    backgroundColor: "#F7F7F5",
     borderWidth: 1,
     borderColor: "#E2E8F0",
     borderRadius: 12,
@@ -1004,14 +1004,14 @@ const styles = StyleSheet.create({
   submitBtnText: {
     color: colors.white,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   submittedSection: {
     marginBottom: 24,
   },
   submittedTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 10,
   },
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
   },
   submittedHeader: {
     flexDirection: "row",
@@ -1030,7 +1030,7 @@ const styles = StyleSheet.create({
   },
   submittedName: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
   },
   submittedBadge: {
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
   },
   submittedBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "#D97706",
   },
   submittedDetail: {
@@ -1057,7 +1057,7 @@ const styles = StyleSheet.create({
   processBlock: {
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderTopColor: "#EAEFEA",
+    borderTopColor: "rgba(24, 24, 22, 0.08)",
   },
   processHeading: {
     fontSize: 18,
@@ -1080,7 +1080,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#EAEFEA",
+    borderColor: "rgba(24, 24, 22, 0.08)",
   },
   processNumberCircle: {
     width: 44,
@@ -1098,7 +1098,7 @@ const styles = StyleSheet.create({
   },
   processTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 4,
   },

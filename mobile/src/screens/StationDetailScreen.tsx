@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   statPillNum: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
   },
   statPillLabel: {
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 12,
     alignSelf: "flex-start",
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   bikePrice: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.primary,
     marginTop: 4,
   },

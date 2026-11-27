@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "600",
     color: colors.text,
     marginBottom: 12,
   },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   },
   rowValue: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.text,
   },
   divider: {
@@ -254,13 +254,13 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   totalLabel: {
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     color: colors.text,
   },
   totalValue: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.primary,
   },
   policyCard: {
@@ -289,10 +289,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.cardBg,
     gap: 12,
   },
   payOptionActive: {
@@ -301,12 +301,12 @@ const styles = StyleSheet.create({
   },
   payOptionText: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "500",
     color: colors.text,
   },
   payOptionTextActive: {
     color: colors.primary,
-    fontWeight: "800",
+    fontWeight: "600",
   },
 });
 

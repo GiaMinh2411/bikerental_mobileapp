@@ -15,7 +15,7 @@ export const AdviceScreen: React.FC = () => {
         {/* HEADER */}
         <View style={styles.header}>
           <View style={styles.badge}>
-            <Ionicons name="sparkles" size={15} color={colors.primary} />
+            <Ionicons name="chatbubble-ellipses-outline" size={14} color={colors.primary} />
             <Text style={styles.badgeText}>Trợ lý AI tư vấn xe</Text>
           </View>
           <Text style={styles.title}>Khung chat gợi ý xe thông minh</Text>
