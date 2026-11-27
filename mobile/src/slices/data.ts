@@ -7,6 +7,8 @@ import {
   Rental,
   AvailabilityQuote,
   AdviceResponse,
+  Coupon,
+  SearchContext,
 } from "../types";
 
 interface DataState {
@@ -19,6 +21,8 @@ interface DataState {
   currentRental: Rental | null;
   quote: AvailabilityQuote | null;
   favorites: BikeModel[];
+  coupons: Coupon[];
+  searchContext: SearchContext;
   advice: AdviceResponse | null;
   isLoadingModels: boolean;
   isLoadingStations: boolean;
@@ -39,6 +43,8 @@ const initialState: DataState = {
   currentRental: null,
   quote: null,
   favorites: [],
+  coupons: [],
+  searchContext: {},
   advice: null,
   isLoadingModels: false,
   isLoadingStations: false,
@@ -308,8 +314,15 @@ export const dataSlice = createSlice({
     clearQuote: (state) => {
       state.quote = null;
     },
+    setSearchContext: (state, action) => {
+      state.searchContext = { ...state.searchContext, ...action.payload };
+    },
   },
   extraReducers: (builder) => {
+    // Coupons
+    builder.addCase(fetchCoupons.fulfilled, (state, action) => {
+      state.coupons = action.payload;
+    });
     // Types
     builder.addCase(fetchTypes.fulfilled, (state, action) => {
       state.types = action.payload;
@@ -521,6 +534,10 @@ export const dataSlice = createSlice({
   },
 });
 
-export const { clearDataError, clearActionMessage, clearQuote } =
-  dataSlice.actions;
+export const {
+  clearDataError,
+  clearActionMessage,
+  clearQuote,
+  setSearchContext,
+} = dataSlice.actions;
 export default dataSlice.reducer;

@@ -15,6 +15,8 @@ import { useAppDispatch, useAppSelector } from "../store";
 import {
   fetchRentalDetail,
   transitionRental,
+  extendRentalThunk,
+  submitRentalReview,
   clearDataError,
   clearActionMessage,
 } from "../slices/data";
@@ -52,7 +54,14 @@ export const RentalDetailScreen: React.FC = () => {
 
   // Rating for completed trips
   const [rating, setRating] = useState(5);
+  const [reviewContent, setReviewContent] = useState(
+    "Xe đạp chạy rất êm, trạm sạch sẽ và lấy xe nhanh chóng."
+  );
   const [ratingSubmitted, setRatingSubmitted] = useState(false);
+  const [extendHours, setExtendHours] = useState<number>(1);
+  const [selectedReturnStationId, setSelectedReturnStationId] = useState<number>(
+    currentRental?.pickup_station_id || 1
+  );
 
   useEffect(() => {
     dispatch(clearDataError());
@@ -61,6 +70,17 @@ export const RentalDetailScreen: React.FC = () => {
       dispatch(fetchRentalDetail(rentalId));
     }
   }, [dispatch, rentalId]);
+
+  useEffect(() => {
+    if (currentRental?.pickup_station_id && !selectedReturnStationId) {
+      setSelectedReturnStationId(currentRental.pickup_station_id);
+    }
+    if (currentRental?.review) {
+      setRating(currentRental.review.rating);
+      setReviewContent(currentRental.review.content);
+      setRatingSubmitted(true);
+    }
+  }, [currentRental]);
 
   if (isActionLoading && !currentRental) {
     return (
@@ -80,7 +100,38 @@ export const RentalDetailScreen: React.FC = () => {
 
   const handleAction = (action: "cancel" | "pickup" | "return") => {
     dispatch(clearDataError());
-    dispatch(transitionRental({ id: currentRental.id, action }));
+    dispatch(
+      transitionRental({
+        id: currentRental.id,
+        action,
+        options:
+          action === "return"
+            ? { return_station_id: selectedReturnStationId }
+            : undefined,
+      })
+    );
+  };
+
+  const handleExtend = () => {
+    dispatch(clearDataError());
+    dispatch(extendRentalThunk({ id: currentRental.id, hours: extendHours }));
+  };
+
+  const handleSubmitReview = async () => {
+    if (!reviewContent.trim()) {
+      Alert.alert("Thông báo", "Vui lòng nhập vài lời nhận xét về trải nghiệm thuê xe!");
+      return;
+    }
+    const res = await dispatch(
+      submitRentalReview({
+        id: currentRental.id,
+        rating,
+        content: reviewContent.trim(),
+      })
+    );
+    if (submitRentalReview.fulfilled.match(res)) {
+      setRatingSubmitted(true);
+    }
   };
 
   const imagePath =
@@ -485,6 +536,86 @@ export const RentalDetailScreen: React.FC = () => {
           )}
         </Card>
 
+        {/* ONGOING EXTENSION & RETURN STATION SELECTOR */}
+        {currentRental.status === "ONGOING" && (
+          <>
+            <Card style={styles.sectionCard}>
+              <Text style={styles.cardTitle}>Gia hạn thêm thời gian thuê</Text>
+              <Text style={styles.ratingSubtitle}>
+                Chuyến đi đang diễn ra đến {formatDateTime(currentRental.planned_end_at)}. Bạn có thể gia hạn thêm thời gian nếu muốn dạo phố lâu hơn.
+              </Text>
+              <View style={{ flexDirection: "row", gap: 8, marginVertical: 10 }}>
+                {[1, 2, 3].map((h) => (
+                  <TouchableOpacity
+                    key={h}
+                    accessibilityRole="button"
+                    style={[
+                      styles.extendChip,
+                      extendHours === h && styles.extendChipActive,
+                    ]}
+                    onPress={() => setExtendHours(h)}
+                  >
+                    <Text
+                      style={[
+                        styles.extendChipText,
+                        extendHours === h && styles.extendChipTextActive,
+                      ]}
+                    >
+                      +{h} giờ (+{formatVND(h * currentRental.hourly_rate)})
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Button
+                title={`Xác nhận gia hạn +${extendHours} giờ`}
+                variant="secondary"
+                size="sm"
+                icon="time"
+                loading={isActionLoading}
+                onPress={handleExtend}
+              />
+            </Card>
+
+            <Card style={styles.sectionCard}>
+              <Text style={styles.cardTitle}>Chọn trạm trả xe</Text>
+              <Text style={styles.ratingSubtitle}>
+                Bạn có thể trả xe tại trạm ban đầu hoặc bất kỳ trạm nào khác trong hệ thống Bike Rental TP.HCM.
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                {stations.map((st) => (
+                  <TouchableOpacity
+                    key={st.id}
+                    accessibilityRole="button"
+                    style={[
+                      styles.extendChip,
+                      selectedReturnStationId === st.id && styles.extendChipActive,
+                    ]}
+                    onPress={() => setSelectedReturnStationId(st.id)}
+                  >
+                    <Ionicons
+                      name="location"
+                      size={13}
+                      color={
+                        selectedReturnStationId === st.id
+                          ? colors.white
+                          : colors.primary
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.extendChipText,
+                        selectedReturnStationId === st.id && styles.extendChipTextActive,
+                      ]}
+                    >
+                      {st.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </Card>
+          </>
+        )}
+
         {/* RATING SECTION WHEN COMPLETED */}
         {currentRental.status === "COMPLETED" && (
           <Card style={styles.sectionCard}>
@@ -492,7 +623,12 @@ export const RentalDetailScreen: React.FC = () => {
             {ratingSubmitted ? (
               <View style={styles.ratingThanksBox}>
                 <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
-                <Text style={styles.ratingThanksText}>Cảm ơn bạn đã đánh giá 5 sao cho chuyến đi này!</Text>
+                <View style={{ marginLeft: 8, flex: 1 }}>
+                  <Text style={styles.ratingThanksText}>Cảm ơn bạn đã đánh giá {rating} sao cho chuyến đi này!</Text>
+                  <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>
+                    "{reviewContent}"
+                  </Text>
+                </View>
               </View>
             ) : (
               <View>
@@ -508,12 +644,26 @@ export const RentalDetailScreen: React.FC = () => {
                     </TouchableOpacity>
                   ))}
                 </View>
+
+                <View style={styles.reviewInputWrap}>
+                  <Text style={styles.reviewInputLabel}>Nhận xét về xe và trạm lấy xe:</Text>
+                  <TouchableOpacity
+                    style={styles.reviewPresetRow}
+                    onPress={() =>
+                      setReviewContent(
+                        "Xe đạp rất êm, phanh đĩa nhạy, mở khóa QR nhanh chỉ 5 giây."
+                      )
+                    }
+                  >
+                    <Text style={styles.reviewPresetText}>
+                      💡 "Xe đạp rất êm, phanh đĩa nhạy, mở khóa QR nhanh..."
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
                 <TouchableOpacity
                   style={styles.submitRatingBtn}
-                  onPress={() => {
-                    setRatingSubmitted(true);
-                    Alert.alert("Cảm ơn bạn!", "Đánh giá của bạn giúp Bike Rental nâng cao chất lượng dịch vụ xe đạp!");
-                  }}
+                  onPress={handleSubmitReview}
                 >
                   <Text style={styles.submitRatingBtnText}>Gửi đánh giá dịch vụ</Text>
                 </TouchableOpacity>
@@ -942,6 +1092,51 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 13,
     fontWeight: "700",
+  },
+  extendChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    gap: 6,
+  },
+  extendChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  extendChipText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.text,
+  },
+  extendChipTextActive: {
+    color: colors.white,
+    fontWeight: "600",
+  },
+  reviewInputWrap: {
+    marginBottom: 12,
+  },
+  reviewInputLabel: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.textSubtle,
+    marginBottom: 6,
+  },
+  reviewPresetRow: {
+    backgroundColor: colors.surfaceRaised,
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  reviewPresetText: {
+    fontSize: 12,
+    color: colors.textMuted,
+    fontStyle: "italic",
   },
   actionContainer: {
     marginTop: 10,

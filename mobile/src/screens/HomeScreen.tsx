@@ -652,6 +652,7 @@ export const HomeScreen: React.FC = () => {
                                     selectedStationIndex % stations.length
                                   ]?.id
                                   : undefined,
+                              rentalTimeDisplay: rentalTimeDisplay,
                             })
                           }
                           style={{ marginTop: 12 }}
@@ -784,6 +785,7 @@ export const HomeScreen: React.FC = () => {
                           selectedStationIndex >= 0 && stations.length > 0
                             ? stations[selectedStationIndex % stations.length]?.id
                             : undefined,
+                        rentalTimeDisplay: rentalTimeDisplay,
                       })
                     }
                     style={{ marginTop: 12 }}

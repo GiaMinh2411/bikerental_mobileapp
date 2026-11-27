@@ -14,7 +14,8 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { fetchModelDetail, toggleFavorite } from "../slices/data";
 import { Button, Card, Badge } from "../components/ui";
 import { colors } from "../theme/config";
-import { formatVND, getImageUrl } from "../utils/format";
+import api from "../services/api";
+import { formatVND, getImageUrl, formatDateTime } from "../utils/format";
 
 export const ModelDetailScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -28,10 +29,19 @@ export const ModelDetailScreen: React.FC = () => {
   const { token } = useAppSelector((state) => state.session);
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [reviewsData, setReviewsData] = useState<{
+    reviews: any[];
+    average: number;
+    count: number;
+  } | null>(null);
 
   useEffect(() => {
     if (modelId) {
       dispatch(fetchModelDetail(modelId));
+      api
+        .get(`/models/${modelId}/reviews`)
+        .then((res) => setReviewsData(res.data))
+        .catch(() => {});
     }
   }, [dispatch, modelId]);
 
@@ -231,6 +241,57 @@ export const ModelDetailScreen: React.FC = () => {
               ))
             )}
           </Card>
+
+          {/* CUSTOMER REVIEWS */}
+          <Card style={styles.infoCard}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <Text style={styles.cardHeader}>
+                Đánh giá từ khách hàng ({reviewsData?.count ?? 0})
+              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Ionicons name="star" size={16} color="#F59E0B" />
+                <Text style={{ fontSize: 15, fontWeight: "700", color: colors.text }}>
+                  {reviewsData?.average ? reviewsData.average.toFixed(1) : "5.0"}
+                </Text>
+              </View>
+            </View>
+
+            {reviewsData && reviewsData.reviews.length > 0 ? (
+              reviewsData.reviews.map((rev: any) => (
+                <View
+                  key={rev.id}
+                  style={{
+                    paddingVertical: 10,
+                    borderTopWidth: 1,
+                    borderTopColor: colors.borderLight,
+                  }}
+                >
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>
+                      {rev.user?.full_name || "Khách thuê xe"}
+                    </Text>
+                    <View style={{ flexDirection: "row", gap: 2 }}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Ionicons
+                          key={s}
+                          name="star"
+                          size={12}
+                          color={s <= rev.rating ? "#F59E0B" : colors.border}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                  <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: 4, lineHeight: 18 }}>
+                    {rev.content}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <Text style={styles.emptyStationText}>
+                Chưa có đánh giá nào cho mẫu xe này. Hãy là người đầu tiên trải nghiệm và để lại nhận xét!
+              </Text>
+            )}
+          </Card>
         </View>
       </ScrollView>
 
@@ -247,11 +308,12 @@ export const ModelDetailScreen: React.FC = () => {
             title="Chọn giờ thuê"
             size="lg"
             onPress={() => {
+              const targetStation = route.params?.selectedStation || defaultStationId;
               if (!token) {
                 navigation.navigate("Auth", {
                   returnTo: "Booking",
                   modelId: currentModel.id,
-                  stationId: defaultStationId,
+                  stationId: targetStation,
                   promptMessage:
                     "Vui lòng đăng nhập hoặc tạo tài khoản để tiếp tục đặt thuê chiếc xe này.",
                 });
@@ -259,7 +321,7 @@ export const ModelDetailScreen: React.FC = () => {
               }
               navigation.navigate("Booking", {
                 modelId: currentModel.id,
-                stationId: defaultStationId,
+                stationId: targetStation,
               });
             }}
             style={{ minWidth: 180 }}

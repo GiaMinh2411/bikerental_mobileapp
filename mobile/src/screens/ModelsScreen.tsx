@@ -199,7 +199,7 @@ export const ModelsScreen: React.FC = () => {
           <View style={styles.timePill}>
             <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
             <Text style={styles.timePillText} numberOfLines={1}>
-              Hôm nay: 08:00 - 18:00
+              {route.params?.rentalTimeDisplay || "Hôm nay: 08:00 - 18:00"}
             </Text>
           </View>
         </View>
@@ -514,7 +514,11 @@ export const ModelsScreen: React.FC = () => {
                       )
                     }
                     onPress={() =>
-                      navigation.navigate("ModelDetail", { id: model.id })
+                      navigation.navigate("ModelDetail", {
+                        id: model.id,
+                        selectedStation,
+                        rentalTimeDisplay: route.params?.rentalTimeDisplay,
+                      })
                     }
                   />
                 </View>

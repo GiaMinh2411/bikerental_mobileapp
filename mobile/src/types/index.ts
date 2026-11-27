@@ -32,6 +32,42 @@ export interface Bike {
   model?: BikeModel;
 }
 
+export interface Review {
+  id: number;
+  rental_id: number;
+  user_id: number;
+  bike_model_id: number;
+  rating: number;
+  content: string;
+  created_at: string;
+  user?: {
+    id?: number;
+    full_name: string;
+  };
+}
+
+export interface Coupon {
+  id: number;
+  code: string;
+  title: string;
+  description: string;
+  kind: "PERCENT" | "FIXED" | string;
+  value: number;
+  max_discount: number;
+  min_subtotal: number;
+  min_hours: number;
+  electric_only: boolean;
+  active: boolean;
+}
+
+export interface SearchContext {
+  stationId?: number;
+  startIso?: string;
+  endIso?: string;
+  durationHours?: number;
+  timeLabel?: string;
+}
+
 export interface BikeModel {
   id: number;
   type_id: number;
@@ -43,6 +79,9 @@ export interface BikeModel {
   images: BikeImage[];
   bikes: Bike[];
   matched_rate?: number; // returned by advice
+  rating_average?: number | null;
+  review_count?: number;
+  reviews?: Review[];
 }
 
 export interface Station {
@@ -74,6 +113,9 @@ export interface Rental {
   hourly_rate: number;
   estimated_total: number;
   final_total: number | null;
+  coupon_code?: string | null;
+  discount_amount?: number;
+  review?: Review | null;
   status: RentalStatus;
   payment_status: "SIMULATED_PENDING" | "SIMULATED_PAID" | string;
   coupon_code?: string | null;

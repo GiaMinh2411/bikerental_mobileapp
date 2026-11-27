@@ -225,10 +225,24 @@ app.get("/models", async (req, res) => {
       : 20000;
   };
 
-  const results = models.map((m) => ({
-    ...m,
-    matched_rate: getEffectiveRate(m),
-  }));
+  const ratingStats = await db.review.groupBy({
+    by: ["bike_model_id"],
+    where: { bike_model_id: { in: models.map((m) => m.id) } },
+    _avg: { rating: true },
+    _count: { id: true },
+  });
+
+  const results = models.map((m) => {
+    const stat = ratingStats.find((s) => s.bike_model_id === m.id);
+    return {
+      ...m,
+      matched_rate: getEffectiveRate(m),
+      rating_average: stat?._avg.rating
+        ? Math.round(stat._avg.rating * 10) / 10
+        : null,
+      review_count: stat?._count.id ?? 0,
+    };
+  });
 
   results.sort((a, b) =>
     q.sort === "name"
@@ -360,16 +374,21 @@ app.get("/rentals/:id", auth, async (req, res) => {
 app.post("/rentals", auth, async (req, res) =>
   res.status(201).json(await book(res.locals.user, booking.parse(req.body))),
 );
-app.post("/rentals/:id/:action", auth, async (req, res) =>
+app.post("/rentals/:id/:action", auth, async (req, res) => {
+  const opt = z
+    .object({
+      return_station_id: z.coerce.number().int().positive().optional(),
+    })
+    .parse(req.body && typeof req.body === "object" ? req.body : {});
   res.json(
     await transition(
       res.locals.user,
       Number(req.params.id),
       String(req.params.action),
-      req.body && typeof req.body === "object" ? req.body : undefined,
+      opt,
     ),
-  ),
-);
+  );
+});
 app.post(
   "/advice",
   optionalAuth,
