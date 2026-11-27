@@ -123,6 +123,7 @@ export const checkAvailability = createAsyncThunk(
       station_id: number;
       start: string;
       end: string;
+      coupon_code?: string;
     },
     { rejectWithValue }
   ) => {
@@ -167,6 +168,7 @@ export const createRental = createAsyncThunk(
       station_id: number;
       start: string;
       end: string;
+      coupon_code?: string;
     },
     { rejectWithValue }
   ) => {
@@ -182,14 +184,59 @@ export const createRental = createAsyncThunk(
 export const transitionRental = createAsyncThunk(
   "data/transitionRental",
   async (
-    { id, action }: { id: number; action: "cancel" | "pickup" | "return" },
+    {
+      id,
+      action,
+      options,
+    }: {
+      id: number;
+      action: "cancel" | "pickup" | "return";
+      options?: { return_station_id?: number };
+    },
     { rejectWithValue }
   ) => {
     try {
-      const res = await api.post<Rental>(`/rentals/${id}/${action}`);
+      const res = await api.post<Rental>(
+        `/rentals/${id}/${action}`,
+        options || {}
+      );
       return { rental: res.data, action };
     } catch (err: any) {
       return rejectWithValue(err.message || "Thao tác không thành công.");
+    }
+  }
+);
+
+export const extendRentalThunk = createAsyncThunk(
+  "data/extendRental",
+  async (
+    { id, hours }: { id: number; hours: number },
+    { rejectWithValue }
+  ) => {
+    try {
+      const res = await api.post<Rental>(`/rentals/${id}/extend`, { hours });
+      return res.data;
+    } catch (err: any) {
+      return rejectWithValue(err.message || "Gia hạn không thành công.");
+    }
+  }
+);
+
+export const submitRentalReview = createAsyncThunk(
+  "data/submitRentalReview",
+  async (
+    {
+      id,
+      rating,
+      content,
+    }: { id: number; rating: number; content: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const res = await api.post(`/rentals/${id}/review`, { rating, content });
+      return res.data;
+    } catch (err: any) {
+      return rejectWithValue(err.message || "Gửi đánh giá thất bại.");
     }
   }
 );
@@ -407,6 +454,37 @@ export const dataSlice = createSlice({
       .addCase(transitionRental.rejected, (state, action) => {
         state.isActionLoading = false;
         state.error = (action.payload as string) || "Thao tác thất bại.";
+      })
+      .addCase(extendRentalThunk.pending, (state) => {
+        state.isActionLoading = true;
+        state.error = null;
+      })
+      .addCase(extendRentalThunk.fulfilled, (state, action) => {
+        state.isActionLoading = false;
+        state.currentRental = action.payload;
+        state.rentals = state.rentals.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        );
+        state.actionSuccessMessage = "Gia hạn thời gian thuê thành công!";
+      })
+      .addCase(extendRentalThunk.rejected, (state, action) => {
+        state.isActionLoading = false;
+        state.error = (action.payload as string) || "Gia hạn thất bại.";
+      })
+      .addCase(submitRentalReview.pending, (state) => {
+        state.isActionLoading = true;
+        state.error = null;
+      })
+      .addCase(submitRentalReview.fulfilled, (state, action) => {
+        state.isActionLoading = false;
+        if (state.currentRental) {
+          state.currentRental.review = action.payload;
+        }
+        state.actionSuccessMessage = "Gửi đánh giá thành công!";
+      })
+      .addCase(submitRentalReview.rejected, (state, action) => {
+        state.isActionLoading = false;
+        state.error = (action.payload as string) || "Gửi đánh giá thất bại.";
       });
 
     // Favorites

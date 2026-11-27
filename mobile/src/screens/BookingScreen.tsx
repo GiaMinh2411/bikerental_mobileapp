@@ -34,10 +34,19 @@ export const BookingScreen: React.FC = () => {
 
   const [selectedStationId, setSelectedStationId] =
     useState<number>(initialStationId);
-  const [durationHours, setDurationHours] = useState<number>(2);
+  const [durationHours, setDurationHours] = useState<number>(
+    route.params?.durationHours ? Number(route.params.durationHours) : 2
+  );
+  const [couponCode, setCouponCode] = useState<string>(
+    route.params?.couponCode || ""
+  );
 
   // Calculate default start (15 mins in future) and end times
   const [startDate, setStartDate] = useState(() => {
+    if (route.params?.start) {
+      const parsed = new Date(route.params.start);
+      if (!isNaN(parsed.getTime())) return parsed;
+    }
     const d = new Date();
     d.setMinutes(d.getMinutes() + 15);
     return d;
@@ -60,6 +69,7 @@ export const BookingScreen: React.FC = () => {
         station_id: selectedStationId,
         start: startDate.toISOString(),
         end: endDate.toISOString(),
+        coupon_code: couponCode.trim() || undefined,
       })
     );
   };
@@ -72,6 +82,9 @@ export const BookingScreen: React.FC = () => {
       end: endDate.toISOString(),
       hourlyRate: quote?.hourly_rate || 20000,
       estimatedTotal: quote?.estimated_total || 40000,
+      estimatedSubtotal: quote?.estimated_subtotal || quote?.estimated_total || 40000,
+      discountAmount: quote?.discount_amount || 0,
+      couponCode: quote?.coupon_code || couponCode.trim() || undefined,
     });
   };
 
@@ -192,6 +205,48 @@ export const BookingScreen: React.FC = () => {
           </View>
         </Card>
 
+        {/* PROMOTION / COUPON SELECTOR */}
+        <Card>
+          <Text style={styles.sectionHeader}>Mã giảm giá & Ưu đãi</Text>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+            {[
+              { code: "XANH20", label: "XANH20 (-20%)" },
+              { code: "WEEKEND4H", label: "WEEKEND4H (-25%)" },
+              { code: "STUDENT30", label: "STUDENT30 (-15k)" },
+              { code: "EBIKE15", label: "EBIKE15 (-15%)" },
+            ].map((c) => (
+              <TouchableOpacity
+                key={c.code}
+                accessibilityRole="button"
+                style={[
+                  styles.stationChip,
+                  couponCode === c.code && styles.stationChipActive,
+                  { paddingVertical: 6, paddingHorizontal: 10 },
+                ]}
+                onPress={() => {
+                  setCouponCode(couponCode === c.code ? "" : c.code);
+                  dispatch(clearQuote());
+                }}
+              >
+                <Ionicons
+                  name="pricetag"
+                  size={12}
+                  color={couponCode === c.code ? colors.white : colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.stationChipText,
+                    couponCode === c.code && styles.stationChipTextActive,
+                    { fontSize: 12 },
+                  ]}
+                >
+                  {c.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+
         {error ? <ErrorBanner message={error} /> : null}
 
         {/* CHECK QUOTE BUTTON */}
@@ -231,6 +286,26 @@ export const BookingScreen: React.FC = () => {
                 <Text style={styles.quoteRowLabel}>Thời lượng tính:</Text>
                 <Text style={styles.quoteRowValue}>{durationHours} giờ</Text>
               </View>
+
+              {quote.discount_amount && quote.discount_amount > 0 ? (
+                <>
+                  <View style={styles.quoteRow}>
+                    <Text style={styles.quoteRowLabel}>Chi phí tạm tính:</Text>
+                    <Text style={styles.quoteRowValue}>
+                      {formatVND(quote.estimated_subtotal || quote.estimated_total)}
+                    </Text>
+                  </View>
+                  <View style={styles.quoteRow}>
+                    <Text style={[styles.quoteRowLabel, { color: colors.primary }]}>
+                      Mã ưu đãi ({quote.coupon_code}):
+                    </Text>
+                    <Text style={[styles.quoteRowValue, { color: colors.primary, fontWeight: "600" }]}>
+                      -{formatVND(quote.discount_amount)}
+                    </Text>
+                  </View>
+                </>
+              ) : null}
+
               <View style={styles.quoteDivider} />
               <View style={styles.quoteRow}>
                 <Text style={styles.quoteTotalLabel}>Tổng tiền dự kiến:</Text>

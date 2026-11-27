@@ -26,6 +26,9 @@ export const ConfirmRentalScreen: React.FC = () => {
     end,
     hourlyRate,
     estimatedTotal,
+    estimatedSubtotal,
+    discountAmount,
+    couponCode,
   } = route.params || {};
 
   const { currentModel, stations, isActionLoading, error } = useAppSelector(
@@ -55,6 +58,7 @@ export const ConfirmRentalScreen: React.FC = () => {
         station_id: stationId,
         start,
         end,
+        coupon_code: couponCode,
       })
     );
 
@@ -106,6 +110,25 @@ export const ConfirmRentalScreen: React.FC = () => {
             <Text style={styles.rowLabel}>Đơn giá chốt (snapshot):</Text>
             <Text style={styles.rowValue}>{formatVND(hourlyRate)}/giờ</Text>
           </View>
+
+          {discountAmount && discountAmount > 0 ? (
+            <>
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Chi phí tạm tính:</Text>
+                <Text style={styles.rowValue}>
+                  {formatVND(estimatedSubtotal || estimatedTotal + discountAmount)}
+                </Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={[styles.rowLabel, { color: colors.primary }]}>
+                  Mã ưu đãi ({couponCode}):
+                </Text>
+                <Text style={[styles.rowValue, { color: colors.primary }]}>
+                  -{formatVND(discountAmount)}
+                </Text>
+              </View>
+            </>
+          ) : null}
 
           <View style={styles.divider} />
 

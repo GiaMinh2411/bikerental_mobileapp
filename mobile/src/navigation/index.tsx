@@ -98,11 +98,45 @@ function MainTabs() {
   );
 }
 
+const linking = {
+  prefixes: [
+    "http://localhost:8081",
+    "http://localhost:8085",
+    "http://127.0.0.1:8081",
+    "http://127.0.0.1:8085",
+    "bikerental://",
+  ],
+  config: {
+    screens: {
+      Main: {
+        screens: {
+          "Trang chủ": "",
+          "Trạm xe": "stations",
+          "Đơn thuê": "rentals",
+          "Yêu thích": "favorites",
+          "Tài khoản": "account",
+        },
+      },
+      Auth: "auth",
+      ModelsTab: "models",
+      StationsTab: "stations-list",
+      ModelDetail: "models/:id",
+      StationDetail: "stations/:id",
+      Booking: "booking",
+      ConfirmRental: "confirm",
+      RentalDetail: "rentals/:id",
+      Advice: "advice",
+      Settings: "settings",
+      Partner: "partner",
+    },
+  },
+};
+
 export function RootNavigator() {
   const { token } = useAppSelector((state) => state.session);
 
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       <Stack.Navigator
         initialRouteName="Main"
         screenOptions={{

@@ -451,7 +451,8 @@ export const StationCard: React.FC<{
   station: Station;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
-}> = React.memo(({ station, onPress, style }) => {
+  distanceKm?: number;
+}> = React.memo(({ station, onPress, style, distanceKm }) => {
   const bikeCount = station._count?.bikes ?? (station.bikes?.length || 0);
   const imageUrl =
     STATION_IMAGES[station.id] ||
@@ -482,6 +483,11 @@ export const StationCard: React.FC<{
           <View style={styles.signatureDot} />
           <Text style={styles.stationStatusText}>
             Mở cửa 05:00 - 22:00 · {districtLabel}
+            {distanceKm !== undefined && (
+              <Text style={{ color: colors.primary, fontWeight: "600" }}>
+                {" "}· Cách bạn {distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`}
+              </Text>
+            )}
           </Text>
         </View>
 
