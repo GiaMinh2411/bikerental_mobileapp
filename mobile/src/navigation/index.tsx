@@ -98,7 +98,7 @@ function MainTabs() {
   );
 }
 
-const linking = {
+const linking: any = {
   prefixes: [
     "http://localhost:8081",
     "http://localhost:8085",

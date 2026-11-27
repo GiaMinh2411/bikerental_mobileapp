@@ -284,8 +284,19 @@ export const BikeCard: React.FC<{
   onPress: () => void;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
+  isComparing?: boolean;
+  onToggleCompare?: () => void;
   style?: StyleProp<ViewStyle>;
-}> = React.memo(({ model, onPress, isFavorite = false, onToggleFavorite, style }) => {
+}> = React.memo(
+  ({
+    model,
+    onPress,
+    isFavorite = false,
+    onToggleFavorite,
+    isComparing = false,
+    onToggleCompare,
+    style,
+  }) => {
   const minPrice =
     model.matched_rate !== undefined
       ? model.matched_rate
@@ -341,17 +352,51 @@ export const BikeCard: React.FC<{
     featureTagLabel = "Bộ đề Shimano";
   }
 
-  const tripCount = 20 + ((model.id * 7) % 35);
+  const hasRealRating =
+    typeof model.review_count === "number" && model.review_count > 0;
+  const displayRating =
+    hasRealRating && model.rating_average
+      ? model.rating_average.toFixed(1)
+      : "5.0";
+  const displayReviewMeta = hasRealRating
+    ? `${model.review_count} đánh giá`
+    : "Sẵn sàng đặt";
 
   return (
     <Card style={[styles.bikeCard, style]}>
-      {/* CLEAN PHOTO CANVAS — NO CLUTTERED OVERLAY PILLS */}
+      {/* CLEAN PHOTO CANVAS */}
       <View style={styles.bikeImageWrapper}>
         <Image
           source={{ uri: getImageUrl(imagePath, true) }}
           style={styles.bikeImage}
           resizeMode="contain"
         />
+
+        {onToggleCompare && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`So sánh ${model.name}`}
+            style={[
+              styles.compareChipBtn,
+              isComparing && styles.compareChipBtnActive,
+            ]}
+            onPress={onToggleCompare}
+          >
+            <Ionicons
+              name={isComparing ? "checkmark" : "git-compare-outline"}
+              size={12}
+              color={isComparing ? colors.white : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.compareChipText,
+                isComparing && styles.compareChipTextActive,
+              ]}
+            >
+              {isComparing ? "Đang chọn" : "So sánh"}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {onToggleFavorite && (
           <TouchableOpacity
@@ -409,8 +454,8 @@ export const BikeCard: React.FC<{
           <View style={styles.bikeFooterRow}>
             <View style={styles.ratingBadge}>
               <Ionicons name="star" size={13} color="#D97706" />
-              <Text style={styles.ratingText}>5.0</Text>
-              <Text style={styles.tripsText}>· {tripCount} chuyến</Text>
+              <Text style={styles.ratingText}>{displayRating}</Text>
+              <Text style={styles.tripsText}>· {displayReviewMeta}</Text>
             </View>
 
             <View style={styles.priceContainer}>
@@ -437,6 +482,30 @@ export const BikeCard: React.FC<{
     </Card>
   );
 });
+
+export const BikeCardSkeleton: React.FC<{ style?: StyleProp<ViewStyle> }> = ({
+  style,
+}) => (
+  <Card style={[styles.bikeCard, style]}>
+    <View style={[styles.bikeImageWrapper, { backgroundColor: colors.surfaceRaised }]} />
+    <View style={styles.bikeInfo}>
+      <View style={[styles.skeletonLine, { width: "45%", height: 12 }]} />
+      <View style={[styles.skeletonLine, { width: "80%", height: 16, marginTop: 8 }]} />
+      <View style={[styles.skeletonLine, { width: "65%", height: 12, marginTop: 6 }]} />
+      <View style={styles.bikeCardDivider} />
+      <View style={styles.bikeFooterRow}>
+        <View style={[styles.skeletonLine, { width: 80, height: 14 }]} />
+        <View style={[styles.skeletonLine, { width: 92, height: 18 }]} />
+      </View>
+      <View
+        style={[
+          styles.skeletonLine,
+          { width: "100%", height: 34, marginTop: 12, borderRadius: radii.control },
+        ]}
+      />
+    </View>
+  </Card>
+);
 
 const STATION_IMAGES: Record<number, string> = {
   1: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=600&q=80",
@@ -670,6 +739,37 @@ const styles = StyleSheet.create({
     borderColor: colors.borderLight,
     alignItems: "center",
     justifyContent: "center",
+  },
+  compareChipBtn: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    height: 28,
+    borderRadius: radii.tag,
+    backgroundColor: "rgba(255, 255, 255, 0.92)",
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+  },
+  compareChipBtnActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  compareChipText: {
+    fontSize: 11,
+    fontWeight: "500",
+    color: colors.textMuted,
+  },
+  compareChipTextActive: {
+    color: colors.white,
+    fontWeight: "600",
+  },
+  skeletonLine: {
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: 4,
   },
   featureTagsRow: {
     flexDirection: "row",

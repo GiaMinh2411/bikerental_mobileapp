@@ -14,8 +14,9 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "../store";
 import { fetchModels, fetchStations, fetchTypes, toggleFavorite } from "../slices/data";
-import { Input, BikeCard, EmptyState } from "../components/ui";
-import { colors } from "../theme/config";
+import { Input, BikeCard, BikeCardSkeleton, EmptyState, Button } from "../components/ui";
+import { colors, fonts, radii } from "../theme/config";
+import { formatVND } from "../utils/format";
 
 export const ModelsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -23,8 +24,27 @@ export const ModelsScreen: React.FC = () => {
   const dispatch = useAppDispatch();
   const { width } = useWindowDimensions();
 
-  const { models, types, stations, favorites, isLoadingModels } =
+  const { models, types, stations, favorites, isLoadingModels, searchContext } =
     useAppSelector((state) => state.data);
+
+  const [compareIds, setCompareIds] = useState<number[]>([]);
+  const [isCompareModalVisible, setIsCompareModalVisible] = useState(false);
+
+  const toggleCompare = (id: number) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 3) return [...prev.slice(1), id];
+      return [...prev, id];
+    });
+  };
+
+  const comparedModels = useMemo(
+    () =>
+      compareIds
+        .map((id) => models.find((m) => m.id === id))
+        .filter((m): m is NonNullable<typeof m> => Boolean(m)),
+    [compareIds, models]
+  );
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -199,7 +219,9 @@ export const ModelsScreen: React.FC = () => {
           <View style={styles.timePill}>
             <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
             <Text style={styles.timePillText} numberOfLines={1}>
-              {route.params?.rentalTimeDisplay || "Hôm nay: 08:00 - 18:00"}
+              {route.params?.rentalTimeDisplay ||
+                searchContext.timeLabel ||
+                "Hôm nay: 08:00 - 18:00"}
             </Text>
           </View>
         </View>
@@ -478,11 +500,21 @@ export const ModelsScreen: React.FC = () => {
       >
         <View style={{ width: "100%", maxWidth: 1120 }}>
           {isLoadingModels ? (
-            <ActivityIndicator
-              size="large"
-              color={colors.primary}
-              style={{ marginTop: 40 }}
-            />
+            <View style={styles.gridContainer}>
+              {[1, 2, 3, 4, 5, 6].map((idx) => (
+                <View
+                  key={`sk-${idx}`}
+                  style={{
+                    width: cardWidth,
+                    display: "flex",
+                    flexGrow: 0,
+                    flexShrink: 0,
+                  }}
+                >
+                  <BikeCardSkeleton />
+                </View>
+              ))}
+            </View>
           ) : filteredModels.length === 0 ? (
             <EmptyState
               title="Không tìm thấy xe phù hợp"
@@ -505,6 +537,8 @@ export const ModelsScreen: React.FC = () => {
                   <BikeCard
                     model={model}
                     isFavorite={isFav(model.id)}
+                    isComparing={compareIds.includes(model.id)}
+                    onToggleCompare={() => toggleCompare(model.id)}
                     onToggleFavorite={() =>
                       dispatch(
                         toggleFavorite({
@@ -517,7 +551,9 @@ export const ModelsScreen: React.FC = () => {
                       navigation.navigate("ModelDetail", {
                         id: model.id,
                         selectedStation,
-                        rentalTimeDisplay: route.params?.rentalTimeDisplay,
+                        rentalTimeDisplay:
+                          route.params?.rentalTimeDisplay ||
+                          searchContext.timeLabel,
                       })
                     }
                   />
@@ -528,20 +564,150 @@ export const ModelsScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* 5. FLOATING MAP BUTTON - MIOTO BENCHMARK (Mobile only; Tablet & Desktop have it in header) */}
-      {!isTabletOrDesktop && (
-        <View style={styles.floatingMapWrapper}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Xem bản đồ trạm xe"
-            style={styles.floatingMapBtn}
-            onPress={() => navigation.navigate("StationsTab")}
-          >
-            <Ionicons name="map" size={15} color={colors.white} />
-            <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
-          </TouchableOpacity>
+      {/* 5. FLOATING MAP BUTTON OR COMPARISON BAR */}
+      {comparedModels.length > 0 ? (
+        <View style={styles.compareBarWrapper}>
+          <View style={styles.compareBar}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.compareBarTitle}>
+                Đã chọn {comparedModels.length}/3 mẫu xe để so sánh
+              </Text>
+              <Text style={styles.compareBarSub} numberOfLines={1}>
+                {comparedModels.map((m) => m.name).join(" · ")}
+              </Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Button
+                title="Bỏ chọn"
+                variant="ghost"
+                size="sm"
+                onPress={() => setCompareIds([])}
+              />
+              <Button
+                title="So sánh"
+                variant="primary"
+                size="sm"
+                onPress={() => setIsCompareModalVisible(true)}
+              />
+            </View>
+          </View>
         </View>
+      ) : (
+        !isTabletOrDesktop && (
+          <View style={styles.floatingMapWrapper}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Xem bản đồ trạm xe"
+              style={styles.floatingMapBtn}
+              onPress={() => navigation.navigate("StationsTab")}
+            >
+              <Ionicons name="map" size={15} color={colors.white} />
+              <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
+            </TouchableOpacity>
+          </View>
+        )
       )}
+
+      {/* 5B. MODAL SO SÁNH XE */}
+      <Modal
+        visible={isCompareModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsCompareModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalSheet, { maxWidth: 860, maxHeight: "88%" }]}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                So sánh chi tiết ({comparedModels.length} mẫu xe)
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setIsCompareModalVisible(false)}
+                style={styles.modalCloseBtn}
+              >
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.compareTable}>
+                {comparedModels.map((m) => {
+                  const rate =
+                    m.matched_rate !== undefined
+                      ? m.matched_rate
+                      : m.bikes && m.bikes.length > 0
+                        ? Math.min(...m.bikes.map((b) => b.price_per_hour))
+                        : 20000;
+                  let specs: Record<string, string> = {};
+                  try {
+                    specs = JSON.parse(m.specifications);
+                  } catch {
+                    specs = {};
+                  }
+                  return (
+                    <View key={m.id} style={styles.compareCol}>
+                      <Text style={styles.compareModelBrand}>{m.brand}</Text>
+                      <Text style={styles.compareModelName} numberOfLines={2}>
+                        {m.name}
+                      </Text>
+
+                      <View style={styles.compareRow}>
+                        <Text style={styles.compareRowLabel}>Giá theo giờ</Text>
+                        <Text style={styles.compareRowPrice}>
+                          {formatVND(rate)}/h
+                        </Text>
+                      </View>
+                      <View style={styles.compareRow}>
+                        <Text style={styles.compareRowLabel}>Gói 4 giờ (-15%)</Text>
+                        <Text style={styles.compareRowValue}>
+                          {formatVND(Math.round(rate * 4 * 0.85))}
+                        </Text>
+                      </View>
+                      <View style={styles.compareRow}>
+                        <Text style={styles.compareRowLabel}>Dòng xe</Text>
+                        <Text style={styles.compareRowValue}>
+                          {m.type?.name || "Xe đạp"}
+                        </Text>
+                      </View>
+                      <View style={styles.compareRow}>
+                        <Text style={styles.compareRowLabel}>Xe sẵn sàng</Text>
+                        <Text style={styles.compareRowValue}>
+                          {m.bikes?.filter((b) => b.status === "ACTIVE").length || 0} xe
+                        </Text>
+                      </View>
+
+                      {Object.entries(specs)
+                        .slice(0, 4)
+                        .map(([k, v]) => (
+                          <View key={k} style={styles.compareRow}>
+                            <Text style={styles.compareRowLabel}>{k}</Text>
+                            <Text style={styles.compareRowValue} numberOfLines={2}>
+                              {String(v)}
+                            </Text>
+                          </View>
+                        ))}
+
+                      <Button
+                        title="Chọn mẫu này"
+                        size="sm"
+                        style={{ marginTop: 12 }}
+                        onPress={() => {
+                          setIsCompareModalVisible(false);
+                          navigation.navigate("ModelDetail", {
+                            id: m.id,
+                            selectedStation,
+                          });
+                        }}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       {/* 6. MODAL CHỌN TRẠM NHẬN XE */}
       <Modal
@@ -911,5 +1077,86 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2,
+  },
+  compareBarWrapper: {
+    position: "absolute",
+    bottom: 16,
+    left: 16,
+    right: 16,
+    alignItems: "center",
+  },
+  compareBar: {
+    width: "100%",
+    maxWidth: 720,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.card,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    shadowColor: "#181816",
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  compareBarTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  compareBarSub: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  compareTable: {
+    flexDirection: "row",
+    gap: 12,
+    paddingBottom: 8,
+  },
+  compareCol: {
+    width: 240,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.card,
+    padding: 14,
+  },
+  compareModelBrand: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    fontWeight: "500",
+  },
+  compareModelName: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.text,
+    marginTop: 2,
+    marginBottom: 10,
+    minHeight: 38,
+  },
+  compareRow: {
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+    paddingVertical: 8,
+  },
+  compareRowLabel: {
+    fontSize: 11,
+    color: colors.textSubtle,
+    marginBottom: 2,
+  },
+  compareRowValue: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.text,
+  },
+  compareRowPrice: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.primary,
+    fontFamily: fonts.mono,
   },
 });

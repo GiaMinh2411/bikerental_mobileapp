@@ -14,13 +14,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "../store";
 import {
   fetchRentalDetail,
+  fetchStations,
   transitionRental,
   extendRentalThunk,
   submitRentalReview,
   clearDataError,
   clearActionMessage,
 } from "../slices/data";
-import { Button, Card, StatusBadge, ErrorBanner } from "../components/ui";
+import { Button, Card, StatusBadge, ErrorBanner, Input } from "../components/ui";
 import { colors } from "../theme/config";
 import { formatVND, formatDateTime, getImageUrl } from "../utils/format";
 
@@ -66,21 +67,28 @@ export const RentalDetailScreen: React.FC = () => {
   useEffect(() => {
     dispatch(clearDataError());
     dispatch(clearActionMessage());
+    if (stations.length === 0) {
+      dispatch(fetchStations());
+    }
     if (rentalId) {
       dispatch(fetchRentalDetail(rentalId));
     }
   }, [dispatch, rentalId]);
 
   useEffect(() => {
-    if (currentRental?.pickup_station_id && !selectedReturnStationId) {
-      setSelectedReturnStationId(currentRental.pickup_station_id);
+    if (currentRental?.pickup_station_id) {
+      setSelectedReturnStationId(
+        currentRental.return_station_id || currentRental.pickup_station_id
+      );
     }
     if (currentRental?.review) {
       setRating(currentRental.review.rating);
       setReviewContent(currentRental.review.content);
       setRatingSubmitted(true);
+    } else {
+      setRatingSubmitted(false);
     }
-  }, [currentRental]);
+  }, [currentRental?.id, currentRental?.review?.id]);
 
   if (isActionLoading && !currentRental) {
     return (
@@ -519,6 +527,17 @@ export const RentalDetailScreen: React.FC = () => {
             </Text>
           </View>
 
+          {currentRental.discount_amount && currentRental.discount_amount > 0 ? (
+            <View style={styles.billingRow}>
+              <Text style={[styles.billingLabel, { color: colors.primary }]}>
+                Mã ưu đãi ({currentRental.coupon_code}):
+              </Text>
+              <Text style={[styles.billingValue, { color: colors.primary, fontWeight: "600" }]}>
+                -{formatVND(currentRental.discount_amount)}
+              </Text>
+            </View>
+          ) : null}
+
           <View style={styles.billingRow}>
             <Text style={styles.billingLabel}>Tiền cọc giữ xe:</Text>
             <Text style={[styles.billingValue, { color: "#008E44", fontWeight: "600" }]}>
@@ -646,7 +665,13 @@ export const RentalDetailScreen: React.FC = () => {
                 </View>
 
                 <View style={styles.reviewInputWrap}>
-                  <Text style={styles.reviewInputLabel}>Nhận xét về xe và trạm lấy xe:</Text>
+                  <Input
+                    label="Nhận xét về xe và trạm lấy xe"
+                    value={reviewContent}
+                    onChangeText={setReviewContent}
+                    placeholder="Chia sẻ cảm nhận về chất lượng xe và trạm..."
+                    multiline
+                  />
                   <TouchableOpacity
                     style={styles.reviewPresetRow}
                     onPress={() =>
@@ -656,7 +681,7 @@ export const RentalDetailScreen: React.FC = () => {
                     }
                   >
                     <Text style={styles.reviewPresetText}>
-                      💡 "Xe đạp rất êm, phanh đĩa nhạy, mở khóa QR nhanh..."
+                      Gợi ý nhanh: "Xe đạp rất êm, phanh đĩa nhạy, mở khóa QR nhanh..."
                     </Text>
                   </TouchableOpacity>
                 </View>

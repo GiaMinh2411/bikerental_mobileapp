@@ -113,9 +113,6 @@ export interface Rental {
   hourly_rate: number;
   estimated_total: number;
   final_total: number | null;
-  coupon_code?: string | null;
-  discount_amount?: number;
-  review?: Review | null;
   status: RentalStatus;
   payment_status: "SIMULATED_PENDING" | "SIMULATED_PAID" | string;
   coupon_code?: string | null;
@@ -138,31 +135,6 @@ export interface AvailabilityQuote {
   estimated_total: number;
   coupon_code?: string | null;
   coupon_title?: string | null;
-}
-
-export interface Coupon {
-  id: number;
-  code: string;
-  title: string;
-  description: string;
-  kind: "PERCENT" | "FIXED";
-  value: number;
-  max_discount: number;
-  min_subtotal: number;
-  min_hours: number;
-  electric_only: boolean;
-  active: boolean;
-}
-
-export interface Review {
-  id: number;
-  rental_id: number;
-  user_id: number;
-  bike_model_id: number;
-  rating: number;
-  content: string;
-  created_at: string;
-  user?: { id: number; full_name: string };
 }
 
 export interface AdviceResponse {

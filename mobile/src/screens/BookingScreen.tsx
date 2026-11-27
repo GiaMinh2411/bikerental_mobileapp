@@ -14,10 +14,11 @@ import {
   checkAvailability,
   clearDataError,
   clearQuote,
+  fetchCoupons,
   fetchModelDetail,
   fetchStations,
 } from "../slices/data";
-import { Button, Card, ErrorBanner } from "../components/ui";
+import { Button, Card, ErrorBanner, Input } from "../components/ui";
 import { colors } from "../theme/config";
 import { formatVND, formatDateTime } from "../utils/format";
 
@@ -26,17 +27,29 @@ export const BookingScreen: React.FC = () => {
   const route = useRoute<any>();
   const dispatch = useAppDispatch();
 
-  const modelId = Number(route.params?.modelId || 1);
-  const initialStationId = Number(route.params?.stationId || 1);
+  const {
+    currentModel,
+    stations,
+    coupons,
+    searchContext,
+    quote,
+    isActionLoading,
+    error,
+  } = useAppSelector((state) => state.data);
 
-  const { currentModel, stations, quote, isActionLoading, error } =
-    useAppSelector((state) => state.data);
+  const modelId = Number(route.params?.modelId || 1);
+  const initialStationId = Number(
+    route.params?.stationId || searchContext.stationId || 1
+  );
 
   const [selectedStationId, setSelectedStationId] =
     useState<number>(initialStationId);
-  const [durationHours, setDurationHours] = useState<number>(
-    route.params?.durationHours ? Number(route.params.durationHours) : 2
-  );
+  const [durationHours, setDurationHours] = useState<number>(() => {
+    const raw =
+      route.params?.durationHours ?? searchContext.durationHours ?? 2;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 1 ? Math.min(24, n) : 2;
+  });
   const [couponCode, setCouponCode] = useState<string>(
     route.params?.couponCode || ""
   );
@@ -59,6 +72,7 @@ export const BookingScreen: React.FC = () => {
     dispatch(clearDataError());
     dispatch(fetchModelDetail(modelId));
     dispatch(fetchStations());
+    dispatch(fetchCoupons());
   }, [dispatch, modelId]);
 
   const handleCheckQuote = () => {
@@ -207,14 +221,32 @@ export const BookingScreen: React.FC = () => {
 
         {/* PROMOTION / COUPON SELECTOR */}
         <Card>
-          <Text style={styles.sectionHeader}>Mã giảm giá & Ưu đãi</Text>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-            {[
-              { code: "XANH20", label: "XANH20 (-20%)" },
-              { code: "WEEKEND4H", label: "WEEKEND4H (-25%)" },
-              { code: "STUDENT30", label: "STUDENT30 (-15k)" },
-              { code: "EBIKE15", label: "EBIKE15 (-15%)" },
-            ].map((c) => (
+          <Text style={styles.sectionHeader}>Mã giảm giá và ưu đãi</Text>
+          <Input
+            value={couponCode}
+            onChangeText={(txt) => {
+              setCouponCode(txt.toUpperCase());
+              dispatch(clearQuote());
+            }}
+            placeholder="Nhập mã ưu đãi (ví dụ: XANH20, STUDENT30)"
+            style={{ marginBottom: 10 }}
+          />
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            {(coupons.length > 0
+              ? coupons.map((c) => ({
+                  code: c.code,
+                  label:
+                    c.kind === "PERCENT"
+                      ? `${c.code} (-${c.value}%)`
+                      : `${c.code} (-${formatVND(c.value)})`,
+                }))
+              : [
+                  { code: "XANH20", label: "XANH20 (-20%)" },
+                  { code: "WEEKEND4H", label: "WEEKEND4H (-25%)" },
+                  { code: "STUDENT30", label: "STUDENT30 (-15.000 đ)" },
+                  { code: "EBIKE15", label: "EBIKE15 (-15%)" },
+                ]
+            ).map((c) => (
               <TouchableOpacity
                 key={c.code}
                 accessibilityRole="button"
@@ -229,7 +261,7 @@ export const BookingScreen: React.FC = () => {
                 }}
               >
                 <Ionicons
-                  name="pricetag"
+                  name="pricetag-outline"
                   size={12}
                   color={couponCode === c.code ? colors.white : colors.primary}
                 />

@@ -121,6 +121,11 @@ export const fetchStationDetail = createAsyncThunk(
   }
 );
 
+export const fetchCoupons = createAsyncThunk("data/fetchCoupons", async () => {
+  const res = await api.get<Coupon[]>("/coupons");
+  return res.data;
+});
+
 export const checkAvailability = createAsyncThunk(
   "data/checkAvailability",
   async (

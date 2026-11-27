@@ -15,8 +15,20 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "../store";
-import { fetchModels, fetchStations, fetchTypes, toggleFavorite } from "../slices/data";
-import { Button, BikeCard, StationCard, Card } from "../components/ui";
+import {
+  fetchModels,
+  fetchStations,
+  fetchTypes,
+  toggleFavorite,
+  setSearchContext,
+} from "../slices/data";
+import {
+  Button,
+  BikeCard,
+  BikeCardSkeleton,
+  StationCard,
+  Card,
+} from "../components/ui";
 import { AiChatBox } from "../components/AiChatBox";
 import { colors, radii, fonts } from "../theme/config";
 import { getImageUrl } from "../utils/format";
@@ -169,8 +181,39 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
+  const syncSearchContext = (timeTextOverride?: string) => {
+    const stationId =
+      selectedStationIndex >= 0 && stations.length > 0
+        ? stations[selectedStationIndex % stations.length]?.id
+        : undefined;
+    const durationHours =
+      timeRentalMode === "day"
+        ? Math.max(
+            1,
+            calEndMonth === calStartMonth
+              ? calEndDay - calStartDay
+              : 30 - calStartDay + calEndDay
+          ) * 24
+        : Math.max(
+            1,
+            (() => {
+              const p = parseInt(pickupHour.split(":")[0], 10);
+              const r = parseInt(returnHour.split(":")[0], 10);
+              return r >= p ? r - p : 24 - p + r;
+            })()
+          );
+    dispatch(
+      setSearchContext({
+        stationId,
+        durationHours: Math.min(24, durationHours),
+        timeLabel: timeTextOverride || rentalTimeDisplay,
+      })
+    );
+  };
+
   const handleApplyLocationSearch = () => {
     setIsLocationModalOpen(false);
+    syncSearchContext();
     let typeId: number | undefined;
     if (selectedDemand === "ghế trẻ em") typeId = 7;
     else if (selectedDemand === "thể thao") typeId = 3;
@@ -199,15 +242,12 @@ export const HomeScreen: React.FC = () => {
 
   const handleApplyTimeSelection = () => {
     setIsTimeModalOpen(false);
-    if (timeRentalMode === "day") {
-      setRentalTimeDisplay(
-        `${pickupHour} ${calStartDay}/${calStartMonth} - ${returnHour} ${calEndDay}/${calEndMonth} (${getDurationText()})`
-      );
-    } else {
-      setRentalTimeDisplay(
-        `Hôm nay: ${pickupHour} - ${returnHour} (${getDurationText()})`
-      );
-    }
+    const nextLabel =
+      timeRentalMode === "day"
+        ? `${pickupHour} ${calStartDay}/${calStartMonth} - ${returnHour} ${calEndDay}/${calEndMonth} (${getDurationText()})`
+        : `Hôm nay: ${pickupHour} - ${returnHour} (${getDurationText()})`;
+    setRentalTimeDisplay(nextLabel);
+    syncSearchContext(nextLabel);
   };
 
   const PROMOTIONS = [
@@ -638,7 +678,8 @@ export const HomeScreen: React.FC = () => {
                           accessibilityLabel="Tìm xe đạp"
                           icon="search"
                           size="md"
-                          onPress={() =>
+                          onPress={() => {
+                            syncSearchContext();
                             navigation.navigate("ModelsTab", {
                               category:
                                 activeRentalTab === "electric"
@@ -653,8 +694,8 @@ export const HomeScreen: React.FC = () => {
                                   ]?.id
                                   : undefined,
                               rentalTimeDisplay: rentalTimeDisplay,
-                            })
-                          }
+                            });
+                          }}
                           style={{ marginTop: 12 }}
                         />
                       </View>
@@ -775,7 +816,8 @@ export const HomeScreen: React.FC = () => {
                     accessibilityLabel="Tìm xe đạp"
                     icon="search"
                     size="md"
-                    onPress={() =>
+                    onPress={() => {
+                      syncSearchContext();
                       navigation.navigate("ModelsTab", {
                         category:
                           activeRentalTab === "electric" ? "electric" : "self",
@@ -786,8 +828,8 @@ export const HomeScreen: React.FC = () => {
                             ? stations[selectedStationIndex % stations.length]?.id
                             : undefined,
                         rentalTimeDisplay: rentalTimeDisplay,
-                      })
-                    }
+                      });
+                    }}
                     style={{ marginTop: 12 }}
                   />
                 </View>
@@ -880,37 +922,51 @@ export const HomeScreen: React.FC = () => {
           </View>
 
           <View style={styles.gridContainer}>
-            {displayedHomeModels.slice(0, 6).map((model) => (
-              <View
-                key={model.id}
-                style={{
-                  width: cardWidth,
-                  display: "flex",
-                  flexGrow: 0,
-                  flexShrink: 0,
-                }}
-              >
-                <BikeCard
-                  model={model}
-                  isFavorite={isFav(model.id)}
-                  onToggleFavorite={() => {
-                    if (!token) {
-                      navigation.navigate("Auth", {
-                        promptMessage:
-                          "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
-                      });
-                      return;
-                    }
-                    dispatch(
-                      toggleFavorite({ model, isFavorite: isFav(model.id) })
-                    );
-                  }}
-                  onPress={() =>
-                    navigation.navigate("ModelDetail", { id: model.id })
-                  }
-                />
-              </View>
-            ))}
+            {models.length === 0
+              ? [1, 2, 3].map((idx) => (
+                  <View
+                    key={`home-sk-${idx}`}
+                    style={{
+                      width: cardWidth,
+                      display: "flex",
+                      flexGrow: 0,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <BikeCardSkeleton />
+                  </View>
+                ))
+              : displayedHomeModels.slice(0, 6).map((model) => (
+                  <View
+                    key={model.id}
+                    style={{
+                      width: cardWidth,
+                      display: "flex",
+                      flexGrow: 0,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <BikeCard
+                      model={model}
+                      isFavorite={isFav(model.id)}
+                      onToggleFavorite={() => {
+                        if (!token) {
+                          navigation.navigate("Auth", {
+                            promptMessage:
+                              "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
+                          });
+                          return;
+                        }
+                        dispatch(
+                          toggleFavorite({ model, isFavorite: isFav(model.id) })
+                        );
+                      }}
+                      onPress={() =>
+                        navigation.navigate("ModelDetail", { id: model.id })
+                      }
+                    />
+                  </View>
+                ))}
           </View>
 
           {/* PROMOTIONS (EDITORIAL CARDS — NO OVERLAID BADGES ON DARK IMAGES) */}
@@ -939,7 +995,12 @@ export const HomeScreen: React.FC = () => {
                 key={promo.id}
                 activeOpacity={0.88}
                 accessibilityRole="button"
-                onPress={() => navigation.navigate("ModelsTab")}
+                onPress={() =>
+                  navigation.navigate("ModelsTab", {
+                    category: promo.code === "EBIKE15" ? "electric" : "all",
+                    selectedType: promo.code === "EBIKE15" ? 6 : undefined,
+                  })
+                }
                 style={styles.promoCard}
               >
                 <Image
