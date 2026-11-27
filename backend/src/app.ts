@@ -13,6 +13,7 @@ import {
   book,
   quote,
   transition,
+  extendRental,
   rentalInclude,
   available,
   dates,
@@ -80,6 +81,7 @@ const booking = z.object({
   station_id: z.number().int().positive(),
   start: z.iso.datetime({ offset: true }),
   end: z.iso.datetime({ offset: true }),
+  coupon_code: z.string().trim().max(30).optional(),
 });
 app.get("/health", async (_req, res) => {
   await db.$queryRaw`SELECT 1`;
@@ -248,7 +250,68 @@ app.get("/models/:id", async (req, res) => {
 });
 app.post("/availability", async (req, res) => {
   const d = booking.parse(req.body);
-  res.json(await quote(d.model_id, d.station_id, d.start, d.end));
+  res.json(await quote(d.model_id, d.station_id, d.start, d.end, d.coupon_code));
+});
+app.get("/coupons", async (_req, res) => {
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(await db.coupon.findMany({ where: { active: true }, orderBy: { id: "asc" } }));
+});
+app.get("/models/:id/reviews", async (req, res) => {
+  const bike_model_id = Number(req.params.id);
+  const reviews = await db.review.findMany({
+    where: { bike_model_id },
+    include: { user: { select: { id: true, full_name: true } } },
+    orderBy: { created_at: "desc" },
+    take: 20,
+  });
+  const avg = await db.review.aggregate({
+    where: { bike_model_id },
+    _avg: { rating: true },
+    _count: { id: true },
+  });
+  res.json({
+    reviews,
+    average: avg._avg.rating ? Math.round(avg._avg.rating * 10) / 10 : 5.0,
+    count: avg._count.id,
+  });
+});
+app.post("/rentals/:id/review", auth, async (req, res) => {
+  const schema = z.object({
+    rating: z.number().int().min(1).max(5),
+    content: z.string().trim().min(3).max(1000),
+  });
+  const data = schema.parse(req.body);
+  const rentalId = Number(req.params.id);
+  const r = await db.rental.findFirst({
+    where: { id: rentalId, user_id: res.locals.user },
+    include: { bike: true },
+  });
+  if (!r) throw new AppError(404, "Không tìm thấy đơn thuê.");
+  if (r.status !== "COMPLETED") {
+    throw new AppError(409, "Chỉ có thể đánh giá chuyến đi đã hoàn tất.");
+  }
+  const review = await db.review.upsert({
+    where: { rental_id: rentalId },
+    update: {
+      rating: data.rating,
+      content: data.content,
+    },
+    create: {
+      rental_id: rentalId,
+      user_id: res.locals.user,
+      bike_model_id: r.bike.bike_model_id,
+      rating: data.rating,
+      content: data.content,
+    },
+  });
+  res.json(review);
+});
+app.post("/rentals/:id/extend", auth, async (req, res) => {
+  const schema = z.object({
+    hours: z.number().int().min(1).max(24).default(1),
+  });
+  const data = schema.parse(req.body);
+  res.json(await extendRental(res.locals.user, Number(req.params.id), data.hours));
 });
 app.get("/favorites", auth, async (_req, res) =>
   res.json(
@@ -303,6 +366,7 @@ app.post("/rentals/:id/:action", auth, async (req, res) =>
       res.locals.user,
       Number(req.params.id),
       String(req.params.action),
+      req.body && typeof req.body === "object" ? req.body : undefined,
     ),
   ),
 );

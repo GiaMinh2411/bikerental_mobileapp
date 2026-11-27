@@ -15,6 +15,7 @@ model User {
   updated_at DateTime @updatedAt
   rentals Rental[]
   favorites Favorite[]
+  reviews Review[]
   @@map("users")
 }
 model Station {
@@ -48,6 +49,7 @@ model BikeModel {
   images BikeImage[]
   bikes Bike[]
   favorites Favorite[]
+  reviews Review[]
   @@index([type_id])
   @@map("bike_models")
 }
@@ -88,6 +90,8 @@ model Rental {
   hourly_rate Int
   estimated_total Int
   final_total Int?
+  coupon_code String?
+  discount_amount Int @default(0)
   status String @default("BOOKED")
   payment_status String @default("SIMULATED_PENDING")
   created_at DateTime @default(now())
@@ -96,6 +100,7 @@ model Rental {
   bike Bike @relation(fields:[bike_id],references:[id])
   pickup Station @relation("Pickup",fields:[pickup_station_id],references:[id])
   return_station Station? @relation("Return",fields:[return_station_id],references:[id])
+  review Review?
   @@index([bike_id,status,planned_start_at,planned_end_at])
   @@index([user_id,created_at])
   @@map("rentals")
@@ -108,4 +113,34 @@ model Favorite {
   model BikeModel @relation(fields:[bike_model_id],references:[id])
   @@id([user_id,bike_model_id])
   @@map("favorites")
+}
+model Coupon {
+  id Int @id @default(autoincrement())
+  code String @unique
+  title String
+  description String
+  kind String // PERCENT | FIXED
+  value Int
+  max_discount Int
+  min_subtotal Int @default(0)
+  min_hours Int @default(1)
+  electric_only Boolean @default(false)
+  active Boolean @default(true)
+  created_at DateTime @default(now())
+  @@map("coupons")
+}
+model Review {
+  id Int @id @default(autoincrement())
+  rental_id Int @unique
+  user_id Int
+  bike_model_id Int
+  rating Int
+  content String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  rental Rental @relation(fields:[rental_id],references:[id],onDelete:Cascade)
+  user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
+  model BikeModel @relation(fields:[bike_model_id],references:[id],onDelete:Cascade)
+  @@index([bike_model_id,created_at])
+  @@map("reviews")
 }

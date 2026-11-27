@@ -416,9 +416,9 @@ export const HomeScreen: React.FC = () => {
   const heroMaskStyle: any =
     Platform.OS === "web" && isDesktop
       ? {
-          backgroundImage:
-            "linear-gradient(90deg, #F7F7F5 0%, rgba(247,247,245,0.96) 38%, rgba(247,247,245,0.45) 64%, rgba(247,247,245,0.04) 100%)",
-        }
+        backgroundImage:
+          "linear-gradient(90deg, #F7F7F5 0%, rgba(247,247,245,0.96) 38%, rgba(247,247,245,0.45) 64%, rgba(247,247,245,0.04) 100%)",
+      }
       : {};
 
   return (
@@ -649,8 +649,8 @@ export const HomeScreen: React.FC = () => {
                               selectedStation:
                                 selectedStationIndex >= 0 && stations.length > 0
                                   ? stations[
-                                      selectedStationIndex % stations.length
-                                    ]?.id
+                                    selectedStationIndex % stations.length
+                                  ]?.id
                                   : undefined,
                             })
                           }
@@ -679,12 +679,12 @@ export const HomeScreen: React.FC = () => {
                 </Text>
 
                 <View style={styles.searchCard}>
-                  <View style={[styles.segmentedRow, { width: "100%" }]}>
+                  <View style={styles.segmentedRow}>
                     <TouchableOpacity
                       accessibilityRole="button"
                       style={[
                         styles.segmentBtn,
-                        { flex: 1, alignItems: "center" },
+                        { flex: 1 },
                         activeRentalTab === "self" && styles.segmentBtnActive,
                       ]}
                       onPress={() => setActiveRentalTab("self")}
@@ -694,7 +694,6 @@ export const HomeScreen: React.FC = () => {
                           styles.segmentText,
                           activeRentalTab === "self" && styles.segmentTextActive,
                         ]}
-                        numberOfLines={1}
                       >
                         Xe tự đạp
                       </Text>
@@ -704,7 +703,7 @@ export const HomeScreen: React.FC = () => {
                       accessibilityRole="button"
                       style={[
                         styles.segmentBtn,
-                        { flex: 1, alignItems: "center" },
+                        { flex: 1 },
                         activeRentalTab === "electric" && styles.segmentBtnActive,
                       ]}
                       onPress={() => setActiveRentalTab("electric")}
@@ -714,7 +713,6 @@ export const HomeScreen: React.FC = () => {
                           styles.segmentText,
                           activeRentalTab === "electric" && styles.segmentTextActive,
                         ]}
-                        numberOfLines={1}
                       >
                         Trợ lực điện
                       </Text>
@@ -812,7 +810,8 @@ export const HomeScreen: React.FC = () => {
               <View
                 key={idx}
                 style={[
-                  isTablet ? styles.metricItemDesktop : styles.metricItemMobile,
+                  styles.metricItem,
+                  !isTablet && styles.metricItemMobile,
                   isTablet && idx > 0 && styles.metricItemBorderLeft,
                 ]}
               >
@@ -1096,13 +1095,7 @@ export const HomeScreen: React.FC = () => {
                 desc: "Đưa xe về trạm, xác nhận trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
               },
             ].map((item, idx) => (
-              <Card
-                key={idx}
-                style={[
-                  styles.stepCard,
-                  { width: isTablet ? "48.8%" : "100%" },
-                ]}
-              >
+              <Card key={idx} style={styles.stepCard}>
                 <Text style={styles.stepMonoNum}>{item.step}</Text>
                 <Text style={styles.stepTitle}>{item.title}</Text>
                 <Text style={styles.stepDesc}>{item.desc}</Text>
@@ -1484,7 +1477,7 @@ export const HomeScreen: React.FC = () => {
                       style={[
                         styles.dropdownItem,
                         selectedStationIndex === -1 &&
-                          styles.dropdownItemActive,
+                        styles.dropdownItemActive,
                       ]}
                       onPress={() => {
                         setSelectedStationIndex(-1);
@@ -1495,7 +1488,7 @@ export const HomeScreen: React.FC = () => {
                         style={[
                           styles.dropdownItemText,
                           selectedStationIndex === -1 &&
-                            styles.dropdownItemTextActive,
+                          styles.dropdownItemTextActive,
                         ]}
                       >
                         TP. Hồ Chí Minh (Tất cả trạm)
@@ -1508,7 +1501,7 @@ export const HomeScreen: React.FC = () => {
                         style={[
                           styles.dropdownItem,
                           selectedStationIndex === idx &&
-                            styles.dropdownItemActive,
+                          styles.dropdownItemActive,
                         ]}
                         onPress={() => {
                           setSelectedStationIndex(idx);
@@ -1519,7 +1512,7 @@ export const HomeScreen: React.FC = () => {
                           style={[
                             styles.dropdownItemText,
                             selectedStationIndex === idx &&
-                              styles.dropdownItemTextActive,
+                            styles.dropdownItemTextActive,
                           ]}
                         >
                           {st.name}
@@ -2334,13 +2327,14 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     paddingVertical: 12,
   },
-  metricItemDesktop: {
+  metricItem: {
     flex: 1,
     paddingHorizontal: 20,
   },
   metricItemMobile: {
+    flex: 0,
     width: "50%",
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 16,
   },
   metricItemBorderLeft: {

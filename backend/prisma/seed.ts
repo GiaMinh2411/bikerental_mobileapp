@@ -718,6 +718,84 @@ for (let i = 1; i <= 4; i++) {
   });
 }
 
+// COUPONS MATCHING PROMOTION CARDS
+const coupons = [
+  {
+    code: "XANH20",
+    title: "Giảm 20% chuyến đầu",
+    description: "Áp dụng cho mọi dòng xe, giảm tối đa 50.000 đ.",
+    kind: "PERCENT",
+    value: 20,
+    max_discount: 50000,
+    min_subtotal: 0,
+    min_hours: 1,
+    electric_only: false,
+    active: true,
+  },
+  {
+    code: "WEEKEND4H",
+    title: "Ưu đãi thuê 3 giờ trở lên",
+    description: "Giảm 25% tối đa 60.000 đ cho chuyến từ 3 giờ.",
+    kind: "PERCENT",
+    value: 25,
+    max_discount: 60000,
+    min_subtotal: 0,
+    min_hours: 3,
+    electric_only: false,
+    active: true,
+  },
+  {
+    code: "STUDENT30",
+    title: "Ưu đãi học sinh · sinh viên",
+    description: "Giảm trực tiếp 15.000 đ cho đơn từ 30.000 đ.",
+    kind: "FIXED",
+    value: 15000,
+    max_discount: 15000,
+    min_subtotal: 30000,
+    min_hours: 1,
+    electric_only: false,
+    active: true,
+  },
+  {
+    code: "EBIKE15",
+    title: "Giảm 15% dòng xe trợ lực điện",
+    description: "Áp dụng riêng cho xe trợ lực điện, giảm tối đa 40.000 đ.",
+    kind: "PERCENT",
+    value: 15,
+    max_discount: 40000,
+    min_subtotal: 0,
+    min_hours: 1,
+    electric_only: true,
+    active: true,
+  },
+];
+
+for (const c of coupons) {
+  await db.coupon.upsert({
+    where: { code: c.code },
+    update: c,
+    create: c,
+  });
+}
+
+const completedRental = await db.rental.findUnique({
+  where: { id: 3 },
+  include: { bike: true },
+});
+if (completedRental) {
+  await db.review.upsert({
+    where: { rental_id: 3 },
+    update: {},
+    create: {
+      rental_id: 3,
+      user_id: 1,
+      bike_model_id: completedRental.bike.bike_model_id,
+      rating: 5,
+      content: "Xe chạy êm, khóa QR mở nhanh ngay tại trạm Bến Bạch Đằng.",
+    },
+  });
+}
+
 console.log({
   users: await db.user.count(),
   stations: await db.station.count(),
@@ -726,6 +804,8 @@ console.log({
   bikes: await db.bike.count(),
   images: await db.bikeImage.count(),
   rentals: await db.rental.count(),
+  coupons: await db.coupon.count(),
+  reviews: await db.review.count(),
 });
 
 await db.$disconnect();
