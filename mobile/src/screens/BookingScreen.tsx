@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
   },
   pageSubtitle: {
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   },
   quoteTotalValue: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
 });

@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   stationName: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
     textAlign: "center",
   },

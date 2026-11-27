@@ -341,6 +341,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSubtle,
     marginTop: 6,
-    fontStyle: "italic",
   },
 });

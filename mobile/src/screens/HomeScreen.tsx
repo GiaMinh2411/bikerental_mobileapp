@@ -89,13 +89,13 @@ export const HomeScreen: React.FC = () => {
       ? numColumns === 1
         ? "100%"
         : numColumns === 2
-        ? "calc((100% - 16px) / 2)"
-        : "calc((100% - 32px) / 3)"
+          ? "calc((100% - 16px) / 2)"
+          : "calc((100% - 32px) / 3)"
       : numColumns === 1
-      ? "100%"
-      : numColumns === 2
-      ? "48.5%"
-      : "32%";
+        ? "100%"
+        : numColumns === 2
+          ? "48.5%"
+          : "32%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
@@ -226,8 +226,8 @@ export const HomeScreen: React.FC = () => {
   const PROMOTIONS = [
     {
       id: 1,
-      tag: "THÀNH VIÊN MỚI",
-      title: "Giảm 20% Chuyến Đầu",
+      tag: "Thành viên mới",
+      title: "Giảm 20% chuyến đầu",
       desc: "Nhập mã XANH20 khi đặt xe mô phỏng",
       code: "XANH20",
       expiry: "HSD: 31/12/2026",
@@ -235,8 +235,8 @@ export const HomeScreen: React.FC = () => {
     },
     {
       id: 2,
-      tag: "CUỐI TUẦN THẢNH THƠI",
-      title: "Thuê 3 Giờ Tặng 1 Giờ",
+      tag: "Cuối tuần thảnh thơi",
+      title: "Thuê 3 giờ tặng 1 giờ",
       desc: "Áp dụng cho mọi trạm tại Quận 1 & Quận 7",
       code: "WEEKEND4H",
       expiry: "Chủ nhật hàng tuần",
@@ -244,8 +244,8 @@ export const HomeScreen: React.FC = () => {
     },
     {
       id: 3,
-      tag: "HỌC SINH · SINH VIÊN",
-      title: "Ưu Đãi Xe Phố & Xe Gấp",
+      tag: "Học sinh · Sinh viên",
+      title: "Ưu đãi xe phố & xe gấp",
       desc: "Đồng giá chỉ từ 15.000 đ/giờ trải nghiệm",
       code: "STUDENT30",
       expiry: "HSD: 30/11/2026",
@@ -253,8 +253,8 @@ export const HomeScreen: React.FC = () => {
     },
     {
       id: 4,
-      tag: "TRỢ LỰC ĐIỆN E-BIKE",
-      title: "Giảm 15% Đạp Nhẹ Tênh",
+      tag: "Trợ lực điện E-Bike",
+      title: "Giảm 15% đạp nhẹ tênh",
       desc: "Pin 60km vượt cầu Thủ Thiêm & Cầu Ba Son",
       code: "EBIKE15",
       expiry: "Áp dụng hôm nay",
@@ -331,27 +331,27 @@ export const HomeScreen: React.FC = () => {
       title: "Top 5 cung đường đạp xe đón bình minh và hoàng hôn đẹp nhất TP.HCM",
       time: "5 phút đọc",
       date: "16/11/2026",
-      tag: "CẨM NANG VI VU",
+      tag: "Cẩm nang vi vu",
       image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
-      desc: "Từ cung đường ven sông Bến Bạch Đằng, Cầu Ba Son lộng gió đến đại lộ cây xanh Phú Mỹ Hưng...",
+      desc: "Từ cung đường ven sông Bến Bạch Đằng, Cầu Ba Son lộng gió đến đại lộ cây xanh Phú Mỹ Hưng.",
     },
     {
       id: 2,
-      title: "Kinh nghiệm đạp xe đêm ngắm sông Sài Gòn và Landmark 81 cực chill",
+      title: "Kinh nghiệm đạp xe đêm ngắm sông Sài Gòn và Landmark 81",
       time: "4 phút đọc",
       date: "14/11/2026",
-      tag: "TRẢI NGHIỆM ĐÔ THỊ",
+      tag: "Trải nghiệm đô thị",
       image: "https://images.unsplash.com/photo-1508873696983-2df5703bc20d?auto=format&fit=crop&w=600&q=80",
-      desc: "Những lưu ý quan trọng về đèn phản quang, tốc độ an toàn và các điểm dừng chân ngắm cảnh đắt giá.",
+      desc: "Những lưu ý quan trọng về đèn phản quang, tốc độ an toàn và các điểm dừng chân ngắm cảnh.",
     },
     {
       id: 3,
       title: "Lợi ích sức khỏe và mẹo đạp xe trợ lực điện đi làm mỗi ngày",
       time: "6 phút đọc",
       date: "12/11/2026",
-      tag: "SỐNG XANH 2026",
+      tag: "Sống xanh 2026",
       image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=600&q=80",
-      desc: "Cách phối hợp nhịp nhàng giữa đạp cơ và mô-tơ trợ lực để đi làm không mệt mỏi, tiết kiệm 100% tiền xăng.",
+      desc: "Cách phối hợp nhịp nhàng giữa đạp cơ và mô-tơ trợ lực để đi làm nhẹ nhàng, tiết kiệm chi phí.",
     },
   ];
 
@@ -426,1714 +426,1713 @@ export const HomeScreen: React.FC = () => {
             { opacity: fadeAnim, width: "100%", maxWidth: 1160 },
           ]}
         >
-        {/* MIOTO-STYLE TOP NAVBAR */}
-        <View style={styles.topNav}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            style={styles.navBrand}
-            onPress={() => navigation.navigate("HomeTab")}
-          >
-            <View style={styles.navLogoIcon}>
-              <Ionicons name="bicycle" size={20} color={colors.primary} />
-            </View>
-            <Text style={styles.navBrandText}>BIKE RENTAL</Text>
-          </TouchableOpacity>
-
-          <View style={styles.navRight}>
-            {width >= 768 && (
-              <View style={styles.navDesktopLinks}>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  onPress={() => navigation.navigate("StationsTab")}
-                  style={styles.navLinkItem}
-                >
-                  <Text style={styles.navLinkText}>Trạm xe</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  onPress={() => navigation.navigate("Partner")}
-                  style={styles.navLinkItem}
-                >
-                  <Text style={styles.navLinkText}>Đối tác điểm trạm</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  onPress={() => setIsAiChatOpen(true)}
-                  style={styles.navLinkItem}
-                >
-                  <Text style={styles.navLinkText}>Tư vấn AI</Text>
-                </TouchableOpacity>
+          {/* MIOTO-STYLE TOP NAVBAR */}
+          <View style={styles.topNav}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.navBrand}
+              onPress={() => navigation.navigate("HomeTab")}
+            >
+              <View style={styles.navLogoIcon}>
+                <Ionicons name="bicycle" size={18} color={colors.primary} />
               </View>
-            )}
+              <Text style={styles.navBrandText}>Bike Rental</Text>
+            </TouchableOpacity>
 
-            {token && user ? (
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.userProfilePill}
-                onPress={() => navigation.navigate("AccountTab")}
-              >
-                <View style={styles.userAvatarSm}>
-                  <Text style={styles.userAvatarSmText}>
-                    {user.full_name?.charAt(0)?.toUpperCase() || "U"}
+            <View style={styles.navRight}>
+              {width >= 768 && (
+                <View style={styles.navDesktopLinks}>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => navigation.navigate("StationsTab")}
+                    style={styles.navLinkItem}
+                  >
+                    <Text style={styles.navLinkText}>Trạm xe</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => navigation.navigate("Partner")}
+                    style={styles.navLinkItem}
+                  >
+                    <Text style={styles.navLinkText}>Đối tác điểm trạm</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => setIsAiChatOpen(true)}
+                    style={styles.navLinkItem}
+                  >
+                    <Text style={styles.navLinkText}>Tư vấn AI</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {token && user ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.userProfilePill}
+                  onPress={() => navigation.navigate("AccountTab")}
+                >
+                  <View style={styles.userAvatarSm}>
+                    <Text style={styles.userAvatarSmText}>
+                      {user.full_name?.charAt(0)?.toUpperCase() || "U"}
+                    </Text>
+                  </View>
+                  <Text style={styles.userGreetingText} numberOfLines={1}>
+                    {user.full_name?.split(" ").slice(-1)[0] || "Tôi"}
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={14}
+                    color={colors.textSubtle}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.authButtonsRow}>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.registerNavBtn}
+                    onPress={() =>
+                      navigation.navigate("Auth", { initialMode: "register" })
+                    }
+                  >
+                    <Text style={styles.registerNavText}>Đăng ký</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.loginNavBtn}
+                    onPress={() =>
+                      navigation.navigate("Auth", { initialMode: "login" })
+                    }
+                  >
+                    <Text style={styles.loginNavText}>Đăng nhập</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* MIOTO-STYLE HERO BANNER */}
+          <View style={styles.heroOuter}>
+            <ImageBackground
+              source={{ uri: HERO_BG }}
+              style={styles.heroBg}
+              imageStyle={styles.heroBgImage}
+              resizeMode="cover"
+            >
+              <View style={styles.heroOverlay}>
+                <View style={styles.heroTextContainer}>
+                  <Text style={styles.heroMainTitle}>
+                    Bike Rental - Cùng Bạn Trên Mọi Hành Trình
+                  </Text>
+                  <Text style={styles.heroSubtitle}>
+                    Một chiếc xe, vạn nẻo đường xanh. Trải nghiệm sự khác biệt từ
+                    hơn 48 xe đạp đời mới khắp TP. Hồ Chí Minh
                   </Text>
                 </View>
-                <Text style={styles.userGreetingText} numberOfLines={1}>
-                  {user.full_name?.split(" ").slice(-1)[0] || "Tôi"}
-                </Text>
-                <Ionicons
-                  name="chevron-forward"
-                  size={14}
-                  color={colors.textSubtle}
-                />
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.authButtonsRow}>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={styles.registerNavBtn}
-                  onPress={() =>
-                    navigation.navigate("Auth", { initialMode: "register" })
-                  }
-                >
-                  <Text style={styles.registerNavText}>Đăng ký</Text>
-                </TouchableOpacity>
 
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={styles.loginNavBtn}
-                  onPress={() =>
-                    navigation.navigate("Auth", { initialMode: "login" })
-                  }
-                >
-                  <Text style={styles.loginNavText}>Đăng nhập</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        </View>
-
-        {/* MIOTO-STYLE HERO BANNER */}
-        <View style={styles.heroOuter}>
-          <ImageBackground
-            source={{ uri: HERO_BG }}
-            style={styles.heroBg}
-            imageStyle={styles.heroBgImage}
-            resizeMode="cover"
-          >
-            <View style={styles.heroOverlay}>
-              <View style={styles.heroTextContainer}>
-                <Text style={styles.heroMainTitle}>
-                  Bike Rental - Cùng Bạn Trên Mọi Hành Trình
-                </Text>
-                <Text style={styles.heroSubtitle}>
-                  Một chiếc xe, vạn nẻo đường xanh. Trải nghiệm sự khác biệt từ
-                  hơn 48 xe đạp đời mới khắp TP. Hồ Chí Minh
-                </Text>
-              </View>
-
-              {/* SEARCH BOX TABS */}
-              <View
-                style={[
-                  styles.searchTabsRow,
-                  width < 768 && { width: "100%", alignSelf: "center", gap: 4 },
-                ]}
-              >
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={[
-                    styles.searchTab,
-                    width < 768 && { flex: 1, paddingHorizontal: 6 },
-                    activeRentalTab === "self" && styles.searchTabActive,
-                  ]}
-                  onPress={() => setActiveRentalTab("self")}
-                >
-                  <Ionicons
-                    name="bicycle"
-                    size={16}
-                    color={
-                      activeRentalTab === "self" ? colors.white : colors.text
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.searchTabText,
-                      activeRentalTab === "self" && styles.searchTabTextActive,
-                    ]}
-                  >
-                    Xe tự đạp
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={[
-                    styles.searchTab,
-                    width < 768 && { flex: 1, paddingHorizontal: 6 },
-                    activeRentalTab === "electric" && styles.searchTabActive,
-                  ]}
-                  onPress={() => setActiveRentalTab("electric")}
-                >
-                  <Ionicons
-                    name="flash"
-                    size={15}
-                    color={
-                      activeRentalTab === "electric"
-                        ? colors.white
-                        : colors.text
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.searchTabText,
-                      activeRentalTab === "electric" &&
-                        styles.searchTabTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {width < 400 ? "Trợ lực điện" : "Xe trợ lực điện"}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={[
-                    styles.searchTab,
-                    width < 768 && { flex: 1, paddingHorizontal: 6 },
-                    activeRentalTab === "ai" && styles.searchTabActive,
-                  ]}
-                  onPress={() => {
-                    setActiveRentalTab("ai");
-                    setIsAiChatOpen(true);
-                  }}
-                >
-                  <Ionicons
-                    name="sparkles"
-                    size={15}
-                    color={
-                      activeRentalTab === "ai" ? colors.white : colors.text
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.searchTabText,
-                      activeRentalTab === "ai" && styles.searchTabTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Tư vấn AI
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* MAIN SEARCH BOX */}
-              <View style={styles.searchCard}>
+                {/* SEARCH BOX TABS */}
                 <View
                   style={[
-                    styles.searchInputsGrid,
-                    !isDesktop && { flexDirection: "column", alignItems: "stretch", gap: 10 },
+                    styles.searchTabsRow,
+                    width < 768 && { width: "100%", alignSelf: "center", gap: 4 },
                   ]}
                 >
-                  {/* FIELD 1: LOCATION */}
                   <TouchableOpacity
                     accessibilityRole="button"
                     style={[
-                      styles.searchField,
-                      !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
+                      styles.searchTab,
+                      width < 768 && { flex: 1, paddingHorizontal: 6 },
+                      activeRentalTab === "self" && styles.searchTabActive,
                     ]}
-                    onPress={() => setIsLocationModalOpen(true)}
+                    onPress={() => setActiveRentalTab("self")}
                   >
-                    <View style={styles.fieldIcon}>
-                      <Ionicons
-                        name="location"
-                        size={20}
-                        color={colors.primary}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
-                      <Text style={styles.fieldValue} numberOfLines={1}>
-                        {selectedStationIndex === -1 ? "TP. Hồ Chí Minh" : currentStationName}
-                      </Text>
-                    </View>
                     <Ionicons
-                      name="chevron-down"
-                      size={18}
-                      color="#64748B"
-                    />
-                  </TouchableOpacity>
-
-                  {isDesktop ? (
-                    <View style={styles.fieldDivider} />
-                  ) : (
-                    <View style={styles.fieldDividerHorizontal} />
-                  )}
-
-                  {/* FIELD 2: TIME */}
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    style={[
-                      styles.searchField,
-                      !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
-                    ]}
-                    onPress={() => setIsTimeModalOpen(true)}
-                  >
-                    <View style={styles.fieldIcon}>
-                      <Ionicons
-                        name="calendar"
-                        size={19}
-                        color={colors.primary}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.fieldLabel}>Thời gian thuê</Text>
-                      <Text style={styles.fieldValue} numberOfLines={1}>
-                        {rentalTimeDisplay}
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-down"
+                      name="bicycle"
                       size={16}
-                      color={colors.textSubtle}
-                    />
-                  </TouchableOpacity>
-
-                  {/* SUBMIT BUTTON */}
-                  <View
-                    style={[
-                      styles.searchButtonWrapper,
-                      !isDesktop && { minWidth: "100%", width: "100%", marginTop: 4 },
-                    ]}
-                  >
-                    <Button
-                      title="Tìm xe đạp"
-                      accessibilityLabel="Tìm xe đạp"
-                      icon="search"
-                      size="lg"
-                      onPress={() =>
-                        navigation.navigate("ModelsTab", {
-                          category:
-                            activeRentalTab === "electric"
-                              ? "electric"
-                              : "self",
-                          selectedType:
-                            activeRentalTab === "electric" ? 6 : undefined,
-                          selectedStation:
-                            selectedStationIndex >= 0 && stations.length > 0
-                              ? stations[selectedStationIndex % stations.length]?.id
-                              : undefined,
-                        })
+                      color={
+                        activeRentalTab === "self" ? colors.white : colors.text
                       }
-                      style={styles.searchSubmitBtn}
-                    />
-                  </View>
-                </View>
-              </View>
-            </View>
-          </ImageBackground>
-        </View>
-
-        {/* AI PROMO BANNER */}
-        <TouchableOpacity
-          activeOpacity={0.88}
-          onPress={() => setIsAiChatOpen(true)}
-          style={styles.aiPromoBanner}
-        >
-          <View style={styles.aiPromoLeft}>
-            <View style={styles.aiPromoIcon}>
-              <Ionicons name="sparkles" size={20} color={colors.white} />
-            </View>
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.aiPromoTitle}>
-                Trợ lý AI tư vấn chọn xe thông minh
-              </Text>
-              <Text style={styles.aiPromoDesc}>
-                Chat trực tiếp với AI để nhận gợi ý mẫu xe tối ưu nhất cho bạn!
-              </Text>
-            </View>
-          </View>
-          <Button
-            title="Nhờ AI chọn xe"
-            size="sm"
-            variant="secondary"
-            onPress={() => setIsAiChatOpen(true)}
-            style={{ marginLeft: 8 }}
-          />
-        </TouchableOpacity>
-
-        {/* PROMO CAROUSEL WITH REAL IMAGES (MIOTO STYLE) */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
-            <Text style={styles.sectionSubTitle}>Nhận ngay ưu đãi hấp dẫn cho chuyến vi vu tiếp theo của bạn</Text>
-          </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("ModelsTab")}
-          >
-            <Text style={styles.seeAllText}>Xem tất cả</Text>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.promoScroll}
-        >
-          {PROMOTIONS.map((promo) => (
-            <TouchableOpacity
-              key={promo.id}
-              activeOpacity={0.9}
-              accessibilityRole="button"
-              onPress={() => navigation.navigate("ModelsTab")}
-              style={styles.promoCardContainer}
-            >
-              <ImageBackground
-                source={{ uri: promo.bg }}
-                style={styles.promoCardBg}
-                imageStyle={{ borderRadius: 20 }}
-                resizeMode="cover"
-              >
-                <View style={styles.promoCardOverlay}>
-                  <View style={styles.promoCardBadge}>
-                    <Text style={styles.promoCardBadgeText}>{promo.tag}</Text>
-                  </View>
-                  <Text style={styles.promoCardTitle}>{promo.title}</Text>
-                  <Text style={styles.promoCardDesc}>{promo.desc}</Text>
-
-                  <View style={styles.promoCardFooter}>
-                    <View style={styles.promoCodePill}>
-                      <Ionicons name="copy-outline" size={12} color={colors.primary} />
-                      <Text style={styles.promoCodeText}>{promo.code}</Text>
-                    </View>
-                    <Text style={styles.promoExpiryText}>{promo.expiry}</Text>
-                  </View>
-                </View>
-              </ImageBackground>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* 4 QUICK STATS */}
-        <View style={[styles.statsRow, !isDesktop && styles.statsRowMobile]}>
-          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-            <Ionicons name="bicycle" size={22} color={colors.primary} />
-            <Text style={styles.statNumber}>48+ Xe</Text>
-            <Text style={styles.statLabel}>Sẵn sàng tại trạm</Text>
-          </Card>
-          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-            <Ionicons name="location" size={22} color={colors.primary} />
-            <Text style={styles.statNumber}>6 Trạm</Text>
-            <Text style={styles.statLabel}>Trung tâm TP.HCM</Text>
-          </Card>
-          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-            <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
-            <Text style={styles.statNumber}>100%</Text>
-            <Text style={styles.statLabel}>Bảo dưỡng định kỳ</Text>
-          </Card>
-          <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
-            <Ionicons name="leaf" size={22} color={colors.primary} />
-            <Text style={styles.statNumber}>0g CO2</Text>
-            <Text style={styles.statLabel}>Di chuyển xanh</Text>
-          </Card>
-        </View>
-
-        {/* HOW IT WORKS (HƯỚNG DẪN 4 BƯỚC THUÊ XE) */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quy trình thuê xe đơn giản</Text>
-        </View>
-
-        <View style={styles.stepsContainer}>
-          {[
-            {
-              step: "1",
-              icon: "search-outline",
-              title: "Chọn xe & trạm",
-              desc: "Tìm mẫu xe yêu thích và chọn trạm nhận xe thuận tiện gần bạn nhất.",
-            },
-            {
-              step: "2",
-              icon: "calendar-outline",
-              title: "Kiểm tra & đặt trước",
-              desc: "Chọn giờ thuê, hệ thống kiểm tra lịch tức thì và snapshot cố định giá.",
-            },
-            {
-              step: "3",
-              icon: "bicycle-outline",
-              title: "Nhận xe tại trạm",
-              desc: "Đến trạm trong khung giờ, bấm nhận xe mô phỏng và bắt đầu chuyến đi.",
-            },
-            {
-              step: "4",
-              icon: "checkmark-circle-outline",
-              title: "Trả xe & hoàn tất",
-              desc: "Đưa xe về trạm, bấm trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
-            },
-          ].map((item, idx) => (
-            <Card key={idx} style={styles.stepCard}>
-              <View style={styles.stepBadge}>
-                <Text style={styles.stepBadgeText}>Bước {item.step}</Text>
-              </View>
-              <View style={styles.stepIconWrap}>
-                <Ionicons
-                  name={item.icon as any}
-                  size={26}
-                  color={colors.primary}
-                />
-              </View>
-              <Text style={styles.stepTitle}>{item.title}</Text>
-              <Text style={styles.stepDesc}>{item.desc}</Text>
-            </Card>
-          ))}
-        </View>
-
-        {/* VISUAL CATEGORIES (MIOTO STYLE) */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Dòng xe cho thuê theo nhu cầu</Text>
-            <Text style={styles.sectionSubTitle}>Đa dạng lựa chọn từ xe dạo phố, thể thao tốc độ đến xe trợ lực điện cao cấp</Text>
-          </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("ModelsTab")}
-          >
-            <Text style={styles.seeAllText}>Tất cả ({types.length || 8} loại)</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 6 VISUAL CATEGORY PHOTO CARDS */}
-        <View style={styles.categoryGrid}>
-          {BIKE_CATEGORIES.map((cat) => (
-            <TouchableOpacity
-              key={cat.id}
-              activeOpacity={0.88}
-              accessibilityRole="button"
-              onPress={() =>
-                navigation.navigate("ModelsTab", {
-                  selectedType: cat.typeId,
-                  category: cat.category,
-                })
-              }
-              style={[
-                styles.categoryCard,
-                { width: isDesktop ? "31.8%" : "48.2%" },
-              ]}
-            >
-              <Image
-                source={{ uri: cat.image }}
-                style={styles.categoryCardImage}
-                resizeMode="cover"
-              />
-              <View style={styles.categoryCardContent}>
-                <View style={styles.categoryCardTag}>
-                  <Text style={styles.categoryCardTagText}>{cat.tag}</Text>
-                </View>
-                <Text style={styles.categoryCardTitle}>{cat.name}</Text>
-                <Text style={styles.categoryCardSub}>{cat.sub}</Text>
-                <Text style={styles.categoryCardPrice}>{cat.price}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryScroll}
-        >
-          {types.map((type) => (
-            <TouchableOpacity
-              key={type.id}
-              accessibilityRole="button"
-              style={styles.categoryChip}
-              onPress={() =>
-                navigation.navigate("ModelsTab", {
-                  selectedType: type.id,
-                  category: type.id === 6 ? "electric" : "self",
-                })
-              }
-            >
-              <Text style={styles.categoryChipText}>
-                {type.id === 6 ? "Xe trợ lực điện" : type.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* FEATURED BIKES */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>
-            {activeRentalTab === "electric"
-              ? "Xe trợ lực điện đời mới"
-              : "Mẫu xe đạp nổi bật"}
-          </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() =>
-              navigation.navigate("ModelsTab", {
-                category: activeRentalTab === "electric" ? "electric" : "self",
-                selectedType: activeRentalTab === "electric" ? 6 : undefined,
-              })
-            }
-          >
-            <Text style={styles.seeAllText}>
-              Xem tất cả ({displayedHomeModels.length} xe)
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.gridContainer}>
-          {displayedHomeModels.slice(0, 6).map((model) => (
-            <View
-              key={model.id}
-              style={{
-                width: cardWidth,
-                display: "flex",
-                flexGrow: 0,
-                flexShrink: 0,
-              }}
-            >
-              <BikeCard
-                model={model}
-                isFavorite={isFav(model.id)}
-                onToggleFavorite={() => {
-                  if (!token) {
-                    navigation.navigate("Auth", {
-                      promptMessage:
-                        "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
-                    });
-                    return;
-                  }
-                  dispatch(
-                    toggleFavorite({ model, isFavorite: isFav(model.id) })
-                  );
-                }}
-                onPress={() =>
-                  navigation.navigate("ModelDetail", { id: model.id })
-                }
-              />
-            </View>
-          ))}
-        </View>
-
-        {/* POPULAR STATIONS */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Địa điểm trạm thuận tiện</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("StationsTab")}
-          >
-            <Text style={styles.seeAllText}>Xem bản đồ trạm</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.gridContainer}>
-          {stations.slice(0, 4).map((station) => (
-            <View
-              key={station.id}
-              style={{ width: numColumns > 1 ? "48.5%" : "100%" }}
-            >
-              <StationCard
-                station={station}
-                onPress={() =>
-                  navigation.navigate("StationDetail", { id: station.id })
-                }
-              />
-            </View>
-          ))}
-        </View>
-
-        {/* PARTNER / OWNER & BUSINESS BANNER */}
-        <TouchableOpacity
-          activeOpacity={0.92}
-          accessibilityRole="button"
-          onPress={() => navigation.navigate("Partner")}
-          style={styles.partnerCtaCard}
-        >
-          <View style={styles.partnerCtaContent}>
-            <View style={styles.partnerCtaBadge}>
-              <Ionicons name="briefcase" size={14} color={colors.primary} />
-              <Text style={styles.partnerCtaBadgeText}>DÀNH CHO CHỦ XE & DOANH NGHIỆP</Text>
-            </View>
-            <Text style={styles.partnerCtaTitle}>
-              Đăng Ký Cho Thuê Xe Đạp Hoặc Mở Điểm Trạm Mới!
-            </Text>
-            <Text style={styles.partnerCtaDesc}>
-              Bạn có xe đạp nhàn rỗi muốn ký gửi tăng thu nhập 2-5tr/tháng, hay doanh nghiệp có sảnh/mặt bằng muốn nhận chia sẻ 15-25% doanh thu hàng tuần? Lắp đặt trụ khóa QR và bảo hiểm 100% miễn phí.
-            </Text>
-            <View style={styles.partnerCtaBtn}>
-              <Text style={styles.partnerCtaBtnText}>Đăng ký hợp tác ngay</Text>
-              <Ionicons name="arrow-forward" size={15} color={colors.white} style={{ marginLeft: 6 }} />
-            </View>
-          </View>
-        </TouchableOpacity>
-
-        {/* GREEN IMPACT BANNER */}
-        <View style={styles.greenImpactBanner}>
-          <View style={styles.greenImpactContent}>
-            <View style={styles.greenImpactTag}>
-              <Ionicons name="planet" size={16} color={colors.primary} />
-              <Text style={styles.greenImpactTagText}>Vì một đô thị không khói bụi</Text>
-            </View>
-            <Text style={styles.greenImpactHeading}>
-              Mỗi vòng đạp là một hành động bảo vệ môi trường
-            </Text>
-            <Text style={styles.greenImpactDesc}>
-              Đạp xe không chỉ giúp bạn rèn luyện sức khỏe, giảm căng thẳng mà còn góp phần giảm thiểu ùn tắc giao thông và khí thải carbon cho thành phố.
-            </Text>
-            <View style={styles.greenImpactStatsRow}>
-              <View style={styles.greenStatItem}>
-                <Text style={styles.greenStatNum}>300+</Text>
-                <Text style={styles.greenStatLabel}>Kcal đốt cháy/giờ</Text>
-              </View>
-              <View style={styles.greenStatItem}>
-                <Text style={styles.greenStatNum}>0%</Text>
-                <Text style={styles.greenStatLabel}>Khí thải độc hại</Text>
-              </View>
-              <View style={styles.greenStatItem}>
-                <Text style={styles.greenStatNum}>80%</Text>
-                <Text style={styles.greenStatLabel}>Tiết kiệm chi phí</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* VALUE PROPOSITIONS WITH REAL PHOTOS (MIOTO STYLE) */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Ưu điểm vượt trội của Bike Rental</Text>
-            <Text style={styles.sectionSubTitle}>Trải nghiệm thuê xe đạp công nghệ hiện đại, tiện lợi và an tâm tuyệt đối</Text>
-          </View>
-        </View>
-
-        <View style={styles.valuePropsGrid}>
-          {[
-            {
-              icon: "bicycle",
-              title: "Đa dạng dòng xe đời mới",
-              desc: "Hơn 48+ mẫu xe từ dạo phố, thể thao đường trường đến xe trợ lực điện cao cấp, bảo dưỡng 100% trước mỗi chuyến đi.",
-              image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80",
-            },
-            {
-              icon: "qr-code",
-              title: "Nhận xe QR chỉ trong 30 giây",
-              desc: "Đặt trước trên ứng dụng, đến trạm quét mã mở khóa thông minh ngay tại dock mà không cần giữ lại CCCD gốc hay cọc tiền mặt.",
-              image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80",
-            },
-            {
-              icon: "pricetags",
-              title: "Giá niêm yết snapshot minh bạch",
-              desc: "Đơn giá cố định từ 15k/h khi đặt xe, không phát sinh phụ phí ẩn, không tăng giá cuối tuần hay giờ cao điểm.",
-              image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80",
-            },
-            {
-              icon: "shield-checkmark",
-              title: "Bảo hiểm chuyến đi & Cứu hộ 24/7",
-              desc: "Trang bị sẵn mũ bảo hiểm đạt chuẩn, tích hợp gói bảo hiểm tai nạn và đội ngũ hỗ trợ kỹ thuật lưu động toàn TP.HCM.",
-              image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=400&q=80",
-            },
-          ].map((vp, idx) => (
-            <Card key={idx} style={styles.valuePropCard}>
-              <View style={styles.valuePropImageWrap}>
-                <Image
-                  source={{ uri: vp.image }}
-                  style={styles.valuePropImage}
-                  resizeMode="cover"
-                />
-                <View style={styles.valuePropIconOverlay}>
-                  <Ionicons name={vp.icon as any} size={20} color={colors.white} />
-                </View>
-              </View>
-              <View style={{ padding: 14 }}>
-                <Text style={styles.valuePropTitle}>{vp.title}</Text>
-                <Text style={styles.valuePropDesc}>{vp.desc}</Text>
-              </View>
-            </Card>
-          ))}
-        </View>
-
-        {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS WITH REAL PHOTOS) */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Khách hàng nói gì về Bike Rental?</Text>
-            <Text style={styles.sectionSubTitle}>Hơn 12.000+ chuyến đi hạnh phúc đã được thực hiện khắp nẻo đường Sài Gòn</Text>
-          </View>
-        </View>
-
-        <View style={styles.testimonialsGrid}>
-          {TESTIMONIALS.map((item, idx) => (
-            <Card key={idx} style={styles.testimonialCard}>
-              <View style={styles.testimonialHeader}>
-                <Image
-                  source={{ uri: item.avatar }}
-                  style={styles.testimonialAvatarImage}
-                />
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.testimonialName}>{item.name}</Text>
-                  <Text style={styles.testimonialStation}>{item.role} · {item.station}</Text>
-                  <View style={styles.bikeRentedBadge}>
-                    <Ionicons name="bicycle" size={11} color={colors.primary} />
-                    <Text style={styles.bikeRentedBadgeText}>Xe đã thuê: {item.bike}</Text>
-                  </View>
-                </View>
-              </View>
-              <View style={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Ionicons key={s} name="star" size={14} color="#F59E0B" />
-                ))}
-                <Text style={styles.starsScoreText}>5.0 · Rất hài lòng</Text>
-              </View>
-              <Text style={styles.testimonialComment}>"{item.comment}"</Text>
-            </Card>
-          ))}
-        </View>
-
-        {/* CYCLING ARTICLES & TRAVEL GUIDES (MIOTO BLOG STYLE) */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Cẩm nang vi vu xe đạp Sài Gòn</Text>
-            <Text style={styles.sectionSubTitle}>Khám phá những cung đường đẹp, mẹo đạp xe an toàn và phong cách sống xanh</Text>
-          </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("ModelsTab")}
-          >
-            <Text style={styles.seeAllText}>Xem tất cả</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.articlesGrid}>
-          {CYCLING_ARTICLES.map((article) => (
-            <TouchableOpacity
-              key={article.id}
-              activeOpacity={0.88}
-              accessibilityRole="button"
-              onPress={() => navigation.navigate("ModelsTab")}
-              style={[
-                styles.articleCard,
-                { width: isDesktop ? "31.8%" : "100%" },
-              ]}
-            >
-              <Image
-                source={{ uri: article.image }}
-                style={styles.articleImage}
-                resizeMode="cover"
-              />
-              <View style={styles.articleContent}>
-                <View style={styles.articleTagRow}>
-                  <Text style={styles.articleTagText}>{article.tag}</Text>
-                  <Text style={styles.articleMetaText}>{article.date} · {article.time}</Text>
-                </View>
-                <Text style={styles.articleTitle} numberOfLines={2}>
-                  {article.title}
-                </Text>
-                <Text style={styles.articleDesc} numberOfLines={2}>
-                  {article.desc}
-                </Text>
-                <View style={styles.articleReadMore}>
-                  <Text style={styles.articleReadMoreText}>Khám phá ngay</Text>
-                  <Ionicons name="arrow-forward" size={13} color={colors.primary} />
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* FAQ SECTION */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
-            <Text style={styles.sectionSubTitle}>Giải đáp mọi thắc mắc về quy trình thuê, biểu phí và hỗ trợ kỹ thuật</Text>
-          </View>
-        </View>
-
-        <View style={styles.faqContainer}>
-          {FAQS.map((faq, idx) => {
-            const isExpanded = expandedFaq === idx;
-            return (
-              <TouchableOpacity
-                key={idx}
-                activeOpacity={0.85}
-                onPress={() => setExpandedFaq(isExpanded ? null : idx)}
-                style={styles.faqCard}
-              >
-                <View style={styles.faqQuestionRow}>
-                  <Text style={styles.faqQuestionText}>{faq.q}</Text>
-                  <Ionicons
-                    name={isExpanded ? "chevron-up" : "chevron-down"}
-                    size={18}
-                    color={colors.primary}
-                  />
-                </View>
-                {isExpanded && (
-                  <Text style={styles.faqAnswerText}>{faq.a}</Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* MOBILE APP DOWNLOAD SHOWCASE BANNER (MIOTO STYLE) */}
-        <View style={styles.appDownloadBanner}>
-          <View style={styles.appDownloadLeft}>
-            <View style={styles.appDownloadBadge}>
-              <Ionicons name="phone-portrait" size={14} color={colors.primary} />
-              <Text style={styles.appDownloadBadgeText}>ỨNG DỤNG DI ĐỘNG 2026</Text>
-            </View>
-            <Text style={styles.appDownloadTitle}>
-              Vi Vu Xe Đạp Mọi Lúc Mọi Nơi Cùng App Bike Rental!
-            </Text>
-            <Text style={styles.appDownloadSubtitle}>
-              Mở khóa xe thông minh chỉ với 1 chạm, theo dõi trực tiếp quãng đường, lượng calo đốt cháy và nhận ngập tràn voucher giảm giá độc quyền trên điện thoại.
-            </Text>
-
-            <View style={styles.appDownloadFeatures}>
-              <View style={styles.appFeatureItem}>
-                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                <Text style={styles.appFeatureText}>Quét mã QR nhận xe trong 30 giây</Text>
-              </View>
-              <View style={styles.appFeatureItem}>
-                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                <Text style={styles.appFeatureText}>Đo lường chỉ số sức khỏe & giảm thiểu CO2</Text>
-              </View>
-              <View style={styles.appFeatureItem}>
-                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                <Text style={styles.appFeatureText}>Thanh toán mô phỏng MoMo, VNPay, VietQR tiện lợi</Text>
-              </View>
-            </View>
-
-            <View style={styles.appButtonsRow}>
-              <View style={styles.storeButton}>
-                <Ionicons name="logo-apple" size={20} color={colors.white} />
-                <View style={{ marginLeft: 8 }}>
-                  <Text style={styles.storeSubText}>Tải trên</Text>
-                  <Text style={styles.storeMainText}>App Store</Text>
-                </View>
-              </View>
-
-              <View style={styles.storeButton}>
-                <Ionicons name="logo-google-playstore" size={18} color={colors.white} />
-                <View style={{ marginLeft: 8 }}>
-                  <Text style={styles.storeSubText}>Khám phá tại</Text>
-                  <Text style={styles.storeMainText}>Google Play</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {isDesktop && (
-            <View style={styles.appDownloadRight}>
-              <Image
-                source={{
-                  uri: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80",
-                }}
-                style={styles.appMockupImage}
-                resizeMode="cover"
-              />
-            </View>
-          )}
-        </View>
-
-        {/* MIOTO-STYLE PARTNER BANNER */}
-        <View style={styles.partnerBannerCard}>
-          <ImageBackground
-            source={{ uri: HERO_BG }}
-            style={styles.partnerBannerBg}
-            imageStyle={{ borderRadius: 20 }}
-            resizeMode="cover"
-          >
-            <View style={styles.partnerBannerOverlay}>
-              <View style={styles.partnerBannerContent}>
-                <View style={styles.partnerTag}>
-                  <Text style={styles.partnerTagText}>ĐỐI TÁC ĐIỂM TRẠM & CHỦ XE</Text>
-                </View>
-                <Text style={styles.partnerBannerTitle}>
-                  Hợp Tác Mở Điểm Trạm & Ký Gửi Xe Đạp Để Gia Tăng Thu Nhập Đến 15tr/Tháng!
-                </Text>
-                <Text style={styles.partnerBannerDesc}>
-                  Bike Rental hỗ trợ 100% chi phí lắp đặt trụ khóa thông minh QR và bảo hiểm phương tiện. Tận dụng mặt bằng quán cafe, khách sạn, toà nhà để nhận chia sẻ 15-25% doanh thu hàng tháng.
-                </Text>
-                <View style={styles.partnerBtnRow}>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    style={styles.partnerActionBtn}
-                    onPress={() => navigation.navigate("Partner")}
-                  >
-                    <Text style={styles.partnerActionBtnText}>Đăng ký hợp tác ngay</Text>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={16}
-                      color={colors.white}
-                      style={{ marginLeft: 6 }}
-                    />
-                  </TouchableOpacity>
-                  <Text style={styles.partnerHotlineText}>
-                    Hotline: 1900 6868 (07:00 - 22:00)
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </ImageBackground>
-        </View>
-
-        {/* FULL PROFESSIONAL WEBSITE FOOTER (MIOTO STYLE) */}
-        <View style={styles.footerContainer}>
-          <View style={styles.footerTop}>
-            {/* COLUMN 1: CORPORATE INFO */}
-            <View style={styles.footerBrand}>
-              <View style={styles.footerBrandRow}>
-                <View style={styles.footerLogoBadge}>
-                  <Ionicons name="bicycle" size={24} color={colors.primary} />
-                </View>
-                <Text style={styles.footerBrandName}>BIKE RENTAL</Text>
-              </View>
-              <Text style={styles.footerLegalName}>
-                CÔNG TY TNHH DỊCH VỤ VẬN TẢI XANH BIKE RENTAL VIỆT NAM
-              </Text>
-              <Text style={styles.footerBrandDesc}>
-                Nền tảng chia sẻ xe đạp công cộng & xe trợ lực điện thông minh hàng đầu TP. Hồ Chí Minh. Tiên phong giải pháp giao thông xanh, giảm phát thải carbon và nâng cao sức khỏe cộng đồng.
-              </Text>
-              <Text style={styles.footerDetailText}>
-                📍 Trụ sở chính: Tòa nhà Green Tower, Đường Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP.HCM
-              </Text>
-              <Text style={styles.footerDetailText}>
-                📞 Hotline CSKH: <Text style={{ fontWeight: "800", color: colors.primary }}>1900 6868</Text> (07:00 - 22:00)
-              </Text>
-              <Text style={styles.footerDetailText}>
-                ✉️ Email hỗ trợ: <Text style={{ fontWeight: "700" }}>hotro@bikerental.vn</Text>
-              </Text>
-            </View>
-
-            {/* COLUMN 2, 3, 4: LINKS & CERTS */}
-            <View style={styles.footerLinksGrid}>
-              <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Dịch vụ & Bảng giá</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Bảng giá thuê xe 2026</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}><Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { category: "electric" })}><Text style={styles.footerLink}>Dòng xe trợ lực điện E-Bike</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { selectedType: 8 })}><Text style={styles.footerLink}>Xe đạp đôi dạo phố</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Gói thuê 4 giờ tiết kiệm</Text></TouchableOpacity>
-              </View>
-
-              <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Chính sách & Quy định</Text>
-                <Text style={styles.footerLink}>Quy chế hoạt động ứng dụng</Text>
-                <Text style={styles.footerLink}>Chính sách bảo mật thông tin</Text>
-                <Text style={styles.footerLink}>Quy định nhận và trả xe</Text>
-                <Text style={styles.footerLink}>Biểu phí trả xe trễ hạn</Text>
-                <Text style={styles.footerLink}>Chính sách giải quyết sự cố</Text>
-              </View>
-
-              <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Đối tác & Tuyển dụng</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Đăng ký cho thuê xe cá nhân</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Doanh nghiệp mở điểm trạm</Text></TouchableOpacity>
-                <Text style={styles.footerLink}>Cơ hội nghề nghiệp</Text>
-                <Text style={styles.footerLink}>Đóng góp sáng kiến xanh</Text>
-                <Text style={styles.footerLink}>Liên hệ hợp tác truyền thông</Text>
-              </View>
-
-              <View style={styles.footerCol}>
-                <Text style={styles.footerColTitle}>Phương thức thanh toán</Text>
-                <View style={styles.paymentBadgesRow}>
-                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>MoMo</Text></View>
-                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VNPay</Text></View>
-                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VietQR</Text></View>
-                  <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>Visa</Text></View>
-                </View>
-
-                <Text style={[styles.footerColTitle, { marginTop: 14 }]}>Chứng nhận tin cậy</Text>
-                <View style={styles.ministryBadge}>
-                  <Ionicons name="shield-checkmark" size={14} color="#00A550" />
-                  <Text style={styles.ministryBadgeText}>ĐÃ THÔNG BÁO BỘ CÔNG THƯƠNG</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.footerDivider} />
-
-          <View style={styles.footerBottom}>
-            <Text style={styles.footerCopyright}>
-              © 2026 Bike Rental Inc. Nền tảng cho thuê xe đạp công cộng và xe trợ lực điện thông minh số 1 TP. Hồ Chí Minh.
-            </Text>
-          </View>
-        </View>
-      </Animated.View>
-    </ScrollView>
-
-    {/* FLOATING AI CHAT LAUNCHER BUTTON */}
-    {!isAiChatOpen && (
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel="Mở trợ lý AI"
-        style={styles.floatingAiButton}
-        onPress={() => setIsAiChatOpen(true)}
-        activeOpacity={0.88}
-      >
-        <Ionicons name="sparkles" size={18} color={colors.white} />
-        <Text style={styles.floatingAiText}>Trợ lý AI</Text>
-      </TouchableOpacity>
-    )}
-
-    {/* FLOATING AI CHAT BOX WIDGET */}
-    <AiChatBox
-      isOpen={isAiChatOpen}
-      onClose={() => setIsAiChatOpen(false)}
-      mode="floating"
-    />
-
-    {/* MIOTO-STYLE MODAL 1: TÌM KIẾM ĐỊA ĐIỂM & NHU CẦU */}
-    <Modal
-      visible={isLocationModalOpen}
-      transparent
-      animationType="fade"
-      onRequestClose={() => setIsLocationModalOpen(false)}
-    >
-      <View style={styles.miotoModalBackdrop}>
-        <View style={styles.miotoSearchModalCard}>
-          {/* HEADER */}
-          <View style={styles.miotoModalHeader}>
-            <Text style={styles.miotoModalTitle}>Tìm kiếm</Text>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setIsLocationModalOpen(false)}
-              style={styles.miotoModalCloseBtn}
-            >
-              <Ionicons name="close" size={20} color="#475569" />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
-            {/* 1. LOCATION DROPDOWN */}
-            <View style={styles.miotoSectionBlock}>
-              <View style={styles.miotoSectionLabelRow}>
-                <Ionicons name="location" size={17} color="#0F172A" />
-                <Text style={styles.miotoSectionLabel}>Địa điểm</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.miotoSelectTrigger}
-                onPress={() => setIsStationPickerDropdownOpen(!isStationPickerDropdownOpen)}
-              >
-                <Text style={styles.miotoSelectTriggerText}>{currentStationName}</Text>
-                <Ionicons
-                  name={isStationPickerDropdownOpen ? "chevron-up" : "chevron-down"}
-                  size={18}
-                  color="#64748B"
-                />
-              </TouchableOpacity>
-
-              {isStationPickerDropdownOpen && (
-                <View style={styles.miotoDropdownList}>
-                  <TouchableOpacity
-                    style={[
-                      styles.miotoDropdownItem,
-                      selectedStationIndex === -1 && styles.miotoDropdownItemActive,
-                    ]}
-                    onPress={() => {
-                      setSelectedStationIndex(-1);
-                      setIsStationPickerDropdownOpen(false);
-                    }}
-                  >
-                    <Ionicons
-                      name="business"
-                      size={16}
-                      color={selectedStationIndex === -1 ? colors.primary : "#64748B"}
                     />
                     <Text
                       style={[
-                        styles.miotoDropdownItemText,
-                        selectedStationIndex === -1 && styles.miotoDropdownItemTextActive,
+                        styles.searchTabText,
+                        activeRentalTab === "self" && styles.searchTabTextActive,
                       ]}
                     >
-                      TP. Hồ Chí Minh (Tất cả trạm)
+                      Xe tự đạp
                     </Text>
                   </TouchableOpacity>
 
-                  {stations.map((st, idx) => (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={[
+                      styles.searchTab,
+                      width < 768 && { flex: 1, paddingHorizontal: 6 },
+                      activeRentalTab === "electric" && styles.searchTabActive,
+                    ]}
+                    onPress={() => setActiveRentalTab("electric")}
+                  >
+                    <Ionicons
+                      name="flash"
+                      size={15}
+                      color={
+                        activeRentalTab === "electric"
+                          ? colors.white
+                          : colors.text
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.searchTabText,
+                        activeRentalTab === "electric" &&
+                        styles.searchTabTextActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {width < 400 ? "Trợ lực điện" : "Xe trợ lực điện"}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={[
+                      styles.searchTab,
+                      width < 768 && { flex: 1, paddingHorizontal: 6 },
+                      activeRentalTab === "ai" && styles.searchTabActive,
+                    ]}
+                    onPress={() => {
+                      setActiveRentalTab("ai");
+                      setIsAiChatOpen(true);
+                    }}
+                  >
+                    <Ionicons
+                      name="sparkles"
+                      size={15}
+                      color={
+                        activeRentalTab === "ai" ? colors.white : colors.text
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.searchTabText,
+                        activeRentalTab === "ai" && styles.searchTabTextActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      Tư vấn AI
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* MAIN SEARCH BOX */}
+                <View style={styles.searchCard}>
+                  <View
+                    style={[
+                      styles.searchInputsGrid,
+                      !isDesktop && { flexDirection: "column", alignItems: "stretch", gap: 10 },
+                    ]}
+                  >
+                    {/* FIELD 1: LOCATION */}
                     <TouchableOpacity
-                      key={st.id}
+                      accessibilityRole="button"
+                      style={[
+                        styles.searchField,
+                        !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
+                      ]}
+                      onPress={() => setIsLocationModalOpen(true)}
+                    >
+                      <View style={styles.fieldIcon}>
+                        <Ionicons
+                          name="location"
+                          size={20}
+                          color={colors.primary}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.fieldLabel}>Địa điểm nhận xe</Text>
+                        <Text style={styles.fieldValue} numberOfLines={1}>
+                          {selectedStationIndex === -1 ? "TP. Hồ Chí Minh" : currentStationName}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-down"
+                        size={18}
+                        color="#64748B"
+                      />
+                    </TouchableOpacity>
+
+                    {isDesktop ? (
+                      <View style={styles.fieldDivider} />
+                    ) : (
+                      <View style={styles.fieldDividerHorizontal} />
+                    )}
+
+                    {/* FIELD 2: TIME */}
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={[
+                        styles.searchField,
+                        !isDesktop && { minWidth: "100%", width: "100%", paddingHorizontal: 4 },
+                      ]}
+                      onPress={() => setIsTimeModalOpen(true)}
+                    >
+                      <View style={styles.fieldIcon}>
+                        <Ionicons
+                          name="calendar"
+                          size={19}
+                          color={colors.primary}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.fieldLabel}>Thời gian thuê</Text>
+                        <Text style={styles.fieldValue} numberOfLines={1}>
+                          {rentalTimeDisplay}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-down"
+                        size={16}
+                        color={colors.textSubtle}
+                      />
+                    </TouchableOpacity>
+
+                    {/* SUBMIT BUTTON */}
+                    <View
+                      style={[
+                        styles.searchButtonWrapper,
+                        !isDesktop && { minWidth: "100%", width: "100%", marginTop: 4 },
+                      ]}
+                    >
+                      <Button
+                        title="Tìm xe đạp"
+                        accessibilityLabel="Tìm xe đạp"
+                        icon="search"
+                        size="lg"
+                        onPress={() =>
+                          navigation.navigate("ModelsTab", {
+                            category:
+                              activeRentalTab === "electric"
+                                ? "electric"
+                                : "self",
+                            selectedType:
+                              activeRentalTab === "electric" ? 6 : undefined,
+                            selectedStation:
+                              selectedStationIndex >= 0 && stations.length > 0
+                                ? stations[selectedStationIndex % stations.length]?.id
+                                : undefined,
+                          })
+                        }
+                        style={styles.searchSubmitBtn}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </ImageBackground>
+          </View>
+
+          {/* AI PROMO BANNER */}
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={() => setIsAiChatOpen(true)}
+            style={styles.aiPromoBanner}
+          >
+            <View style={styles.aiPromoLeft}>
+              <View style={styles.aiPromoIcon}>
+                <Ionicons name="sparkles" size={20} color={colors.white} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.aiPromoTitle}>
+                  Trợ lý AI tư vấn chọn xe thông minh
+                </Text>
+                <Text style={styles.aiPromoDesc}>
+                  Chat trực tiếp với AI để nhận gợi ý mẫu xe tối ưu nhất cho bạn
+                </Text>
+              </View>
+            </View>
+            <Button
+              title="Nhờ AI chọn xe"
+              size="sm"
+              variant="secondary"
+              onPress={() => setIsAiChatOpen(true)}
+              style={{ marginLeft: 8 }}
+            />
+          </TouchableOpacity>
+
+          {/* PROMO CAROUSEL WITH REAL IMAGES (MIOTO STYLE) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Chương trình ưu đãi</Text>
+              <Text style={styles.sectionSubTitle}>Nhận ngay ưu đãi hấp dẫn cho chuyến vi vu tiếp theo của bạn</Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+            >
+              <Text style={styles.seeAllText}>Xem tất cả</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.promoScroll}
+          >
+            {PROMOTIONS.map((promo) => (
+              <TouchableOpacity
+                key={promo.id}
+                activeOpacity={0.9}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("ModelsTab")}
+                style={styles.promoCardContainer}
+              >
+                <ImageBackground
+                  source={{ uri: promo.bg }}
+                  style={styles.promoCardBg}
+                  imageStyle={{ borderRadius: 20 }}
+                  resizeMode="cover"
+                >
+                  <View style={styles.promoCardOverlay}>
+                    <View style={styles.promoCardBadge}>
+                      <Text style={styles.promoCardBadgeText}>{promo.tag}</Text>
+                    </View>
+                    <Text style={styles.promoCardTitle}>{promo.title}</Text>
+                    <Text style={styles.promoCardDesc}>{promo.desc}</Text>
+
+                    <View style={styles.promoCardFooter}>
+                      <View style={styles.promoCodePill}>
+                        <Ionicons name="copy-outline" size={12} color={colors.primary} />
+                        <Text style={styles.promoCodeText}>{promo.code}</Text>
+                      </View>
+                      <Text style={styles.promoExpiryText}>{promo.expiry}</Text>
+                    </View>
+                  </View>
+                </ImageBackground>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* 4 QUICK STATS */}
+          <View style={[styles.statsRow, !isDesktop && styles.statsRowMobile]}>
+            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
+              <Ionicons name="bicycle" size={22} color={colors.primary} />
+              <Text style={styles.statNumber}>48+ Xe</Text>
+              <Text style={styles.statLabel}>Sẵn sàng tại trạm</Text>
+            </Card>
+            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
+              <Ionicons name="location" size={22} color={colors.primary} />
+              <Text style={styles.statNumber}>6 Trạm</Text>
+              <Text style={styles.statLabel}>Trung tâm TP.HCM</Text>
+            </Card>
+            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
+              <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
+              <Text style={styles.statNumber}>100%</Text>
+              <Text style={styles.statLabel}>Bảo dưỡng định kỳ</Text>
+            </Card>
+            <Card style={[styles.statCard, !isDesktop && styles.statCardMobile]}>
+              <Ionicons name="leaf" size={22} color={colors.primary} />
+              <Text style={styles.statNumber}>0g CO2</Text>
+              <Text style={styles.statLabel}>Di chuyển xanh</Text>
+            </Card>
+          </View>
+
+          {/* HOW IT WORKS (HƯỚNG DẪN 4 BƯỚC THUÊ XE) */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Quy trình thuê xe đơn giản</Text>
+          </View>
+
+          <View style={styles.stepsContainer}>
+            {[
+              {
+                step: "1",
+                icon: "search-outline",
+                title: "Chọn xe & trạm",
+                desc: "Tìm mẫu xe yêu thích và chọn trạm nhận xe thuận tiện gần bạn nhất.",
+              },
+              {
+                step: "2",
+                icon: "calendar-outline",
+                title: "Kiểm tra & đặt trước",
+                desc: "Chọn giờ thuê, hệ thống kiểm tra lịch tức thì và snapshot cố định giá.",
+              },
+              {
+                step: "3",
+                icon: "bicycle-outline",
+                title: "Nhận xe tại trạm",
+                desc: "Đến trạm trong khung giờ, bấm nhận xe mô phỏng và bắt đầu chuyến đi.",
+              },
+              {
+                step: "4",
+                icon: "checkmark-circle-outline",
+                title: "Trả xe & hoàn tất",
+                desc: "Đưa xe về trạm, bấm trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
+              },
+            ].map((item, idx) => (
+              <Card key={idx} style={styles.stepCard}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepBadgeText}>Bước {item.step}</Text>
+                </View>
+                <View style={styles.stepIconWrap}>
+                  <Ionicons
+                    name={item.icon as any}
+                    size={26}
+                    color={colors.primary}
+                  />
+                </View>
+                <Text style={styles.stepTitle}>{item.title}</Text>
+                <Text style={styles.stepDesc}>{item.desc}</Text>
+              </Card>
+            ))}
+          </View>
+
+          {/* VISUAL CATEGORIES (MIOTO STYLE) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Dòng xe cho thuê theo nhu cầu</Text>
+              <Text style={styles.sectionSubTitle}>Đa dạng lựa chọn từ xe dạo phố, thể thao tốc độ đến xe trợ lực điện cao cấp</Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+            >
+              <Text style={styles.seeAllText}>Tất cả ({types.length || 8} loại)</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* 6 VISUAL CATEGORY PHOTO CARDS */}
+          <View style={styles.categoryGrid}>
+            {BIKE_CATEGORIES.map((cat) => (
+              <TouchableOpacity
+                key={cat.id}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                onPress={() =>
+                  navigation.navigate("ModelsTab", {
+                    selectedType: cat.typeId,
+                    category: cat.category,
+                  })
+                }
+                style={[
+                  styles.categoryCard,
+                  { width: isDesktop ? "31.8%" : "48.2%" },
+                ]}
+              >
+                <Image
+                  source={{ uri: cat.image }}
+                  style={styles.categoryCardImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.categoryCardContent}>
+                  <View style={styles.categoryCardTag}>
+                    <Text style={styles.categoryCardTagText}>{cat.tag}</Text>
+                  </View>
+                  <Text style={styles.categoryCardTitle}>{cat.name}</Text>
+                  <Text style={styles.categoryCardSub}>{cat.sub}</Text>
+                  <Text style={styles.categoryCardPrice}>{cat.price}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryScroll}
+          >
+            {types.map((type) => (
+              <TouchableOpacity
+                key={type.id}
+                accessibilityRole="button"
+                style={styles.categoryChip}
+                onPress={() =>
+                  navigation.navigate("ModelsTab", {
+                    selectedType: type.id,
+                    category: type.id === 6 ? "electric" : "self",
+                  })
+                }
+              >
+                <Text style={styles.categoryChipText}>
+                  {type.id === 6 ? "Xe trợ lực điện" : type.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* FEATURED BIKES */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>
+              {activeRentalTab === "electric"
+                ? "Xe trợ lực điện đời mới"
+                : "Mẫu xe đạp nổi bật"}
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() =>
+                navigation.navigate("ModelsTab", {
+                  category: activeRentalTab === "electric" ? "electric" : "self",
+                  selectedType: activeRentalTab === "electric" ? 6 : undefined,
+                })
+              }
+            >
+              <Text style={styles.seeAllText}>
+                Xem tất cả ({displayedHomeModels.length} xe)
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.gridContainer}>
+            {displayedHomeModels.slice(0, 6).map((model) => (
+              <View
+                key={model.id}
+                style={{
+                  width: cardWidth,
+                  display: "flex",
+                  flexGrow: 0,
+                  flexShrink: 0,
+                }}
+              >
+                <BikeCard
+                  model={model}
+                  isFavorite={isFav(model.id)}
+                  onToggleFavorite={() => {
+                    if (!token) {
+                      navigation.navigate("Auth", {
+                        promptMessage:
+                          "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
+                      });
+                      return;
+                    }
+                    dispatch(
+                      toggleFavorite({ model, isFavorite: isFav(model.id) })
+                    );
+                  }}
+                  onPress={() =>
+                    navigation.navigate("ModelDetail", { id: model.id })
+                  }
+                />
+              </View>
+            ))}
+          </View>
+
+          {/* POPULAR STATIONS */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Địa điểm trạm thuận tiện</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("StationsTab")}
+            >
+              <Text style={styles.seeAllText}>Xem bản đồ trạm</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.gridContainer}>
+            {stations.slice(0, 4).map((station) => (
+              <View
+                key={station.id}
+                style={{ width: numColumns > 1 ? "48.5%" : "100%" }}
+              >
+                <StationCard
+                  station={station}
+                  onPress={() =>
+                    navigation.navigate("StationDetail", { id: station.id })
+                  }
+                />
+              </View>
+            ))}
+          </View>
+
+          {/* PARTNER / OWNER & BUSINESS BANNER */}
+          <TouchableOpacity
+            activeOpacity={0.92}
+            accessibilityRole="button"
+            onPress={() => navigation.navigate("Partner")}
+            style={styles.partnerCtaCard}
+          >
+            <View style={styles.partnerCtaContent}>
+              <View style={styles.partnerCtaBadge}>
+                <Ionicons name="briefcase" size={14} color={colors.primary} />
+                <Text style={styles.partnerCtaBadgeText}>Dành cho chủ xe & doanh nghiệp</Text>
+              </View>
+              <Text style={styles.partnerCtaTitle}>
+                Đăng ký cho thuê xe đạp hoặc mở điểm trạm mới
+              </Text>
+              <Text style={styles.partnerCtaDesc}>
+                Bạn có xe đạp nhàn rỗi muốn ký gửi tăng thu nhập 2-5tr/tháng, hay doanh nghiệp có sảnh/mặt bằng muốn nhận chia sẻ 15-25% doanh thu hàng tuần? Lắp đặt trụ khóa QR và bảo hiểm 100% miễn phí.
+              </Text>
+              <View style={styles.partnerCtaBtn}>
+                <Text style={styles.partnerCtaBtnText}>Đăng ký hợp tác ngay</Text>
+                <Ionicons name="arrow-forward" size={15} color={colors.white} style={{ marginLeft: 6 }} />
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          {/* GREEN IMPACT BANNER */}
+          <View style={styles.greenImpactBanner}>
+            <View style={styles.greenImpactContent}>
+              <View style={styles.greenImpactTag}>
+                <Ionicons name="planet" size={16} color={colors.primary} />
+                <Text style={styles.greenImpactTagText}>Vì một đô thị không khói bụi</Text>
+              </View>
+              <Text style={styles.greenImpactHeading}>
+                Mỗi vòng đạp là một hành động bảo vệ môi trường
+              </Text>
+              <Text style={styles.greenImpactDesc}>
+                Đạp xe không chỉ giúp bạn rèn luyện sức khỏe, giảm căng thẳng mà còn góp phần giảm thiểu ùn tắc giao thông và khí thải carbon cho thành phố.
+              </Text>
+              <View style={styles.greenImpactStatsRow}>
+                <View style={styles.greenStatItem}>
+                  <Text style={styles.greenStatNum}>300+</Text>
+                  <Text style={styles.greenStatLabel}>Kcal đốt cháy/giờ</Text>
+                </View>
+                <View style={styles.greenStatItem}>
+                  <Text style={styles.greenStatNum}>0%</Text>
+                  <Text style={styles.greenStatLabel}>Khí thải độc hại</Text>
+                </View>
+                <View style={styles.greenStatItem}>
+                  <Text style={styles.greenStatNum}>80%</Text>
+                  <Text style={styles.greenStatLabel}>Tiết kiệm chi phí</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* VALUE PROPOSITIONS WITH REAL PHOTOS (MIOTO STYLE) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Ưu điểm vượt trội của Bike Rental</Text>
+              <Text style={styles.sectionSubTitle}>Trải nghiệm thuê xe đạp công nghệ hiện đại, tiện lợi và an tâm tuyệt đối</Text>
+            </View>
+          </View>
+
+          <View style={styles.valuePropsGrid}>
+            {[
+              {
+                icon: "bicycle",
+                title: "Đa dạng dòng xe đời mới",
+                desc: "Hơn 48+ mẫu xe từ dạo phố, thể thao đường trường đến xe trợ lực điện cao cấp, bảo dưỡng 100% trước mỗi chuyến đi.",
+                image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80",
+              },
+              {
+                icon: "qr-code",
+                title: "Nhận xe QR chỉ trong 30 giây",
+                desc: "Đặt trước trên ứng dụng, đến trạm quét mã mở khóa thông minh ngay tại dock mà không cần giữ lại CCCD gốc hay cọc tiền mặt.",
+                image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80",
+              },
+              {
+                icon: "pricetags",
+                title: "Giá niêm yết snapshot minh bạch",
+                desc: "Đơn giá cố định từ 15k/h khi đặt xe, không phát sinh phụ phí ẩn, không tăng giá cuối tuần hay giờ cao điểm.",
+                image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80",
+              },
+              {
+                icon: "shield-checkmark",
+                title: "Bảo hiểm chuyến đi & Cứu hộ 24/7",
+                desc: "Trang bị sẵn mũ bảo hiểm đạt chuẩn, tích hợp gói bảo hiểm tai nạn và đội ngũ hỗ trợ kỹ thuật lưu động toàn TP.HCM.",
+                image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=400&q=80",
+              },
+            ].map((vp, idx) => (
+              <Card key={idx} style={styles.valuePropCard}>
+                <View style={styles.valuePropImageWrap}>
+                  <Image
+                    source={{ uri: vp.image }}
+                    style={styles.valuePropImage}
+                    resizeMode="cover"
+                  />
+                  <View style={styles.valuePropIconOverlay}>
+                    <Ionicons name={vp.icon as any} size={20} color={colors.white} />
+                  </View>
+                </View>
+                <View style={{ padding: 14 }}>
+                  <Text style={styles.valuePropTitle}>{vp.title}</Text>
+                  <Text style={styles.valuePropDesc}>{vp.desc}</Text>
+                </View>
+              </Card>
+            ))}
+          </View>
+
+          {/* CUSTOMER TESTIMONIALS (MIOTO REVIEWS WITH REAL PHOTOS) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Khách hàng nói gì về Bike Rental?</Text>
+              <Text style={styles.sectionSubTitle}>Hơn 12.000+ chuyến đi hạnh phúc đã được thực hiện khắp nẻo đường Sài Gòn</Text>
+            </View>
+          </View>
+
+          <View style={styles.testimonialsGrid}>
+            {TESTIMONIALS.map((item, idx) => (
+              <Card key={idx} style={styles.testimonialCard}>
+                <View style={styles.testimonialHeader}>
+                  <Image
+                    source={{ uri: item.avatar }}
+                    style={styles.testimonialAvatarImage}
+                  />
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={styles.testimonialName}>{item.name}</Text>
+                    <Text style={styles.testimonialStation}>{item.role} · {item.station}</Text>
+                    <View style={styles.bikeRentedBadge}>
+                      <Ionicons name="bicycle" size={11} color={colors.primary} />
+                      <Text style={styles.bikeRentedBadgeText}>Xe đã thuê: {item.bike}</Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.starsRow}>
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Ionicons key={s} name="star" size={14} color="#F59E0B" />
+                  ))}
+                  <Text style={styles.starsScoreText}>5.0 · Rất hài lòng</Text>
+                </View>
+                <Text style={styles.testimonialComment}>"{item.comment}"</Text>
+              </Card>
+            ))}
+          </View>
+
+          {/* CYCLING ARTICLES & TRAVEL GUIDES (MIOTO BLOG STYLE) */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Cẩm nang vi vu xe đạp Sài Gòn</Text>
+              <Text style={styles.sectionSubTitle}>Khám phá những cung đường đẹp, mẹo đạp xe an toàn và phong cách sống xanh</Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("ModelsTab")}
+            >
+              <Text style={styles.seeAllText}>Xem tất cả</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.articlesGrid}>
+            {CYCLING_ARTICLES.map((article) => (
+              <TouchableOpacity
+                key={article.id}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("ModelsTab")}
+                style={[
+                  styles.articleCard,
+                  { width: isDesktop ? "31.8%" : "100%" },
+                ]}
+              >
+                <Image
+                  source={{ uri: article.image }}
+                  style={styles.articleImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.articleContent}>
+                  <View style={styles.articleTagRow}>
+                    <Text style={styles.articleTagText}>{article.tag}</Text>
+                    <Text style={styles.articleMetaText}>{article.date} · {article.time}</Text>
+                  </View>
+                  <Text style={styles.articleTitle} numberOfLines={2}>
+                    {article.title}
+                  </Text>
+                  <Text style={styles.articleDesc} numberOfLines={2}>
+                    {article.desc}
+                  </Text>
+                  <View style={styles.articleReadMore}>
+                    <Text style={styles.articleReadMoreText}>Khám phá ngay</Text>
+                    <Ionicons name="arrow-forward" size={13} color={colors.primary} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* FAQ SECTION */}
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Câu hỏi thường gặp</Text>
+              <Text style={styles.sectionSubTitle}>Giải đáp mọi thắc mắc về quy trình thuê, biểu phí và hỗ trợ kỹ thuật</Text>
+            </View>
+          </View>
+
+          <View style={styles.faqContainer}>
+            {FAQS.map((faq, idx) => {
+              const isExpanded = expandedFaq === idx;
+              return (
+                <TouchableOpacity
+                  key={idx}
+                  activeOpacity={0.85}
+                  onPress={() => setExpandedFaq(isExpanded ? null : idx)}
+                  style={styles.faqCard}
+                >
+                  <View style={styles.faqQuestionRow}>
+                    <Text style={styles.faqQuestionText}>{faq.q}</Text>
+                    <Ionicons
+                      name={isExpanded ? "chevron-up" : "chevron-down"}
+                      size={18}
+                      color={colors.primary}
+                    />
+                  </View>
+                  {isExpanded && (
+                    <Text style={styles.faqAnswerText}>{faq.a}</Text>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* MOBILE APP DOWNLOAD SHOWCASE BANNER (MIOTO STYLE) */}
+          <View style={styles.appDownloadBanner}>
+            <View style={styles.appDownloadLeft}>
+              <View style={styles.appDownloadBadge}>
+                <Ionicons name="phone-portrait" size={14} color={colors.primary} />
+                <Text style={styles.appDownloadBadgeText}>Ứng dụng di động 2026</Text>
+              </View>
+              <Text style={styles.appDownloadTitle}>
+                Đặt và mở khóa xe đạp trên ứng dụng Bike Rental
+              </Text>
+              <Text style={styles.appDownloadSubtitle}>
+                Mở khóa xe bằng mã QR chỉ với một chạm, theo dõi trực tiếp quãng đường, lượng calo tiêu thụ và nhận ưu đãi dành riêng cho bạn trên điện thoại.
+              </Text>
+
+              <View style={styles.appDownloadFeatures}>
+                <View style={styles.appFeatureItem}>
+                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                  <Text style={styles.appFeatureText}>Quét mã QR nhận xe trong 30 giây</Text>
+                </View>
+                <View style={styles.appFeatureItem}>
+                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                  <Text style={styles.appFeatureText}>Đo lường chỉ số sức khỏe & giảm thiểu CO2</Text>
+                </View>
+                <View style={styles.appFeatureItem}>
+                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                  <Text style={styles.appFeatureText}>Thanh toán mô phỏng MoMo, VNPay, VietQR tiện lợi</Text>
+                </View>
+              </View>
+
+              <View style={styles.appButtonsRow}>
+                <View style={styles.storeButton}>
+                  <Ionicons name="logo-apple" size={20} color={colors.white} />
+                  <View style={{ marginLeft: 8 }}>
+                    <Text style={styles.storeSubText}>Tải trên</Text>
+                    <Text style={styles.storeMainText}>App Store</Text>
+                  </View>
+                </View>
+
+                <View style={styles.storeButton}>
+                  <Ionicons name="logo-google-playstore" size={18} color={colors.white} />
+                  <View style={{ marginLeft: 8 }}>
+                    <Text style={styles.storeSubText}>Khám phá tại</Text>
+                    <Text style={styles.storeMainText}>Google Play</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            {isDesktop && (
+              <View style={styles.appDownloadRight}>
+                <Image
+                  source={{
+                    uri: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80",
+                  }}
+                  style={styles.appMockupImage}
+                  resizeMode="cover"
+                />
+              </View>
+            )}
+          </View>
+
+          {/* MIOTO-STYLE PARTNER BANNER */}
+          <View style={styles.partnerBannerCard}>
+            <ImageBackground
+              source={{ uri: HERO_BG }}
+              style={styles.partnerBannerBg}
+              imageStyle={{ borderRadius: 20 }}
+              resizeMode="cover"
+            >
+              <View style={styles.partnerBannerOverlay}>
+                <View style={styles.partnerBannerContent}>
+                  <View style={styles.partnerTag}>
+                    <Text style={styles.partnerTagText}>Đối tác điểm trạm & chủ xe</Text>
+                  </View>
+                  <Text style={styles.partnerBannerTitle}>
+                    Hợp tác mở điểm trạm & ký gửi xe đạp cùng Bike Rental
+                  </Text>
+                  <Text style={styles.partnerBannerDesc}>
+                    Bike Rental hỗ trợ 100% chi phí lắp đặt trụ khóa thông minh QR và bảo hiểm phương tiện. Tận dụng mặt bằng quán cafe, khách sạn, toà nhà để nhận chia sẻ 15-25% doanh thu hàng tháng.
+                  </Text>
+                  <View style={styles.partnerBtnRow}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={styles.partnerActionBtn}
+                      onPress={() => navigation.navigate("Partner")}
+                    >
+                      <Text style={styles.partnerActionBtnText}>Đăng ký hợp tác ngay</Text>
+                      <Ionicons
+                        name="arrow-forward"
+                        size={16}
+                        color={colors.white}
+                        style={{ marginLeft: 6 }}
+                      />
+                    </TouchableOpacity>
+                    <Text style={styles.partnerHotlineText}>
+                      Hotline: 1900 6868 (07:00 - 22:00)
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </ImageBackground>
+          </View>
+
+          {/* FULL PROFESSIONAL WEBSITE FOOTER (MIOTO STYLE) */}
+          <View style={styles.footerContainer}>
+            <View style={styles.footerTop}>
+              {/* COLUMN 1: CORPORATE INFO */}
+              <View style={styles.footerBrand}>
+                <View style={styles.footerBrandRow}>
+                  <View style={styles.footerLogoBadge}>
+                    <Ionicons name="bicycle" size={22} color={colors.primary} />
+                  </View>
+                  <Text style={styles.footerBrandName}>Bike Rental</Text>
+                </View>
+                <Text style={styles.footerLegalName}>
+                  Công ty TNHH Dịch vụ Vận tải Xanh Bike Rental Việt Nam
+                </Text>
+                <Text style={styles.footerBrandDesc}>
+                  Nền tảng chia sẻ xe đạp công cộng & xe trợ lực điện thông minh hàng đầu TP. Hồ Chí Minh. Tiên phong giải pháp giao thông xanh, giảm phát thải carbon và nâng cao sức khỏe cộng đồng.
+                </Text>
+                <Text style={styles.footerDetailText}>
+                  Trụ sở chính: Tòa nhà Green Tower, Đường Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP.HCM
+                </Text>
+                <Text style={styles.footerDetailText}>
+                  Hotline CSKH: <Text style={{ fontWeight: "700", color: colors.primary }}>1900 6868</Text> (07:00 - 22:00)
+                </Text>
+                <Text style={styles.footerDetailText}>
+                  Email hỗ trợ: <Text style={{ fontWeight: "600" }}>hotro@bikerental.vn</Text>
+                </Text>
+              </View>
+
+              {/* COLUMN 2, 3, 4: LINKS & CERTS */}
+              <View style={styles.footerLinksGrid}>
+                <View style={styles.footerCol}>
+                  <Text style={styles.footerColTitle}>Dịch vụ & Bảng giá</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Bảng giá thuê xe 2026</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}><Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { category: "electric" })}><Text style={styles.footerLink}>Dòng xe trợ lực điện E-Bike</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab", { selectedType: 8 })}><Text style={styles.footerLink}>Xe đạp đôi dạo phố</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("ModelsTab")}><Text style={styles.footerLink}>Gói thuê 4 giờ tiết kiệm</Text></TouchableOpacity>
+                </View>
+
+                <View style={styles.footerCol}>
+                  <Text style={styles.footerColTitle}>Chính sách & Quy định</Text>
+                  <Text style={styles.footerLink}>Quy chế hoạt động ứng dụng</Text>
+                  <Text style={styles.footerLink}>Chính sách bảo mật thông tin</Text>
+                  <Text style={styles.footerLink}>Quy định nhận và trả xe</Text>
+                  <Text style={styles.footerLink}>Biểu phí trả xe trễ hạn</Text>
+                  <Text style={styles.footerLink}>Chính sách giải quyết sự cố</Text>
+                </View>
+
+                <View style={styles.footerCol}>
+                  <Text style={styles.footerColTitle}>Đối tác & Tuyển dụng</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Đăng ký cho thuê xe cá nhân</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => navigation.navigate("Partner")}><Text style={styles.footerLink}>Doanh nghiệp mở điểm trạm</Text></TouchableOpacity>
+                  <Text style={styles.footerLink}>Cơ hội nghề nghiệp</Text>
+                  <Text style={styles.footerLink}>Đóng góp sáng kiến xanh</Text>
+                  <Text style={styles.footerLink}>Liên hệ hợp tác truyền thông</Text>
+                </View>
+
+                <View style={styles.footerCol}>
+                  <Text style={styles.footerColTitle}>Phương thức thanh toán</Text>
+                  <View style={styles.paymentBadgesRow}>
+                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>MoMo</Text></View>
+                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VNPay</Text></View>
+                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>VietQR</Text></View>
+                    <View style={styles.paymentBadge}><Text style={styles.paymentBadgeText}>Visa</Text></View>
+                  </View>
+
+                  <Text style={[styles.footerColTitle, { marginTop: 14 }]}>Chứng nhận tin cậy</Text>
+                  <View style={styles.ministryBadge}>
+                    <Ionicons name="shield-checkmark" size={14} color="#00A550" />
+                    <Text style={styles.ministryBadgeText}>Đã thông báo Bộ Công Thương</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.footerDivider} />
+
+            <View style={styles.footerBottom}>
+              <Text style={styles.footerCopyright}>
+                © 2026 Bike Rental Inc. Nền tảng cho thuê xe đạp công cộng và xe trợ lực điện thông minh số 1 TP. Hồ Chí Minh.
+              </Text>
+            </View>
+          </View>
+        </Animated.View>
+      </ScrollView>
+
+      {/* FLOATING AI CHAT LAUNCHER BUTTON */}
+      {!isAiChatOpen && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Mở trợ lý AI"
+          style={styles.floatingAiButton}
+          onPress={() => setIsAiChatOpen(true)}
+          activeOpacity={0.88}
+        >
+          <Ionicons name="sparkles" size={18} color={colors.white} />
+          <Text style={styles.floatingAiText}>Trợ lý AI</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* FLOATING AI CHAT BOX WIDGET */}
+      <AiChatBox
+        isOpen={isAiChatOpen}
+        onClose={() => setIsAiChatOpen(false)}
+        mode="floating"
+      />
+
+      {/* MIOTO-STYLE MODAL 1: TÌM KIẾM ĐỊA ĐIỂM & NHU CẦU */}
+      <Modal
+        visible={isLocationModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsLocationModalOpen(false)}
+      >
+        <View style={styles.miotoModalBackdrop}>
+          <View style={styles.miotoSearchModalCard}>
+            {/* HEADER */}
+            <View style={styles.miotoModalHeader}>
+              <Text style={styles.miotoModalTitle}>Tìm kiếm</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setIsLocationModalOpen(false)}
+                style={styles.miotoModalCloseBtn}
+              >
+                <Ionicons name="close" size={20} color="#475569" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
+              {/* 1. LOCATION DROPDOWN */}
+              <View style={styles.miotoSectionBlock}>
+                <View style={styles.miotoSectionLabelRow}>
+                  <Ionicons name="location" size={17} color="#0F172A" />
+                  <Text style={styles.miotoSectionLabel}>Địa điểm</Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.miotoSelectTrigger}
+                  onPress={() => setIsStationPickerDropdownOpen(!isStationPickerDropdownOpen)}
+                >
+                  <Text style={styles.miotoSelectTriggerText}>{currentStationName}</Text>
+                  <Ionicons
+                    name={isStationPickerDropdownOpen ? "chevron-up" : "chevron-down"}
+                    size={18}
+                    color="#64748B"
+                  />
+                </TouchableOpacity>
+
+                {isStationPickerDropdownOpen && (
+                  <View style={styles.miotoDropdownList}>
+                    <TouchableOpacity
                       style={[
                         styles.miotoDropdownItem,
-                        selectedStationIndex === idx && styles.miotoDropdownItemActive,
+                        selectedStationIndex === -1 && styles.miotoDropdownItemActive,
                       ]}
                       onPress={() => {
-                        setSelectedStationIndex(idx);
+                        setSelectedStationIndex(-1);
                         setIsStationPickerDropdownOpen(false);
                       }}
                     >
                       <Ionicons
-                        name="location-sharp"
+                        name="business"
                         size={16}
-                        color={selectedStationIndex === idx ? colors.primary : "#64748B"}
+                        color={selectedStationIndex === -1 ? colors.primary : "#64748B"}
                       />
                       <Text
                         style={[
                           styles.miotoDropdownItemText,
-                          selectedStationIndex === idx && styles.miotoDropdownItemTextActive,
+                          selectedStationIndex === -1 && styles.miotoDropdownItemTextActive,
                         ]}
                       >
-                        {st.name} ({st.address.includes("Quận 1") ? "Quận 1" : st.address.includes("Quận 4") ? "Quận 4" : st.address.includes("Quận 7") ? "Quận 7" : "Gò Vấp"})
+                        TP. Hồ Chí Minh (Tất cả trạm)
                       </Text>
                     </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
 
-            <View style={styles.miotoModalDivider} />
-
-            {/* 2. THEO NHU CẦU */}
-            <View style={styles.miotoSectionBlock}>
-              <View style={styles.miotoSectionLabelRow}>
-                <Ionicons name="bicycle" size={17} color="#0F172A" />
-                <Text style={styles.miotoSectionLabel}>Theo nhu cầu</Text>
+                    {stations.map((st, idx) => (
+                      <TouchableOpacity
+                        key={st.id}
+                        style={[
+                          styles.miotoDropdownItem,
+                          selectedStationIndex === idx && styles.miotoDropdownItemActive,
+                        ]}
+                        onPress={() => {
+                          setSelectedStationIndex(idx);
+                          setIsStationPickerDropdownOpen(false);
+                        }}
+                      >
+                        <Ionicons
+                          name="location-sharp"
+                          size={16}
+                          color={selectedStationIndex === idx ? colors.primary : "#64748B"}
+                        />
+                        <Text
+                          style={[
+                            styles.miotoDropdownItemText,
+                            selectedStationIndex === idx && styles.miotoDropdownItemTextActive,
+                          ]}
+                        >
+                          {st.name} ({st.address.includes("Quận 1") ? "Quận 1" : st.address.includes("Quận 4") ? "Quận 4" : st.address.includes("Quận 7") ? "Quận 7" : "Gò Vấp"})
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
               </View>
-              <View style={styles.miotoChipsWrap}>
-                {[
-                  { id: "ghế trẻ em", label: "Ghế trẻ em", isHot: true, icon: "happy-outline" },
-                  { id: "dạo phố", label: "Di chuyển mở rộng", isHot: true, icon: "map-outline" },
-                  { id: "lái mới", label: "Lái mới", icon: "shield-checkmark-outline" },
-                  { id: "công việc", label: "Công việc, đi lại", icon: "briefcase-outline" },
-                  { id: "gia đình", label: "Gia đình", icon: "people-outline" },
-                  { id: "cắm trại", label: "Cắm trại, chở đồ", icon: "bonfire-outline" },
-                  { id: "nhóm bạn", label: "Nhóm bạn", icon: "people-circle-outline" },
-                  { id: "cặp đôi", label: "Tiếp khách, dự tiệc", icon: "wine-outline" },
-                ].map((chip) => {
-                  const isSelected = selectedDemand === chip.id;
-                  return (
-                    <TouchableOpacity
-                      key={chip.id}
-                      style={[
-                        styles.miotoChip,
-                        isSelected && styles.miotoChipActive,
-                      ]}
-                      onPress={() => setSelectedDemand(isSelected ? null : chip.id)}
-                    >
-                      {chip.isHot && (
-                        <View style={styles.hotBadge}>
-                          <Text style={styles.hotBadgeText}>HOT</Text>
-                        </View>
-                      )}
-                      {chip.icon && (
+
+              <View style={styles.miotoModalDivider} />
+
+              {/* 2. THEO NHU CẦU */}
+              <View style={styles.miotoSectionBlock}>
+                <View style={styles.miotoSectionLabelRow}>
+                  <Ionicons name="bicycle" size={17} color="#0F172A" />
+                  <Text style={styles.miotoSectionLabel}>Theo nhu cầu</Text>
+                </View>
+                <View style={styles.miotoChipsWrap}>
+                  {[
+                    { id: "ghế trẻ em", label: "Ghế trẻ em", isHot: true, icon: "happy-outline" },
+                    { id: "dạo phố", label: "Di chuyển mở rộng", isHot: true, icon: "map-outline" },
+                    { id: "lái mới", label: "Lái mới", icon: "shield-checkmark-outline" },
+                    { id: "công việc", label: "Công việc, đi lại", icon: "briefcase-outline" },
+                    { id: "gia đình", label: "Gia đình", icon: "people-outline" },
+                    { id: "cắm trại", label: "Cắm trại, chở đồ", icon: "bonfire-outline" },
+                    { id: "nhóm bạn", label: "Nhóm bạn", icon: "people-circle-outline" },
+                    { id: "cặp đôi", label: "Tiếp khách, dự tiệc", icon: "wine-outline" },
+                  ].map((chip) => {
+                    const isSelected = selectedDemand === chip.id;
+                    return (
+                      <TouchableOpacity
+                        key={chip.id}
+                        style={[
+                          styles.miotoChip,
+                          isSelected && styles.miotoChipActive,
+                        ]}
+                        onPress={() => setSelectedDemand(isSelected ? null : chip.id)}
+                      >
+                        {chip.isHot && (
+                          <View style={styles.hotBadge}>
+                            <Text style={styles.hotBadgeText}>HOT</Text>
+                          </View>
+                        )}
+                        {chip.icon && (
+                          <Ionicons
+                            name={chip.icon as any}
+                            size={14}
+                            color={isSelected ? colors.primary : "#64748B"}
+                            style={{ marginRight: 4 }}
+                          />
+                        )}
+                        <Text
+                          style={[
+                            styles.miotoChipText,
+                            isSelected && styles.miotoChipTextActive,
+                          ]}
+                        >
+                          {chip.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.miotoModalDivider} />
+
+              {/* 3. THEO XU HƯỚNG */}
+              <View style={styles.miotoSectionBlock}>
+                <View style={styles.miotoSectionLabelRow}>
+                  <Ionicons name="trending-up" size={17} color="#0F172A" />
+                  <Text style={styles.miotoSectionLabel}>Theo xu hướng</Text>
+                </View>
+                <View style={styles.miotoChipsWrap}>
+                  {[
+                    { id: "xe điện", icon: "flash-outline", label: "Xe điện" },
+                    { id: "xe hybrid", icon: "git-merge-outline", label: "Xe hybrid" },
+                    { id: "xe thể thao", icon: "speedometer-outline", label: "Xe thể thao" },
+                  ].map((chip) => {
+                    const isSelected = selectedTrend === chip.id;
+                    return (
+                      <TouchableOpacity
+                        key={chip.id}
+                        style={[
+                          styles.miotoChip,
+                          isSelected && styles.miotoChipActive,
+                        ]}
+                        onPress={() => setSelectedTrend(isSelected ? null : chip.id)}
+                      >
                         <Ionicons
                           name={chip.icon as any}
                           size={14}
                           color={isSelected ? colors.primary : "#64748B"}
                           style={{ marginRight: 4 }}
                         />
-                      )}
-                      <Text
+                        <Text
+                          style={[
+                            styles.miotoChipText,
+                            isSelected && styles.miotoChipTextActive,
+                          ]}
+                        >
+                          {chip.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.miotoModalDivider} />
+
+              {/* 4. THEO NGÂN SÁCH */}
+              <View style={styles.miotoSectionBlock}>
+                <View style={styles.miotoSectionLabelRow}>
+                  <Ionicons name="wallet-outline" size={17} color="#0F172A" />
+                  <Text style={styles.miotoSectionLabel}>Theo ngân sách</Text>
+                </View>
+                <View style={styles.miotoChipsWrap}>
+                  {[
+                    { id: "giá rẻ", label: "Giá rẻ" },
+                    { id: "tiết kiệm", label: "Tiết kiệm" },
+                  ].map((chip) => {
+                    const isSelected = selectedBudget === chip.id;
+                    return (
+                      <TouchableOpacity
+                        key={chip.id}
                         style={[
-                          styles.miotoChipText,
-                          isSelected && styles.miotoChipTextActive,
+                          styles.miotoChip,
+                          isSelected && styles.miotoChipActive,
                         ]}
+                        onPress={() => setSelectedBudget(isSelected ? null : chip.id)}
                       >
-                        {chip.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                        <Ionicons
+                          name="pricetag-outline"
+                          size={13}
+                          color={isSelected ? colors.primary : "#64748B"}
+                          style={{ marginRight: 4 }}
+                        />
+                        <Text
+                          style={[
+                            styles.miotoChipText,
+                            isSelected && styles.miotoChipTextActive,
+                          ]}
+                        >
+                          {chip.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
               </View>
+            </ScrollView>
+
+            {/* FOOTER ACTIONS */}
+            <View style={styles.miotoModalFooter}>
+              <TouchableOpacity
+                style={styles.miotoSubmitBtn}
+                onPress={handleApplyLocationSearch}
+              >
+                <Text style={styles.miotoSubmitBtnText}>Tìm xe</Text>
+              </TouchableOpacity>
             </View>
-
-            <View style={styles.miotoModalDivider} />
-
-            {/* 3. THEO XU HƯỚNG */}
-            <View style={styles.miotoSectionBlock}>
-              <View style={styles.miotoSectionLabelRow}>
-                <Ionicons name="trending-up" size={17} color="#0F172A" />
-                <Text style={styles.miotoSectionLabel}>Theo xu hướng</Text>
-              </View>
-              <View style={styles.miotoChipsWrap}>
-                {[
-                  { id: "xe điện", icon: "flash-outline", label: "Xe điện" },
-                  { id: "xe hybrid", icon: "git-merge-outline", label: "Xe hybrid" },
-                  { id: "xe thể thao", icon: "speedometer-outline", label: "Xe thể thao" },
-                ].map((chip) => {
-                  const isSelected = selectedTrend === chip.id;
-                  return (
-                    <TouchableOpacity
-                      key={chip.id}
-                      style={[
-                        styles.miotoChip,
-                        isSelected && styles.miotoChipActive,
-                      ]}
-                      onPress={() => setSelectedTrend(isSelected ? null : chip.id)}
-                    >
-                      <Ionicons
-                        name={chip.icon as any}
-                        size={14}
-                        color={isSelected ? colors.primary : "#64748B"}
-                        style={{ marginRight: 4 }}
-                      />
-                      <Text
-                        style={[
-                          styles.miotoChipText,
-                          isSelected && styles.miotoChipTextActive,
-                        ]}
-                      >
-                        {chip.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View style={styles.miotoModalDivider} />
-
-            {/* 4. THEO NGÂN SÁCH */}
-            <View style={styles.miotoSectionBlock}>
-              <View style={styles.miotoSectionLabelRow}>
-                <Ionicons name="wallet-outline" size={17} color="#0F172A" />
-                <Text style={styles.miotoSectionLabel}>Theo ngân sách</Text>
-              </View>
-              <View style={styles.miotoChipsWrap}>
-                {[
-                  { id: "giá rẻ", label: "Giá rẻ" },
-                  { id: "tiết kiệm", label: "Tiết kiệm" },
-                ].map((chip) => {
-                  const isSelected = selectedBudget === chip.id;
-                  return (
-                    <TouchableOpacity
-                      key={chip.id}
-                      style={[
-                        styles.miotoChip,
-                        isSelected && styles.miotoChipActive,
-                      ]}
-                      onPress={() => setSelectedBudget(isSelected ? null : chip.id)}
-                    >
-                      <Ionicons
-                        name="pricetag-outline"
-                        size={13}
-                        color={isSelected ? colors.primary : "#64748B"}
-                        style={{ marginRight: 4 }}
-                      />
-                      <Text
-                        style={[
-                          styles.miotoChipText,
-                          isSelected && styles.miotoChipTextActive,
-                        ]}
-                      >
-                        {chip.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </ScrollView>
-
-          {/* FOOTER ACTIONS */}
-          <View style={styles.miotoModalFooter}>
-            <TouchableOpacity
-              style={styles.miotoSubmitBtn}
-              onPress={handleApplyLocationSearch}
-            >
-              <Text style={styles.miotoSubmitBtnText}>Tìm xe</Text>
-            </TouchableOpacity>
           </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
 
-    {/* MIOTO-STYLE MODAL 2: THỜI GIAN THUÊ XE */}
-    <Modal
-      visible={isTimeModalOpen}
-      transparent
-      animationType="fade"
-      onRequestClose={() => setIsTimeModalOpen(false)}
-    >
-      <View style={styles.miotoModalBackdrop}>
-        <View style={styles.miotoTimeModalCard}>
-          {/* HEADER */}
-          <View style={styles.miotoModalHeader}>
-            <Text style={styles.miotoModalTitle}>Thời gian</Text>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setIsTimeModalOpen(false)}
-              style={styles.miotoModalCloseBtn}
-            >
-              <Ionicons name="close" size={20} color="#475569" />
-            </TouchableOpacity>
-          </View>
-
-          {/* TABS: THUÊ NGÀY / THUÊ GIỜ */}
-          <View style={styles.miotoTimeTabsRow}>
-            <TouchableOpacity
-              style={[
-                styles.miotoTimeTab,
-                timeRentalMode === "day" && styles.miotoTimeTabActive,
-              ]}
-              onPress={() => {
-                setTimeRentalMode("day");
-                if (calEndDay <= calStartDay) setCalEndDay(calStartDay + 1);
-              }}
-            >
-              <Text
-                style={[
-                  styles.miotoTimeTabText,
-                  timeRentalMode === "day" && styles.miotoTimeTabTextActive,
-                ]}
+      {/* MIOTO-STYLE MODAL 2: THỜI GIAN THUÊ XE */}
+      <Modal
+        visible={isTimeModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsTimeModalOpen(false)}
+      >
+        <View style={styles.miotoModalBackdrop}>
+          <View style={styles.miotoTimeModalCard}>
+            {/* HEADER */}
+            <View style={styles.miotoModalHeader}>
+              <Text style={styles.miotoModalTitle}>Thời gian</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setIsTimeModalOpen(false)}
+                style={styles.miotoModalCloseBtn}
               >
-                Thuê ngày
-              </Text>
-            </TouchableOpacity>
+                <Ionicons name="close" size={20} color="#475569" />
+              </TouchableOpacity>
+            </View>
 
-            <TouchableOpacity
-              style={[
-                styles.miotoTimeTab,
-                timeRentalMode === "hour" && styles.miotoTimeTabActive,
-              ]}
-              onPress={() => {
-                setTimeRentalMode("hour");
-                setCalEndDay(calStartDay);
-              }}
-            >
-              <Text
+            {/* TABS: THUÊ NGÀY / THUÊ GIỜ */}
+            <View style={styles.miotoTimeTabsRow}>
+              <TouchableOpacity
                 style={[
-                  styles.miotoTimeTabText,
-                  timeRentalMode === "hour" && styles.miotoTimeTabTextActive,
+                  styles.miotoTimeTab,
+                  timeRentalMode === "day" && styles.miotoTimeTabActive,
                 ]}
+                onPress={() => {
+                  setTimeRentalMode("day");
+                  if (calEndDay <= calStartDay) setCalEndDay(calStartDay + 1);
+                }}
               >
-                Thuê giờ
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
-            {/* CALENDAR SECTION */}
-            <View style={styles.miotoCalendarWrapper}>
-              {/* MONTH HEADER */}
-              <View style={styles.miotoMonthHeader}>
-                <TouchableOpacity
-                  style={styles.monthNavBtn}
-                  disabled={!isDesktop && mobileViewMonth === 11}
-                  onPress={() => {
-                    if (!isDesktop) setMobileViewMonth(11);
-                  }}
+                <Text
+                  style={[
+                    styles.miotoTimeTabText,
+                    timeRentalMode === "day" && styles.miotoTimeTabTextActive,
+                  ]}
                 >
-                  <Ionicons
-                    name="chevron-back"
-                    size={16}
-                    color={!isDesktop && mobileViewMonth === 11 ? "#CBD5E1" : "#0F172A"}
-                  />
-                </TouchableOpacity>
+                  Thuê ngày
+                </Text>
+              </TouchableOpacity>
 
-                <View style={styles.monthHeaderTitlesRow}>
-                  {isDesktop ? (
-                    <>
-                      <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
-                        Tháng 11
+              <TouchableOpacity
+                style={[
+                  styles.miotoTimeTab,
+                  timeRentalMode === "hour" && styles.miotoTimeTabActive,
+                ]}
+                onPress={() => {
+                  setTimeRentalMode("hour");
+                  setCalEndDay(calStartDay);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.miotoTimeTabText,
+                    timeRentalMode === "hour" && styles.miotoTimeTabTextActive,
+                  ]}
+                >
+                  Thuê giờ
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={false}>
+              {/* CALENDAR SECTION */}
+              <View style={styles.miotoCalendarWrapper}>
+                {/* MONTH HEADER */}
+                <View style={styles.miotoMonthHeader}>
+                  <TouchableOpacity
+                    style={styles.monthNavBtn}
+                    disabled={!isDesktop && mobileViewMonth === 11}
+                    onPress={() => {
+                      if (!isDesktop) setMobileViewMonth(11);
+                    }}
+                  >
+                    <Ionicons
+                      name="chevron-back"
+                      size={16}
+                      color={!isDesktop && mobileViewMonth === 11 ? "#CBD5E1" : "#0F172A"}
+                    />
+                  </TouchableOpacity>
+
+                  <View style={styles.monthHeaderTitlesRow}>
+                    {isDesktop ? (
+                      <>
+                        <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
+                          Tháng 11
+                        </Text>
+                        <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
+                          Tháng 12
+                        </Text>
+                      </>
+                    ) : (
+                      <Text style={styles.monthTitle}>
+                        {mobileViewMonth === 11 ? "Tháng 11" : "Tháng 12"}
                       </Text>
-                      <Text style={[styles.monthTitle, { flex: 1, textAlign: "center" }]}>
-                        Tháng 12
-                      </Text>
-                    </>
-                  ) : (
-                    <Text style={styles.monthTitle}>
-                      {mobileViewMonth === 11 ? "Tháng 11" : "Tháng 12"}
-                    </Text>
+                    )}
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.monthNavBtn}
+                    disabled={!isDesktop && mobileViewMonth === 12}
+                    onPress={() => {
+                      if (!isDesktop) setMobileViewMonth(12);
+                    }}
+                  >
+                    <Ionicons
+                      name="chevron-forward"
+                      size={16}
+                      color={!isDesktop && mobileViewMonth === 12 ? "#CBD5E1" : "#0F172A"}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* DUAL CALENDARS */}
+                <View style={[styles.dualCalendarContainer, !isDesktop && styles.singleCalendarContainer]}>
+                  {/* MONTH 1: THÁNG 11 */}
+                  {(isDesktop || mobileViewMonth === 11) && (
+                    <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                      <View style={styles.weekdaysRow}>
+                        {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
+                          <Text key={`nov-w-${i}`} style={styles.weekdayText}>
+                            {w}
+                          </Text>
+                        ))}
+                      </View>
+
+                      <View style={styles.datesGrid}>
+                        {[null, null, null, null, null, null].map((_, i) => (
+                          <View key={`nov-empty-${i}`} style={styles.calendarCell} />
+                        ))}
+
+                        {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
+                          const val = 1100 + day;
+                          const startVal = calStartMonth * 100 + calStartDay;
+                          const endVal = calEndMonth * 100 + calEndDay;
+                          const isStart = val === startVal;
+                          const isEnd = val === endVal;
+                          const isInRange =
+                            timeRentalMode === "day" && val > startVal && val < endVal;
+                          const isPast = day < 17;
+                          const isHoliday = day === 24;
+
+                          return (
+                            <TouchableOpacity
+                              key={`nov-day-${day}`}
+                              disabled={isPast}
+                              style={[
+                                styles.calendarCell,
+                                isInRange && styles.cellInRange,
+                                isStart && styles.cellStart,
+                                isEnd && styles.cellEnd,
+                              ]}
+                              onPress={() => handleDayClick(11, day)}
+                            >
+                              <View
+                                style={[
+                                  styles.dayCircle,
+                                  (isStart || isEnd) && styles.dayCircleActive,
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.dayNumberText,
+                                    isPast && styles.dayNumberPast,
+                                    isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
+                                    (isStart || isEnd) && styles.dayNumberActive,
+                                  ]}
+                                >
+                                  {day}
+                                </Text>
+                              </View>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  )}
+
+                  {/* MONTH 2: THÁNG 12 */}
+                  {(isDesktop || mobileViewMonth === 12) && (
+                    <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
+                      <View style={styles.weekdaysRow}>
+                        {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
+                          <Text key={`dec-w-${i}`} style={styles.weekdayText}>
+                            {w}
+                          </Text>
+                        ))}
+                      </View>
+
+                      <View style={styles.datesGrid}>
+                        {[null].map((_, i) => (
+                          <View key={`dec-empty-${i}`} style={styles.calendarCell} />
+                        ))}
+
+                        {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                          const val = 1200 + day;
+                          const startVal = calStartMonth * 100 + calStartDay;
+                          const endVal = calEndMonth * 100 + calEndDay;
+                          const isStart = val === startVal;
+                          const isEnd = val === endVal;
+                          const isInRange =
+                            timeRentalMode === "day" && val > startVal && val < endVal;
+                          const isHoliday = day === 24 || day === 25;
+
+                          return (
+                            <TouchableOpacity
+                              key={`dec-day-${day}`}
+                              style={[
+                                styles.calendarCell,
+                                isInRange && styles.cellInRange,
+                                isStart && styles.cellStart,
+                                isEnd && styles.cellEnd,
+                              ]}
+                              onPress={() => handleDayClick(12, day)}
+                            >
+                              <View
+                                style={[
+                                  styles.dayCircle,
+                                  (isStart || isEnd) && styles.dayCircleActive,
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.dayNumberText,
+                                    isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
+                                    (isStart || isEnd) && styles.dayNumberActive,
+                                  ]}
+                                >
+                                  {day}
+                                </Text>
+                              </View>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
                   )}
                 </View>
 
-                <TouchableOpacity
-                  style={styles.monthNavBtn}
-                  disabled={!isDesktop && mobileViewMonth === 12}
-                  onPress={() => {
-                    if (!isDesktop) setMobileViewMonth(12);
-                  }}
-                >
-                  <Ionicons
-                    name="chevron-forward"
-                    size={16}
-                    color={!isDesktop && mobileViewMonth === 12 ? "#CBD5E1" : "#0F172A"}
-                  />
-                </TouchableOpacity>
+                {/* HOLIDAY NOTES */}
+                <View style={styles.holidayNotesRow}>
+                  <Text style={styles.holidayNoteItem}>• 24/11: Ngày Văn Hóa Việt Nam</Text>
+                  <Text style={styles.holidayNoteItem}>• 24/12: Lễ Giáng sinh</Text>
+                  <Text style={styles.holidayNoteItem}>• 25/12: Lễ Giáng sinh</Text>
+                </View>
               </View>
 
-              {/* DUAL CALENDARS */}
-              <View style={[styles.dualCalendarContainer, !isDesktop && styles.singleCalendarContainer]}>
-                {/* MONTH 1: THÁNG 11 */}
-                {(isDesktop || mobileViewMonth === 11) && (
-                  <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
-                    <View style={styles.weekdaysRow}>
-                      {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
-                        <Text key={`nov-w-${i}`} style={styles.weekdayText}>
-                          {w}
-                        </Text>
-                      ))}
-                    </View>
+              {/* TIME DROPDOWNS ROW */}
+              <View style={styles.timeDropdownsContainer}>
+                {/* PICKUP HOUR */}
+                <View style={styles.timeDropdownBlock}>
+                  <Text style={styles.timeDropdownLabel}>Nhận xe</Text>
+                  <TouchableOpacity
+                    style={styles.timeBox}
+                    onPress={() => {
+                      setIsPickupHourDropdownOpen(!isPickupHourDropdownOpen);
+                      setIsReturnHourDropdownOpen(false);
+                    }}
+                  >
+                    <Text style={styles.timeBoxText}>{pickupHour}</Text>
+                    <Ionicons name="chevron-down" size={16} color="#64748B" />
+                  </TouchableOpacity>
 
-                    <View style={styles.datesGrid}>
-                      {[null, null, null, null, null, null].map((_, i) => (
-                        <View key={`nov-empty-${i}`} style={styles.calendarCell} />
-                      ))}
-
-                      {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
-                        const val = 1100 + day;
-                        const startVal = calStartMonth * 100 + calStartDay;
-                        const endVal = calEndMonth * 100 + calEndDay;
-                        const isStart = val === startVal;
-                        const isEnd = val === endVal;
-                        const isInRange =
-                          timeRentalMode === "day" && val > startVal && val < endVal;
-                        const isPast = day < 17;
-                        const isHoliday = day === 24;
-
-                        return (
-                          <TouchableOpacity
-                            key={`nov-day-${day}`}
-                            disabled={isPast}
-                            style={[
-                              styles.calendarCell,
-                              isInRange && styles.cellInRange,
-                              isStart && styles.cellStart,
-                              isEnd && styles.cellEnd,
-                            ]}
-                            onPress={() => handleDayClick(11, day)}
-                          >
-                            <View
-                              style={[
-                                styles.dayCircle,
-                                (isStart || isEnd) && styles.dayCircleActive,
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.dayNumberText,
-                                  isPast && styles.dayNumberPast,
-                                  isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
-                                  (isStart || isEnd) && styles.dayNumberActive,
-                                ]}
-                              >
-                                {day}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </View>
-                )}
-
-                {/* MONTH 2: THÁNG 12 */}
-                {(isDesktop || mobileViewMonth === 12) && (
-                  <View style={[styles.monthColumn, !isDesktop && { width: "100%" }]}>
-                    <View style={styles.weekdaysRow}>
-                      {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w, i) => (
-                        <Text key={`dec-w-${i}`} style={styles.weekdayText}>
-                          {w}
-                        </Text>
-                      ))}
-                    </View>
-
-                    <View style={styles.datesGrid}>
-                      {[null].map((_, i) => (
-                        <View key={`dec-empty-${i}`} style={styles.calendarCell} />
-                      ))}
-
-                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-                        const val = 1200 + day;
-                        const startVal = calStartMonth * 100 + calStartDay;
-                        const endVal = calEndMonth * 100 + calEndDay;
-                        const isStart = val === startVal;
-                        const isEnd = val === endVal;
-                        const isInRange =
-                          timeRentalMode === "day" && val > startVal && val < endVal;
-                        const isHoliday = day === 24 || day === 25;
-
-                        return (
-                          <TouchableOpacity
-                            key={`dec-day-${day}`}
-                            style={[
-                              styles.calendarCell,
-                              isInRange && styles.cellInRange,
-                              isStart && styles.cellStart,
-                              isEnd && styles.cellEnd,
-                            ]}
-                            onPress={() => handleDayClick(12, day)}
-                          >
-                            <View
-                              style={[
-                                styles.dayCircle,
-                                (isStart || isEnd) && styles.dayCircleActive,
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.dayNumberText,
-                                  isHoliday && !isStart && !isEnd && styles.dayNumberHoliday,
-                                  (isStart || isEnd) && styles.dayNumberActive,
-                                ]}
-                              >
-                                {day}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </View>
-                )}
-              </View>
-
-              {/* HOLIDAY NOTES */}
-              <View style={styles.holidayNotesRow}>
-                <Text style={styles.holidayNoteItem}>• 24/11: Ngày Văn Hóa Việt Nam</Text>
-                <Text style={styles.holidayNoteItem}>• 24/12: Lễ Giáng sinh</Text>
-                <Text style={styles.holidayNoteItem}>• 25/12: Lễ Giáng sinh</Text>
-              </View>
-            </View>
-
-            {/* TIME DROPDOWNS ROW */}
-            <View style={styles.timeDropdownsContainer}>
-              {/* PICKUP HOUR */}
-              <View style={styles.timeDropdownBlock}>
-                <Text style={styles.timeDropdownLabel}>Nhận xe</Text>
-                <TouchableOpacity
-                  style={styles.timeBox}
-                  onPress={() => {
-                    setIsPickupHourDropdownOpen(!isPickupHourDropdownOpen);
-                    setIsReturnHourDropdownOpen(false);
-                  }}
-                >
-                  <Text style={styles.timeBoxText}>{pickupHour}</Text>
-                  <Ionicons name="chevron-down" size={16} color="#64748B" />
-                </TouchableOpacity>
-
-                {isPickupHourDropdownOpen && (
-                  <View style={styles.hoursDropdownList}>
-                    {[
-                      "06:00",
-                      "07:00",
-                      "08:00",
-                      "09:00",
-                      "10:00",
-                      "11:00",
-                      "12:00",
-                      "13:00",
-                      "14:00",
-                      "15:00",
-                      "16:00",
-                      "17:00",
-                      "18:00",
-                      "19:00",
-                      "20:00",
-                      "21:00",
-                      "22:00",
-                    ].map((h) => (
-                      <TouchableOpacity
-                        key={`p-${h}`}
-                        style={styles.hourItem}
-                        onPress={() => {
-                          setPickupHour(h);
-                          setIsPickupHourDropdownOpen(false);
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.hourItemText,
-                            pickupHour === h && styles.hourItemTextActive,
-                          ]}
+                  {isPickupHourDropdownOpen && (
+                    <View style={styles.hoursDropdownList}>
+                      {[
+                        "06:00",
+                        "07:00",
+                        "08:00",
+                        "09:00",
+                        "10:00",
+                        "11:00",
+                        "12:00",
+                        "13:00",
+                        "14:00",
+                        "15:00",
+                        "16:00",
+                        "17:00",
+                        "18:00",
+                        "19:00",
+                        "20:00",
+                        "21:00",
+                        "22:00",
+                      ].map((h) => (
+                        <TouchableOpacity
+                          key={`p-${h}`}
+                          style={styles.hourItem}
+                          onPress={() => {
+                            setPickupHour(h);
+                            setIsPickupHourDropdownOpen(false);
+                          }}
                         >
-                          {h}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-              </View>
+                          <Text
+                            style={[
+                              styles.hourItemText,
+                              pickupHour === h && styles.hourItemTextActive,
+                            ]}
+                          >
+                            {h}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </View>
 
-              {/* ARROW */}
-              <View style={styles.timeArrowCircle}>
-                <Ionicons name="arrow-forward" size={16} color="#94A3B8" />
-              </View>
+                {/* ARROW */}
+                <View style={styles.timeArrowCircle}>
+                  <Ionicons name="arrow-forward" size={16} color="#94A3B8" />
+                </View>
 
-              {/* RETURN HOUR */}
-              <View style={styles.timeDropdownBlock}>
-                <Text style={styles.timeDropdownLabel}>Trả xe</Text>
-                <TouchableOpacity
-                  style={styles.timeBox}
-                  onPress={() => {
-                    setIsReturnHourDropdownOpen(!isReturnHourDropdownOpen);
-                    setIsPickupHourDropdownOpen(false);
-                  }}
-                >
-                  <Text style={styles.timeBoxText}>{returnHour}</Text>
-                  <Ionicons name="chevron-down" size={16} color="#64748B" />
-                </TouchableOpacity>
+                {/* RETURN HOUR */}
+                <View style={styles.timeDropdownBlock}>
+                  <Text style={styles.timeDropdownLabel}>Trả xe</Text>
+                  <TouchableOpacity
+                    style={styles.timeBox}
+                    onPress={() => {
+                      setIsReturnHourDropdownOpen(!isReturnHourDropdownOpen);
+                      setIsPickupHourDropdownOpen(false);
+                    }}
+                  >
+                    <Text style={styles.timeBoxText}>{returnHour}</Text>
+                    <Ionicons name="chevron-down" size={16} color="#64748B" />
+                  </TouchableOpacity>
 
-                {isReturnHourDropdownOpen && (
-                  <View style={styles.hoursDropdownList}>
-                    {[
-                      "06:00",
-                      "07:00",
-                      "08:00",
-                      "09:00",
-                      "10:00",
-                      "11:00",
-                      "12:00",
-                      "13:00",
-                      "14:00",
-                      "15:00",
-                      "16:00",
-                      "17:00",
-                      "18:00",
-                      "19:00",
-                      "20:00",
-                      "21:00",
-                      "22:00",
-                    ].map((h) => (
-                      <TouchableOpacity
-                        key={`r-${h}`}
-                        style={styles.hourItem}
-                        onPress={() => {
-                          setReturnHour(h);
-                          setIsReturnHourDropdownOpen(false);
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.hourItemText,
-                            returnHour === h && styles.hourItemTextActive,
-                          ]}
+                  {isReturnHourDropdownOpen && (
+                    <View style={styles.hoursDropdownList}>
+                      {[
+                        "06:00",
+                        "07:00",
+                        "08:00",
+                        "09:00",
+                        "10:00",
+                        "11:00",
+                        "12:00",
+                        "13:00",
+                        "14:00",
+                        "15:00",
+                        "16:00",
+                        "17:00",
+                        "18:00",
+                        "19:00",
+                        "20:00",
+                        "21:00",
+                        "22:00",
+                      ].map((h) => (
+                        <TouchableOpacity
+                          key={`r-${h}`}
+                          style={styles.hourItem}
+                          onPress={() => {
+                            setReturnHour(h);
+                            setIsReturnHourDropdownOpen(false);
+                          }}
                         >
-                          {h}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
+                          <Text
+                            style={[
+                              styles.hourItemText,
+                              returnHour === h && styles.hourItemTextActive,
+                            ]}
+                          >
+                            {h}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </View>
               </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
 
-          {/* BOTTOM FOOTER */}
-          <View style={styles.miotoTimeFooter}>
-            <View style={styles.timeSummaryLeft}>
-              <Text style={styles.timeSummaryDate}>{getSummaryText()}</Text>
-              <Text style={styles.timeSummaryDuration}>
-                Thời gian thuê:{" "}
-                <Text style={{ color: "#10B981", fontWeight: "800" }}>
-                  {getDurationText()}
-                </Text>{" "}
-                ⏱
-              </Text>
-            </View>
+            {/* BOTTOM FOOTER */}
+            <View style={styles.miotoTimeFooter}>
+              <View style={styles.timeSummaryLeft}>
+                <Text style={styles.timeSummaryDate}>{getSummaryText()}</Text>
+                <Text style={styles.timeSummaryDuration}>
+                  Thời gian thuê:{" "}
+                  <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                    {getDurationText()}
+                  </Text>
+                </Text>
+              </View>
 
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={styles.miotoTimeContinueBtn}
-              onPress={handleApplyTimeSelection}
-            >
-              <Text style={styles.miotoTimeContinueBtnText}>Tiếp tục</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.miotoTimeContinueBtn}
+                onPress={handleApplyTimeSelection}
+              >
+                <Text style={styles.miotoTimeContinueBtnText}>Tiếp tục</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
-    </Modal>
-  </View>
+      </Modal>
+    </View>
   );
 };
 
@@ -2177,7 +2176,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: "#EAEFEA",
+    borderBottomColor: "rgba(0,0,0,0.07)",
     marginBottom: 12,
   },
   navBrand: {
@@ -2186,18 +2185,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   navLogoIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
   navBrandText: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.primary,
-    letterSpacing: 0.5,
   },
   navRight: {
     flexDirection: "row",
@@ -2310,13 +2308,13 @@ const styles = StyleSheet.create({
   },
   heroMainTitle: {
     fontSize: 32,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.white,
     textAlign: "center",
     lineHeight: 40,
-    textShadowColor: "rgba(0,0,0,0.4)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
+    textShadowColor: "rgba(0,0,0,0.35)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   heroSubtitle: {
     fontSize: 15,
@@ -2394,10 +2392,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   fieldLabel: {
-    fontSize: 11,
-    color: colors.textSubtle,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontSize: 12,
+    color: colors.textMuted,
+    fontWeight: "500",
   },
   fieldValue: {
     fontSize: 14,
@@ -2473,7 +2470,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.text,
   },
   sectionSubTitle: {
@@ -2522,13 +2519,12 @@ const styles = StyleSheet.create({
   },
   promoCardBadgeText: {
     color: colors.white,
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: "600",
   },
   promoCardTitle: {
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.white,
     marginTop: 4,
   },
@@ -2683,8 +2679,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   partnerCtaTitle: {
-    fontSize: 17,
-    fontWeight: "900",
+    fontSize: 18,
+    fontWeight: "600",
     color: colors.text,
     lineHeight: 24,
   },
@@ -2828,7 +2824,7 @@ const styles = StyleSheet.create({
   },
   greenImpactHeading: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.text,
     lineHeight: 26,
   },
@@ -2851,7 +2847,7 @@ const styles = StyleSheet.create({
   },
   greenStatNum: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.primary,
   },
   greenStatLabel: {
@@ -2985,7 +2981,6 @@ const styles = StyleSheet.create({
   testimonialComment: {
     fontSize: 13,
     color: colors.text,
-    fontStyle: "italic",
     lineHeight: 20,
   },
   articlesGrid: {
@@ -3102,7 +3097,7 @@ const styles = StyleSheet.create({
   },
   appDownloadTitle: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.text,
     lineHeight: 30,
   },
@@ -3213,9 +3208,8 @@ const styles = StyleSheet.create({
   },
   footerBrandName: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "600",
     color: colors.primary,
-    letterSpacing: 0.5,
   },
   footerLegalName: {
     fontSize: 12,
@@ -3345,13 +3339,12 @@ const styles = StyleSheet.create({
   partnerTagText: {
     color: colors.white,
     fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.5,
+    fontWeight: "600",
   },
   partnerBannerTitle: {
     color: colors.white,
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "600",
     lineHeight: 30,
   },
   partnerBannerDesc: {
@@ -3536,7 +3529,7 @@ const styles = StyleSheet.create({
   hotBadgeText: {
     color: colors.white,
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   miotoChipText: {
     fontSize: 12,
@@ -3556,15 +3549,15 @@ const styles = StyleSheet.create({
     borderTopColor: "#F1F5F9",
   },
   miotoSubmitBtn: {
-    backgroundColor: "#10B981",
+    backgroundColor: colors.primary,
     paddingHorizontal: 28,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   miotoSubmitBtnText: {
     color: colors.white,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   /* TIME MODAL TABS */
   miotoTimeTabsRow: {
@@ -3581,16 +3574,16 @@ const styles = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   miotoTimeTabActive: {
-    borderBottomColor: "#10B981",
+    borderBottomColor: colors.primary,
   },
   miotoTimeTabText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#64748B",
   },
   miotoTimeTabTextActive: {
-    color: "#10B981",
-    fontWeight: "800",
+    color: colors.primary,
+    fontWeight: "600",
   },
   /* CALENDAR */
   miotoCalendarWrapper: {
@@ -3665,17 +3658,17 @@ const styles = StyleSheet.create({
     marginVertical: 1,
   },
   cellInRange: {
-    backgroundColor: "#D1FAE5",
+    backgroundColor: colors.primaryLight,
   },
   cellStart: {
-    backgroundColor: "#D1FAE5",
-    borderTopLeftRadius: 19,
-    borderBottomLeftRadius: 19,
+    backgroundColor: colors.primaryLight,
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
   },
   cellEnd: {
-    backgroundColor: "#D1FAE5",
-    borderTopRightRadius: 19,
-    borderBottomRightRadius: 19,
+    backgroundColor: colors.primaryLight,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
   },
   dayCircle: {
     width: 32,
@@ -3685,11 +3678,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dayCircleActive: {
-    backgroundColor: "#10B981",
+    backgroundColor: colors.primary,
   },
   dayNumberText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
     color: "#0F172A",
   },
   dayNumberPast: {
@@ -3697,11 +3690,11 @@ const styles = StyleSheet.create({
   },
   dayNumberHoliday: {
     color: "#EA580C",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   dayNumberActive: {
     color: colors.white,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   holidayNotesRow: {
     flexDirection: "row",
@@ -3813,14 +3806,14 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   miotoTimeContinueBtn: {
-    backgroundColor: "#10B981",
+    backgroundColor: colors.primary,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   miotoTimeContinueBtnText: {
     color: colors.white,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
   },
 });

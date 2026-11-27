@@ -29,9 +29,9 @@ export const ModelsScreen: React.FC = () => {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"all" | "self" | "electric">(
     route.params?.category ||
-      (route.params?.selectedType === 6
-        ? "electric"
-        : route.params?.selectedType
+    (route.params?.selectedType === 6
+      ? "electric"
+      : route.params?.selectedType
         ? "self"
         : "all")
   );
@@ -118,8 +118,8 @@ export const ModelsScreen: React.FC = () => {
         m.matched_rate !== undefined
           ? m.matched_rate
           : m.bikes && m.bikes.length > 0
-          ? Math.min(...m.bikes.map((b) => b.price_per_hour))
-          : 20000;
+            ? Math.min(...m.bikes.map((b) => b.price_per_hour))
+            : 20000;
 
       if (priceRange === "under25" && minPrice > 25000) return false;
       if (priceRange === "25to40" && (minPrice <= 25000 || minPrice > 40000)) return false;
@@ -146,13 +146,13 @@ export const ModelsScreen: React.FC = () => {
       ? numColumns === 1
         ? "100%"
         : numColumns === 2
-        ? "calc((100% - 16px) / 2)"
-        : "calc((100% - 32px) / 3)"
+          ? "calc((100% - 16px) / 2)"
+          : "calc((100% - 32px) / 3)"
       : numColumns === 1
-      ? "100%"
-      : numColumns === 2
-      ? "48.5%"
-      : "32%";
+        ? "100%"
+        : numColumns === 2
+          ? "48.5%"
+          : "32%";
 
   const isFav = (id: number) => favorites.some((f) => f.id === id);
 
@@ -328,10 +328,10 @@ export const ModelsScreen: React.FC = () => {
               {priceRange === "all"
                 ? "Mọi mức giá"
                 : priceRange === "under25"
-                ? "Dưới 25k/h"
-                : priceRange === "25to40"
-                ? "25k - 40k/h"
-                : "Trên 40k/h"}
+                  ? "Dưới 25k/h"
+                  : priceRange === "25to40"
+                    ? "25k - 40k/h"
+                    : "Trên 40k/h"}
             </Text>
           </TouchableOpacity>
 
@@ -459,8 +459,8 @@ export const ModelsScreen: React.FC = () => {
                   {sortBy === "price_asc"
                     ? "Giá: Thấp đến cao"
                     : sortBy === "price_desc"
-                    ? "Giá: Cao đến thấp"
-                    : "Tên: A-Z"}
+                      ? "Giá: Cao đến thấp"
+                      : "Tên: A-Z"}
                 </Text>
               </TouchableOpacity>
             </View>

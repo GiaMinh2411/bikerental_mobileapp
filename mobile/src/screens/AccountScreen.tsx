@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.white,
   },
   userName: {
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   guestTitle: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
     textAlign: "center",
     marginBottom: 8,

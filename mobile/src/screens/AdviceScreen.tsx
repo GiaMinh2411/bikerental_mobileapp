@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
   },
   subtitle: {

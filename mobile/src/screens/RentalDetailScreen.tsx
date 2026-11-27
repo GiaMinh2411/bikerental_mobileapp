@@ -141,7 +141,7 @@ export const RentalDetailScreen: React.FC = () => {
             <View style={{ flex: 1, marginLeft: 12 }}>
               <View style={styles.typeBadgeRow}>
                 <Text style={styles.typeBadgeText}>
-                  {isElectric ? "⚡ Xe trợ lực điện" : currentRental.bike?.model?.type?.name || "Xe đạp"}
+                  {isElectric ? "Xe trợ lực điện" : currentRental.bike?.model?.type?.name || "Xe đạp"}
                 </Text>
               </View>
               <Text style={styles.bikeName}>
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
   },
   finalTotalValue: {
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
   ratingSubtitle: {

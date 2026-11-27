@@ -576,9 +576,9 @@ export const PartnerScreen: React.FC = () => {
                   <Text style={styles.inputLabel}>Hình thức hợp tác mong muốn</Text>
                   <View style={styles.choiceRow}>
                     {[
-                      { val: "station", label: "🏢 Mở điểm trạm tại sảnh/vỉa hè" },
-                      { val: "fleet", label: "🚲 Đóng góp đội xe đạp/xe điện" },
-                      { val: "both", label: "⭐ Cả hai (Mở trạm & Cung cấp xe)" },
+                      { val: "station", label: "Mở điểm trạm tại sảnh/vỉa hè" },
+                      { val: "fleet", label: "Đóng góp đội xe đạp/xe điện" },
+                      { val: "both", label: "Cả hai (Mở trạm & cung cấp xe)" },
                     ].map((item) => (
                       <TouchableOpacity
                         key={item.val}
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
   },
   heroCardTitle: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
     lineHeight: 30,
   },
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
   },
   sectionSubtitle: {
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
   },
   calcTotalText: {
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
     marginTop: 4,
   },
@@ -1061,7 +1061,7 @@ const styles = StyleSheet.create({
   },
   processHeading: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
     textAlign: "center",
     marginBottom: 20,
@@ -1093,7 +1093,7 @@ const styles = StyleSheet.create({
   },
   processNumber: {
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
   processTitle: {

@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   appTitle: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
   appSubtitle: {

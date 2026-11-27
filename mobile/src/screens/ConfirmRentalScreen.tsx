@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
   },
   headerSubtitle: {
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   totalValue: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
   policyCard: {
@@ -283,7 +283,6 @@ const styles = StyleSheet.create({
   simulatedNotice: {
     fontSize: 12,
     color: colors.warning,
-    fontStyle: "italic",
     lineHeight: 18,
   },
   payOption: {

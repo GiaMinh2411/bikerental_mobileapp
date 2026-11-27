@@ -30,14 +30,14 @@ export interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
-  { label: "⚡ Xe trợ lực điện", text: "Xe trợ lực điện leo dốc nhẹ nhàng" },
-  { label: "💰 Bảng giá thuê xe", text: "Bảng giá thuê xe bao nhiêu một tiếng?" },
-  { label: "📍 6 Trạm xe TP.HCM", text: "Có những trạm thuê xe nào ở TP.HCM?" },
-  { label: "🚴 Cách thuê xe", text: "Quy trình thuê xe và nhận xe như thế nào, có cần cọc không?" },
-  { label: "⏱️ Phí trả trễ hạn", text: "Nếu trả xe trễ thì tính phí phạt thế nào?" },
-  { label: "👫 Xe đạp đôi 2 người", text: "Thuê xe đạp đôi đi hai người" },
-  { label: "🌸 Dạo phố cuối tuần", text: "Đi dạo phố, ngắm cảnh cuối tuần" },
-  { label: "🎓 Học sinh - Sinh viên", text: "Xe đạp tiết kiệm cho học sinh sinh viên đi học đi làm" },
+  { label: "Xe trợ lực điện", text: "Xe trợ lực điện leo dốc nhẹ nhàng" },
+  { label: "Bảng giá thuê xe", text: "Bảng giá thuê xe bao nhiêu một tiếng?" },
+  { label: "6 trạm xe TP.HCM", text: "Có những trạm thuê xe nào ở TP.HCM?" },
+  { label: "Cách thuê xe", text: "Quy trình thuê xe và nhận xe như thế nào, có cần cọc không?" },
+  { label: "Phí trả trễ hạn", text: "Nếu trả xe trễ thì tính phí phạt thế nào?" },
+  { label: "Xe đạp đôi 2 người", text: "Thuê xe đạp đôi đi hai người" },
+  { label: "Dạo phố cuối tuần", text: "Đi dạo phố, ngắm cảnh cuối tuần" },
+  { label: "Học sinh - Sinh viên", text: "Xe đạp tiết kiệm cho học sinh sinh viên đi học đi làm" },
 ];
 
 interface AiChatBoxProps {
@@ -64,7 +64,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
     {
       id: "initial-1",
       sender: "bot",
-      text: "👋 Chào bạn! Mình là Trợ lý AI Bike Rental. Bạn đang tìm xe đạp cho mục đích gì và ngân sách khoảng bao nhiêu?",
+      text: "Chào bạn, mình là Trợ lý AI Bike Rental. Bạn đang tìm xe đạp cho mục đích gì và ngân sách khoảng bao nhiêu?",
       timestamp: "Vừa xong",
     },
   ]);
@@ -158,7 +158,7 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
           id: `bot-fallback-${Date.now()}`,
           sender: "bot",
           text:
-            "Mình là Trợ lý AI Bike Rental 🚴. Bạn có thể hỏi mình về giá thuê xe (15k-60k/h), 6 trạm trung tâm TP.HCM, quy trình nhận/trả xe hoặc bấm các gợi ý nhanh bên dưới để mình đề xuất xe ngay nhé!",
+            "Mình là Trợ lý AI Bike Rental. Bạn có thể hỏi về giá thuê xe (15k-60k/h), 6 trạm trung tâm TP.HCM, quy trình nhận và trả xe hoặc chọn các gợi ý nhanh bên dưới.",
           timestamp: "Bây giờ",
         };
         setMessages((prev) => [...prev, botReply]);
@@ -615,7 +615,6 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 12,
     color: colors.textMuted,
-    fontStyle: "italic",
   },
   bubbleText: {
     fontSize: 13,
@@ -685,7 +684,7 @@ const styles = StyleSheet.create({
   },
   chatBikePrice: {
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
     marginTop: 4,
   },

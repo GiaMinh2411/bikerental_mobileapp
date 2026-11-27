@@ -348,12 +348,11 @@ const styles = StyleSheet.create({
   brandText: {
     fontSize: 13,
     color: colors.textSubtle,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   titleText: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.text,
     marginTop: 2,
   },
@@ -435,7 +434,7 @@ const styles = StyleSheet.create({
   },
   priceAmount: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
   priceUnit: {
@@ -495,7 +494,6 @@ const styles = StyleSheet.create({
   emptyStationText: {
     fontSize: 13,
     color: colors.textSubtle,
-    fontStyle: "italic",
   },
   bottomBar: {
     position: "absolute",
@@ -522,7 +520,7 @@ const styles = StyleSheet.create({
   },
   bottomPriceAmount: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: colors.primary,
   },
 });

@@ -320,13 +320,14 @@ export const BikeCard: React.FC<{
   const activeBikesCount =
     model.bikes?.filter((b) => b.status === "ACTIVE").length || 2;
 
-  // Domain-specific feature tag
-  let featureTag = "🧺 Có giỏ xe";
-  if (isElectric) featureTag = "⚡ Pin 40-60km";
-  else if (isFolding) featureTag = "🚲 Gấp gọn 10s";
-  else if (isTandem) featureTag = "👫 2 Người lái";
-  else if (isKids) featureTag = "👶 Bánh phụ an toàn";
-  else if (model.type_id === 2 || model.type_id === 3) featureTag = "🎛️ Đề Shimano";
+  // Domain-specific feature tag — Ionicon names, no emoji
+  let featureTagIcon: keyof typeof Ionicons.glyphMap = "basket-outline";
+  let featureTagLabel = "Có giỏ xe";
+  if (isElectric) { featureTagIcon = "flash-outline"; featureTagLabel = "Pin 40–60 km"; }
+  else if (isFolding) { featureTagIcon = "resize-outline"; featureTagLabel = "Gấp gọn"; }
+  else if (isTandem) { featureTagIcon = "people-outline"; featureTagLabel = "2 người lái"; }
+  else if (isKids) { featureTagIcon = "shield-checkmark-outline"; featureTagLabel = "Bánh phụ an toàn"; }
+  else if (model.type_id === 2 || model.type_id === 3) { featureTagIcon = "settings-outline"; featureTagLabel = "Đề Shimano"; }
 
   const tripCount = 20 + ((model.id * 7) % 35);
 
@@ -396,13 +397,14 @@ export const BikeCard: React.FC<{
               <Text style={styles.featureTagGreenText}>Miễn cọc tiền mặt</Text>
             </View>
             <View style={styles.featureTagMuted}>
-              <Text style={styles.featureTagMutedText}>{featureTag}</Text>
+              <Ionicons name={featureTagIcon} size={11} color="#475569" style={{ marginRight: 3 }} />
+              <Text style={styles.featureTagMutedText}>{featureTagLabel}</Text>
             </View>
           </View>
 
           {/* BIKE NAME */}
           <Text style={styles.bikeName} numberOfLines={1}>
-            {model.name.toUpperCase()}
+            {model.name}
           </Text>
 
           {/* BIKE SPECS LINE */}
@@ -414,7 +416,7 @@ export const BikeCard: React.FC<{
           <View style={styles.bikeLocationRow}>
             <Ionicons name="location" size={12} color={colors.primary} />
             <Text style={styles.bikeLocationText} numberOfLines={1}>
-              {stationName} <Text style={{ color: colors.primary, fontWeight: "700" }}>· Còn {activeBikesCount} xe</Text>
+              {stationName} <Text style={{ color: colors.primary, fontWeight: "600" }}>· Còn {activeBikesCount} xe</Text>
             </Text>
           </View>
         </View>
@@ -440,7 +442,7 @@ export const BikeCard: React.FC<{
                 <Text style={styles.priceUnit}>/giờ</Text>
               </View>
               <Text style={styles.subPricePackage}>
-                ⏱️ {formatVND(package4hPrice)} gói 4 giờ
+                {formatVND(package4hPrice)} gói 4 giờ
               </Text>
             </View>
           </View>
@@ -495,12 +497,12 @@ export const StationCard: React.FC<{
               {station.address.includes("Quận 1")
                 ? "Quận 1"
                 : station.address.includes("Quận 4")
-                ? "Quận 4"
-                : station.address.includes("Quận 7")
-                ? "Quận 7"
-                : station.address.includes("Gò Vấp")
-                ? "Gò Vấp"
-                : "TP.HCM"}
+                  ? "Quận 4"
+                  : station.address.includes("Quận 7")
+                    ? "Quận 7"
+                    : station.address.includes("Gò Vấp")
+                      ? "Gò Vấp"
+                      : "TP.HCM"}
             </Text>
           </View>
 
@@ -575,28 +577,28 @@ export const EmptyState: React.FC<{
   actionText,
   onAction,
 }) => {
-  return (
-    <View style={styles.emptyContainer}>
-      <Ionicons name={icon} size={64} color={colors.textSubtle} />
-      <Text style={styles.emptyTitle}>{title}</Text>
-      {description ? (
-        <Text style={styles.emptyDescription}>{description}</Text>
-      ) : null}
-      {actionText && onAction && (
-        <Button
-          title={actionText}
-          variant="primary"
-          onPress={onAction}
-          style={{ marginTop: 16 }}
-        />
-      )}
-    </View>
-  );
-};
+    return (
+      <View style={styles.emptyContainer}>
+        <Ionicons name={icon} size={64} color={colors.textSubtle} />
+        <Text style={styles.emptyTitle}>{title}</Text>
+        {description ? (
+          <Text style={styles.emptyDescription}>{description}</Text>
+        ) : null}
+        {actionText && onAction && (
+          <Button
+            title={actionText}
+            variant="primary"
+            onPress={onAction}
+            style={{ marginTop: 16 }}
+          />
+        )}
+      </View>
+    );
+  };
 
 const styles = StyleSheet.create({
   buttonBase: {
-    borderRadius: 14,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -607,9 +609,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   buttonText: {
-    fontWeight: "700",
+    fontWeight: "600",
     textAlign: "center",
-    letterSpacing: 0.2,
   },
   inputContainer: {
     marginBottom: 16,
@@ -637,35 +638,35 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E8EDE9",
+    borderColor: "rgba(0,0,0,0.07)",
     padding: 16,
-    marginBottom: 14,
+    marginBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  badge: {
+    borderRadius: 6,
+    alignSelf: "flex-start",
+  },
+  badgeText: {
+    fontWeight: "500",
+  },
+  bikeCard: {
+    padding: 12,
+    borderRadius: 16,
+    marginBottom: 16,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.07)",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
-    elevation: 2,
-  },
-  badge: {
-    borderRadius: 20,
-    alignSelf: "flex-start",
-  },
-  badgeText: {
-    fontWeight: "700",
-  },
-  bikeCard: {
-    padding: 14,
-    borderRadius: 20,
-    marginBottom: 16,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#E8EDE9",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
     elevation: 2,
     flex: 1,
     height: "100%",
@@ -674,13 +675,13 @@ const styles = StyleSheet.create({
   bikeImageWrapper: {
     width: "100%",
     aspectRatio: 1.5,
-    backgroundColor: "#F7FAF8",
-    borderRadius: 14,
+    backgroundColor: "#F5F7F5",
+    borderRadius: 12,
     overflow: "hidden",
     position: "relative",
     justifyContent: "center",
     alignItems: "center",
-    padding: 6,
+    padding: 8,
   },
   bikeImage: {
     width: "100%",
@@ -705,20 +706,20 @@ const styles = StyleSheet.create({
     left: 8,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 8,
     flexDirection: "row",
     alignItems: "center",
   },
   typeTagElectric: {
-    backgroundColor: "#0F172A",
+    backgroundColor: "rgba(15, 23, 42, 0.85)",
   },
   typeTagManual: {
-    backgroundColor: "rgba(0, 165, 80, 0.95)",
+    backgroundColor: "rgba(0, 165, 80, 0.9)",
   },
   typeTagText: {
     color: colors.white,
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "600",
   },
   readyBadge: {
     position: "absolute",
@@ -727,75 +728,74 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.95)",
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 7,
+    paddingHorizontal: 6,
     paddingVertical: 3,
-    borderRadius: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
+    borderRadius: 6,
+    gap: 3,
   },
   readyBadgeText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#008E44",
-    marginLeft: 3,
+    fontWeight: "600",
+    color: "#00804A",
   },
   promoTag: {
     position: "absolute",
     bottom: 8,
     right: 8,
-    backgroundColor: "#EA580C",
-    paddingHorizontal: 8,
+    backgroundColor: "#D95C0E",
+    paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 6,
   },
   promoTagText: {
     color: colors.white,
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   featureTagsRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     marginBottom: 6,
-    minHeight: 26,
+    minHeight: 24,
     flexWrap: "wrap",
   },
   featureTagGreen: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#E8F7EE",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    gap: 3,
   },
   featureTagGreenText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#00A550",
-    marginLeft: 3,
+    fontWeight: "500",
+    color: "#00804A",
   },
   featureTagMuted: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#F1F5F9",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
   featureTagMutedText: {
     fontSize: 11,
-    fontWeight: "600",
-    color: "#475569",
+    fontWeight: "500",
+    color: "#64748B",
   },
   bikeSpecsLine: {
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2,
-    fontWeight: "500",
+    fontWeight: "400",
   },
   bikeCardDivider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "rgba(0,0,0,0.06)",
     marginVertical: 8,
   },
   bikeFooterRow: {
@@ -814,11 +814,11 @@ const styles = StyleSheet.create({
   subPricePackage: {
     fontSize: 10,
     color: colors.textMuted,
-    marginTop: 1,
-    fontWeight: "600",
+    marginTop: 2,
+    fontWeight: "500",
   },
   bikeInfo: {
-    marginTop: 10,
+    marginTop: 8,
     flex: 1,
     justifyContent: "space-between",
   },
@@ -843,7 +843,7 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "500",
     color: colors.text,
   },
   tripsText: {
@@ -853,12 +853,11 @@ const styles = StyleSheet.create({
   bikeBrand: {
     fontSize: 12,
     color: colors.textSubtle,
-    textTransform: "uppercase",
-    fontWeight: "700",
+    fontWeight: "500",
   },
   bikeName: {
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     color: colors.text,
     marginTop: 2,
   },
@@ -871,22 +870,22 @@ const styles = StyleSheet.create({
   bikeLocationText: {
     fontSize: 12,
     color: colors.textMuted,
-    fontWeight: "500",
+    fontWeight: "400",
   },
   priceRow: {
     flexDirection: "row",
     alignItems: "baseline",
-    marginTop: 6,
+    marginTop: 4,
   },
   priceAmount: {
-    fontSize: 18,
-    fontWeight: "800",
+    fontSize: 17,
+    fontWeight: "600",
     color: colors.primary,
   },
   priceUnit: {
-    fontSize: 13,
+    fontSize: 12,
     color: colors.textMuted,
-    marginLeft: 4,
+    marginLeft: 3,
   },
   stationCard: {
     marginBottom: 14,
@@ -939,7 +938,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#10B981",
+    backgroundColor: "#00A550",
   },
   stationStatusBadgeText: {
     color: "#0F172A",
