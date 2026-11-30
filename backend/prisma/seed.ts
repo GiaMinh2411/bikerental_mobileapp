@@ -774,7 +774,12 @@ for (const c of coupons) {
   await db.coupon.upsert({
     where: { code: c.code },
     update: c,
-    create: c,
+    create: {
+      ...c,
+      starts_at: new Date("2021-01-01T00:00:00Z"),
+      ends_at: new Date("2030-12-31T23:59:59Z"),
+      max_uses: 100000,
+    },
   });
 }
 

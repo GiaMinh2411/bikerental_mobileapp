@@ -1,0 +1,729 @@
+{
+  "notice": "Fictional demo catalog; AI bicycle images, illustrative station locations. Extracted from the existing project demo catalog; never includes customer data.",
+  "types": [
+    {
+      "id": 1,
+      "name": "Thành phố",
+      "description": "Xe thành phố phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 2,
+      "name": "Địa hình",
+      "description": "Xe địa hình phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 3,
+      "name": "Đường trường",
+      "description": "Xe đường trường phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 4,
+      "name": "Touring",
+      "description": "Xe touring phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 5,
+      "name": "Xe gấp",
+      "description": "Xe xe gấp phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 6,
+      "name": "Xe điện",
+      "description": "Xe xe điện phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 7,
+      "name": "Trẻ em",
+      "description": "Xe trẻ em phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 8,
+      "name": "Xe đôi",
+      "description": "Xe xe đôi phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 9,
+      "name": "Gravel",
+      "description": "Xe gravel phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 10,
+      "name": "Hybrid",
+      "description": "Xe hybrid phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 11,
+      "name": "Cruiser",
+      "description": "Xe cruiser phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    },
+    {
+      "id": 12,
+      "name": "Chở hàng",
+      "description": "Xe chở hàng phục vụ nhu cầu di chuyển khác nhau; dữ liệu demo."
+    }
+  ],
+  "models": [
+    {
+      "id": 1,
+      "type_id": 1,
+      "name": "Dạo Phố Rừng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Dạo Phố Rừng thuộc nhóm xe thành phố. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Thành phố\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 20000
+    },
+    {
+      "id": 2,
+      "type_id": 1,
+      "name": "Thanh Lịch Kem",
+      "brand": "Bộ sưu tập demo",
+      "description": "Thanh Lịch Kem thuộc nhóm xe thành phố. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Thành phố\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 20000
+    },
+    {
+      "id": 3,
+      "type_id": 1,
+      "name": "Bến Sông Đêm",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bến Sông Đêm thuộc nhóm xe thành phố. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Thành phố\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 20000
+    },
+    {
+      "id": 4,
+      "type_id": 2,
+      "name": "Đồi Cam",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đồi Cam thuộc nhóm xe địa hình. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Địa hình\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 35000
+    },
+    {
+      "id": 5,
+      "type_id": 2,
+      "name": "Đá Đen",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đá Đen thuộc nhóm xe địa hình. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Địa hình\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 35000
+    },
+    {
+      "id": 6,
+      "type_id": 2,
+      "name": "Rừng Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Rừng Đỏ thuộc nhóm xe địa hình. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Địa hình\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 35000
+    },
+    {
+      "id": 7,
+      "type_id": 3,
+      "name": "Tốc Độ Trắng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Tốc Độ Trắng thuộc nhóm xe đường trường. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Đường trường\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 40000
+    },
+    {
+      "id": 8,
+      "type_id": 3,
+      "name": "Chân Trời Xanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Chân Trời Xanh thuộc nhóm xe đường trường. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Đường trường\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 40000
+    },
+    {
+      "id": 9,
+      "type_id": 3,
+      "name": "Đường Đua Đen",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đường Đua Đen thuộc nhóm xe đường trường. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Đường trường\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 40000
+    },
+    {
+      "id": 10,
+      "type_id": 4,
+      "name": "Hành Trình Ô Liu",
+      "brand": "Bộ sưu tập demo",
+      "description": "Hành Trình Ô Liu thuộc nhóm xe touring. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Touring\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 45000
+    },
+    {
+      "id": 11,
+      "type_id": 4,
+      "name": "Đường Xa Cát",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đường Xa Cát thuộc nhóm xe touring. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Touring\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 45000
+    },
+    {
+      "id": 12,
+      "type_id": 4,
+      "name": "Lữ Hành Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Lữ Hành Đỏ thuộc nhóm xe touring. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Touring\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 45000
+    },
+    {
+      "id": 13,
+      "type_id": 5,
+      "name": "Gọn Vàng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Gọn Vàng thuộc nhóm xe xe gấp. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe gấp\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 14,
+      "type_id": 5,
+      "name": "Gấp Bạc Hà",
+      "brand": "Bộ sưu tập demo",
+      "description": "Gấp Bạc Hà thuộc nhóm xe xe gấp. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe gấp\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 15,
+      "type_id": 5,
+      "name": "Phố Bạc",
+      "brand": "Bộ sưu tập demo",
+      "description": "Phố Bạc thuộc nhóm xe xe gấp. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe gấp\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 16,
+      "type_id": 6,
+      "name": "Trợ Lực Ngọc",
+      "brand": "Bộ sưu tập demo",
+      "description": "Trợ Lực Ngọc thuộc nhóm xe xe điện. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe điện\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 60000
+    },
+    {
+      "id": 17,
+      "type_id": 6,
+      "name": "Đồi Điện Đen",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đồi Điện Đen thuộc nhóm xe xe điện. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe điện\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 60000
+    },
+    {
+      "id": 18,
+      "type_id": 6,
+      "name": "Dạo Điện Trắng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Dạo Điện Trắng thuộc nhóm xe xe điện. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe điện\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 60000
+    },
+    {
+      "id": 19,
+      "type_id": 7,
+      "name": "Bé Hồng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bé Hồng thuộc nhóm xe trẻ em. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Trẻ em\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"16–20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Trẻ em có giám hộ\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 15000
+    },
+    {
+      "id": 20,
+      "type_id": 7,
+      "name": "Tuổi Thơ Xanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Tuổi Thơ Xanh thuộc nhóm xe trẻ em. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Trẻ em\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"16–20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Trẻ em có giám hộ\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 15000
+    },
+    {
+      "id": 21,
+      "type_id": 7,
+      "name": "Chồi Chanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Chồi Chanh thuộc nhóm xe trẻ em. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Trẻ em\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"16–20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Trẻ em có giám hộ\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 15000
+    },
+    {
+      "id": 22,
+      "type_id": 8,
+      "name": "Song Hành Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Song Hành Đỏ thuộc nhóm xe xe đôi. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe đôi\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Hai người\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 50000
+    },
+    {
+      "id": 23,
+      "type_id": 8,
+      "name": "Đôi Kem",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đôi Kem thuộc nhóm xe xe đôi. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe đôi\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Hai người\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 50000
+    },
+    {
+      "id": 24,
+      "type_id": 8,
+      "name": "Đồng Điệu Đêm",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đồng Điệu Đêm thuộc nhóm xe xe đôi. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe đôi\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Hai người\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 50000
+    },
+    {
+      "id": 25,
+      "type_id": 1,
+      "name": "Gió Chiều Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Gió Chiều Đỏ thuộc nhóm xe thành phố. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Thành phố\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 20000
+    },
+    {
+      "id": 26,
+      "type_id": 1,
+      "name": "Sớm Mai Xanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Sớm Mai Xanh thuộc nhóm xe thành phố. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Thành phố\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 20000
+    },
+    {
+      "id": 27,
+      "type_id": 2,
+      "name": "Đỉnh Xanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đỉnh Xanh thuộc nhóm xe địa hình. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Địa hình\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 35000
+    },
+    {
+      "id": 28,
+      "type_id": 2,
+      "name": "Dốc Cát",
+      "brand": "Bộ sưu tập demo",
+      "description": "Dốc Cát thuộc nhóm xe địa hình. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Địa hình\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 35000
+    },
+    {
+      "id": 29,
+      "type_id": 3,
+      "name": "Bứt Phá Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bứt Phá Đỏ thuộc nhóm xe đường trường. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Đường trường\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 40000
+    },
+    {
+      "id": 30,
+      "type_id": 3,
+      "name": "Ánh Bạc",
+      "brand": "Bộ sưu tập demo",
+      "description": "Ánh Bạc thuộc nhóm xe đường trường. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Đường trường\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 40000
+    },
+    {
+      "id": 31,
+      "type_id": 4,
+      "name": "Vượt Đèo Đêm",
+      "brand": "Bộ sưu tập demo",
+      "description": "Vượt Đèo Đêm thuộc nhóm xe touring. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Touring\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 45000
+    },
+    {
+      "id": 32,
+      "type_id": 4,
+      "name": "Đồng Nội Đồng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đồng Nội Đồng thuộc nhóm xe touring. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Touring\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 45000
+    },
+    {
+      "id": 33,
+      "type_id": 5,
+      "name": "Nhịp San Hô",
+      "brand": "Bộ sưu tập demo",
+      "description": "Nhịp San Hô thuộc nhóm xe xe gấp. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe gấp\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 34,
+      "type_id": 5,
+      "name": "Gọn Đen",
+      "brand": "Bộ sưu tập demo",
+      "description": "Gọn Đen thuộc nhóm xe xe gấp. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe gấp\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 35,
+      "type_id": 6,
+      "name": "Nắng Vàng Điện",
+      "brand": "Bộ sưu tập demo",
+      "description": "Nắng Vàng Điện thuộc nhóm xe xe điện. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe điện\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 60000
+    },
+    {
+      "id": 36,
+      "type_id": 6,
+      "name": "Bạc Trợ Lực",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bạc Trợ Lực thuộc nhóm xe xe điện. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe điện\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 60000
+    },
+    {
+      "id": 37,
+      "type_id": 7,
+      "name": "Năng Động Cam",
+      "brand": "Bộ sưu tập demo",
+      "description": "Năng Động Cam thuộc nhóm xe trẻ em. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Trẻ em\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"16–20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Trẻ em có giám hộ\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 15000
+    },
+    {
+      "id": 38,
+      "type_id": 7,
+      "name": "Bé Tím",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bé Tím thuộc nhóm xe trẻ em. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Trẻ em\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"16–20 inch minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Trẻ em có giám hộ\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 15000
+    },
+    {
+      "id": 39,
+      "type_id": 8,
+      "name": "Song Ca Ngọc",
+      "brand": "Bộ sưu tập demo",
+      "description": "Song Ca Ngọc thuộc nhóm xe xe đôi. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe đôi\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Hai người\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 50000
+    },
+    {
+      "id": 40,
+      "type_id": 8,
+      "name": "Đôi Vàng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đôi Vàng thuộc nhóm xe xe đôi. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Xe đôi\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Hai người\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 50000
+    },
+    {
+      "id": 41,
+      "type_id": 9,
+      "name": "Đường Sỏi Ô Liu",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đường Sỏi Ô Liu thuộc nhóm xe gravel. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Gravel\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 42000
+    },
+    {
+      "id": 42,
+      "type_id": 9,
+      "name": "Bụi Cát",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bụi Cát thuộc nhóm xe gravel. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Gravel\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 42000
+    },
+    {
+      "id": 43,
+      "type_id": 9,
+      "name": "Đồng Hoang",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đồng Hoang thuộc nhóm xe gravel. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Gravel\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 42000
+    },
+    {
+      "id": 44,
+      "type_id": 9,
+      "name": "Sỏi Than",
+      "brand": "Bộ sưu tập demo",
+      "description": "Sỏi Than thuộc nhóm xe gravel. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Gravel\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 42000
+    },
+    {
+      "id": 45,
+      "type_id": 9,
+      "name": "Kem Viễn Du",
+      "brand": "Bộ sưu tập demo",
+      "description": "Kem Viễn Du thuộc nhóm xe gravel. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Gravel\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông cong\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 42000
+    },
+    {
+      "id": 46,
+      "type_id": 10,
+      "name": "Đa Năng Xanh",
+      "brand": "Bộ sưu tập demo",
+      "description": "Đa Năng Xanh thuộc nhóm xe hybrid. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Hybrid\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 28000
+    },
+    {
+      "id": 47,
+      "type_id": 10,
+      "name": "Linh Hoạt Xám",
+      "brand": "Bộ sưu tập demo",
+      "description": "Linh Hoạt Xám thuộc nhóm xe hybrid. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Hybrid\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 28000
+    },
+    {
+      "id": 48,
+      "type_id": 10,
+      "name": "Bạc Hà Phố",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bạc Hà Phố thuộc nhóm xe hybrid. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Hybrid\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 28000
+    },
+    {
+      "id": 49,
+      "type_id": 10,
+      "name": "San Hô Hằng Ngày",
+      "brand": "Bộ sưu tập demo",
+      "description": "San Hô Hằng Ngày thuộc nhóm xe hybrid. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Hybrid\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 28000
+    },
+    {
+      "id": 50,
+      "type_id": 10,
+      "name": "Ngà Đô Thị",
+      "brand": "Bộ sưu tập demo",
+      "description": "Ngà Đô Thị thuộc nhóm xe hybrid. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Hybrid\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 28000
+    },
+    {
+      "id": 51,
+      "type_id": 11,
+      "name": "Biển Ngọc",
+      "brand": "Bộ sưu tập demo",
+      "description": "Biển Ngọc thuộc nhóm xe cruiser. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Cruiser\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 52,
+      "type_id": 11,
+      "name": "Sóng Kem",
+      "brand": "Bộ sưu tập demo",
+      "description": "Sóng Kem thuộc nhóm xe cruiser. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Cruiser\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 53,
+      "type_id": 11,
+      "name": "Hoàng Hôn Đào",
+      "brand": "Bộ sưu tập demo",
+      "description": "Hoàng Hôn Đào thuộc nhóm xe cruiser. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Cruiser\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 54,
+      "type_id": 11,
+      "name": "Bờ Rừng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Bờ Rừng thuộc nhóm xe cruiser. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Cruiser\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 55,
+      "type_id": 11,
+      "name": "Trời Biển",
+      "brand": "Bộ sưu tập demo",
+      "description": "Trời Biển thuộc nhóm xe cruiser. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Cruiser\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Bánh người lớn minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Người lớn\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 25000
+    },
+    {
+      "id": 56,
+      "type_id": 12,
+      "name": "Chở Bé Cam",
+      "brand": "Bộ sưu tập demo",
+      "description": "Chở Bé Cam thuộc nhóm xe chở hàng. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Chở hàng\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Cấu hình chở hàng minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Chở đồ, kiểm tra tải trọng khi nhận\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 65000
+    },
+    {
+      "id": 57,
+      "type_id": 12,
+      "name": "Thùng Gỗ Rừng",
+      "brand": "Bộ sưu tập demo",
+      "description": "Thùng Gỗ Rừng thuộc nhóm xe chở hàng. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Chở hàng\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Cấu hình chở hàng minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Chở đồ, kiểm tra tải trọng khi nhận\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 65000
+    },
+    {
+      "id": 58,
+      "type_id": 12,
+      "name": "Hàng Kem",
+      "brand": "Bộ sưu tập demo",
+      "description": "Hàng Kem thuộc nhóm xe chở hàng. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Chở hàng\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Cấu hình chở hàng minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Chở đồ, kiểm tra tải trọng khi nhận\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 65000
+    },
+    {
+      "id": 59,
+      "type_id": 12,
+      "name": "Chợ Đêm",
+      "brand": "Bộ sưu tập demo",
+      "description": "Chợ Đêm thuộc nhóm xe chở hàng. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Chở hàng\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Cấu hình chở hàng minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Chở đồ, kiểm tra tải trọng khi nhận\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 65000
+    },
+    {
+      "id": 60,
+      "type_id": 12,
+      "name": "Giỏ Đỏ",
+      "brand": "Bộ sưu tập demo",
+      "description": "Giỏ Đỏ thuộc nhóm xe chở hàng. Chọn trạm và giờ thuê để kiểm tra xe còn lịch. Ảnh và thông số minh họa cho bài tập.",
+      "specifications": "{\"loai\":\"Chở hàng\",\"khung\":\"Hợp kim — dữ liệu demo\",\"banh\":\"Cấu hình chở hàng minh họa\",\"tay_lai\":\"Ghi đông ngang / cong đô thị\",\"doi_tuong\":\"Chở đồ, kiểm tra tải trọng khi nhận\",\"ghi_chu\":\"Không xác nhận thông số thương hiệu hay hiệu năng từ ảnh AI.\"}",
+      "min_price": 65000
+    }
+  ],
+  "stations": [
+    {
+      "name": "Bến Bạch Đằng",
+      "address": "Bến Nghé, Quận 1 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.776,
+      "longitude": 106.706
+    },
+    {
+      "name": "Thảo Cầm Viên",
+      "address": "Bến Nghé, Quận 1 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.788,
+      "longitude": 106.705
+    },
+    {
+      "name": "Tao Đàn",
+      "address": "Bến Thành, Quận 1 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.776,
+      "longitude": 106.688
+    },
+    {
+      "name": "Bến Nhà Rồng",
+      "address": "Phường 13, Quận 4 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.768,
+      "longitude": 106.707
+    },
+    {
+      "name": "Gia Định",
+      "address": "Phường 3, Gò Vấp — trạm demo, không phải cơ sở thật",
+      "latitude": 10.815,
+      "longitude": 106.677
+    },
+    {
+      "name": "Phú Mỹ Hưng",
+      "address": "Tân Phong, Quận 7 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.729,
+      "longitude": 106.72
+    },
+    {
+      "name": "Hồ Con Rùa",
+      "address": "Võ Thị Sáu, Quận 3 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.782,
+      "longitude": 106.695
+    },
+    {
+      "name": "Văn Thánh",
+      "address": "Phường 25, Bình Thạnh — trạm demo, không phải cơ sở thật",
+      "latitude": 10.797,
+      "longitude": 106.715
+    },
+    {
+      "name": "Thanh Đa",
+      "address": "Phường 27, Bình Thạnh — trạm demo, không phải cơ sở thật",
+      "latitude": 10.826,
+      "longitude": 106.729
+    },
+    {
+      "name": "Lê Văn Tám",
+      "address": "Đa Kao, Quận 1 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.788,
+      "longitude": 106.694
+    },
+    {
+      "name": "Tân Định",
+      "address": "Tân Định, Quận 1 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.79,
+      "longitude": 106.691
+    },
+    {
+      "name": "Thảo Điền",
+      "address": "Thảo Điền, TP Thủ Đức — trạm demo, không phải cơ sở thật",
+      "latitude": 10.806,
+      "longitude": 106.732
+    },
+    {
+      "name": "An Phú",
+      "address": "An Phú, TP Thủ Đức — trạm demo, không phải cơ sở thật",
+      "latitude": 10.802,
+      "longitude": 106.751
+    },
+    {
+      "name": "Bình An",
+      "address": "Bình An, TP Thủ Đức — trạm demo, không phải cơ sở thật",
+      "latitude": 10.793,
+      "longitude": 106.729
+    },
+    {
+      "name": "Cầu Ánh Sao",
+      "address": "Tân Phú, Quận 7 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.723,
+      "longitude": 106.722
+    },
+    {
+      "name": "Khánh Hội",
+      "address": "Phường 5, Quận 4 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.759,
+      "longitude": 106.7
+    },
+    {
+      "name": "Hòa Bình",
+      "address": "Phường 5, Quận 11 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.767,
+      "longitude": 106.638
+    },
+    {
+      "name": "Lê Thị Riêng",
+      "address": "Phường 15, Quận 10 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.786,
+      "longitude": 106.665
+    },
+    {
+      "name": "Hoàng Văn Thụ",
+      "address": "Phường 2, Tân Bình — trạm demo, không phải cơ sở thật",
+      "latitude": 10.8,
+      "longitude": 106.666
+    },
+    {
+      "name": "Bình Phú",
+      "address": "Phường 11, Quận 6 — trạm demo, không phải cơ sở thật",
+      "latitude": 10.746,
+      "longitude": 106.631
+    }
+  ]
+}

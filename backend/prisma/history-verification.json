@@ -1,0 +1,76 @@
+{
+  "database": "D:\\bike_rental_app\\backend\\prisma\\dev.db",
+  "verifiedAt": "2026-11-30T10:04:49.153Z",
+  "checks": [
+    "prismaDates",
+    "money",
+    "customerTimeline",
+    "fleetTimeline",
+    "reviews",
+    "duplicateKeys",
+    "overlap"
+  ],
+  "localImagePaths": 64,
+  "distinctBicycleImages": 60,
+  "historicalTrips": 30000,
+  "byYear": [
+    {
+      "year": "2021",
+      "trips": 31,
+      "completed": 28,
+      "cancelled": 3
+    },
+    {
+      "year": "2022",
+      "trips": 626,
+      "completed": 582,
+      "cancelled": 44
+    },
+    {
+      "year": "2023",
+      "trips": 2589,
+      "completed": 2395,
+      "cancelled": 194
+    },
+    {
+      "year": "2024",
+      "trips": 4821,
+      "completed": 4452,
+      "cancelled": 369
+    },
+    {
+      "year": "2025",
+      "trips": 6715,
+      "completed": 6201,
+      "cancelled": 514
+    },
+    {
+      "year": "2026",
+      "trips": 15218,
+      "completed": 14057,
+      "cancelled": 1161
+    }
+  ],
+  "ratingDistribution": [
+    {
+      "rating": 1,
+      "reviews": 102
+    },
+    {
+      "rating": 2,
+      "reviews": 252
+    },
+    {
+      "rating": 3,
+      "reviews": 777
+    },
+    {
+      "rating": 4,
+      "reviews": 2735
+    },
+    {
+      "rating": 5,
+      "reviews": 4146
+    }
+  ]
+}

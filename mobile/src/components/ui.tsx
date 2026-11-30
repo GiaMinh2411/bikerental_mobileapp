@@ -507,15 +507,6 @@ export const BikeCardSkeleton: React.FC<{ style?: StyleProp<ViewStyle> }> = ({
   </Card>
 );
 
-const STATION_IMAGES: Record<number, string> = {
-  1: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=600&q=80",
-  2: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=600&q=80",
-  3: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80",
-  4: "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=600&q=80",
-  5: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80",
-  6: "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=600&q=80",
-};
-
 export const StationCard: React.FC<{
   station: Station;
   onPress: () => void;
@@ -523,9 +514,7 @@ export const StationCard: React.FC<{
   distanceKm?: number;
 }> = React.memo(({ station, onPress, style, distanceKm }) => {
   const bikeCount = station._count?.bikes ?? (station.bikes?.length || 0);
-  const imageUrl =
-    STATION_IMAGES[station.id] ||
-    "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80";
+  const imageUrl = getImageUrl(station.image_path || "media/station-park.webp", true);
 
   const districtLabel = station.address.includes("Quận 1")
     ? "Quận 1"
@@ -544,10 +533,14 @@ export const StationCard: React.FC<{
           source={{ uri: imageUrl }}
           style={styles.stationImage}
           resizeMode="cover"
+            accessibilityLabel={`Ảnh AI minh họa trạm ${station.name}`}
         />
       </View>
 
       <View style={styles.stationBody}>
+          <Text style={{ color: colors.textSubtle, fontSize: 11, marginBottom: 6 }}>
+            Ảnh AI minh họa
+          </Text>
         <View style={styles.stationStatusRow}>
           <View style={styles.signatureDot} />
           <Text style={styles.stationStatusText}>

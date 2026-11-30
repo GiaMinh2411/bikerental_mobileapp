@@ -1,0 +1,26 @@
+[
+  {
+    "name": "riverside",
+    "tool": "built-in image_gen",
+    "file": "backend/media/station-riverside.webp",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial photograph illustrating a fictional bicycle rental station in Ho Chi Minh City. Scene: a broad tropical riverside promenade with a river, distant modern skyline, warm morning sunshine. Subject: a neat row of six forest-green city bicycles with baskets in individual metal parking stands. Mechanically plausible bicycles, both wheels visible on the nearest bicycle. Human-scale civic infrastructure, authentic tropical vegetation, maintained but naturally used surfaces. Eye-level three-quarter wide composition, bicycles fill foreground. Natural photographic colors and realistic textures. No recognizable actual location, no logos, no readable signs, no text, no watermark. This is an AI illustration for a demo, not documentary evidence of a real station. Save final generated image to a file and provide its local path."
+  },
+  {
+    "name": "park",
+    "tool": "built-in image_gen",
+    "file": "backend/media/station-park.webp",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial photograph illustrating a fictional bicycle rental station in Ho Chi Minh City. Scene: a shaded tropical public park, mature trees, paved paths and soft filtered morning light. Subject: a neat row of six forest-green city bicycles with baskets in individual metal parking stands. Mechanically plausible bicycles, both wheels visible on the nearest bicycle. Human-scale civic infrastructure, authentic tropical vegetation, maintained but naturally used surfaces. Eye-level three-quarter wide composition, bicycles fill foreground. Natural photographic colors and realistic textures. No recognizable actual location, no logos, no readable signs, no text, no watermark. This is an AI illustration for a demo, not documentary evidence of a real station. Save final generated image to a file and provide its local path."
+  },
+  {
+    "name": "urban",
+    "tool": "built-in image_gen",
+    "file": "backend/media/station-urban.webp",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial photograph illustrating a fictional bicycle rental station in Ho Chi Minh City. Scene: a calm Vietnamese city street corner, low-rise pastel shop houses, wide sidewalk, afternoon light. Subject: a neat row of six forest-green city bicycles with baskets in individual metal parking stands. Mechanically plausible bicycles, both wheels visible on the nearest bicycle. Human-scale civic infrastructure, authentic tropical vegetation, maintained but naturally used surfaces. Eye-level three-quarter wide composition, bicycles fill foreground. Natural photographic colors and realistic textures. No recognizable actual location, no logos, no readable signs, no text, no watermark. This is an AI illustration for a demo, not documentary evidence of a real station. Save final generated image to a file and provide its local path."
+  },
+  {
+    "name": "residential",
+    "tool": "built-in image_gen",
+    "file": "backend/media/station-residential.webp",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial photograph illustrating a fictional bicycle rental station in Ho Chi Minh City. Scene: a leafy modern residential neighborhood, apartment buildings and generous cycling paths, overcast daylight. Subject: a neat row of six forest-green city bicycles with baskets in individual metal parking stands. Mechanically plausible bicycles, both wheels visible on the nearest bicycle. Human-scale civic infrastructure, authentic tropical vegetation, maintained but naturally used surfaces. Eye-level three-quarter wide composition, bicycles fill foreground. Natural photographic colors and realistic textures. No recognizable actual location, no logos, no readable signs, no text, no watermark. This is an AI illustration for a demo, not documentary evidence of a real station. Save final generated image to a file and provide its local path."
+  }
+]

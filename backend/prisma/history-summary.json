@@ -1,0 +1,32 @@
+{
+  "notice": "Dữ liệu và đánh giá mô phỏng; không phải hoạt động kinh doanh thật.",
+  "database": "D:\\bike_rental_app\\backend\\prisma\\dev.db",
+  "backup": "D:\\bike_rental_app\\backend\\backups\\before-history-1796033071841.db",
+  "anchor": "2026-11-30T09:19:00.510Z",
+  "before": {
+    "users": 1504,
+    "stations": 21,
+    "bike_types": 12,
+    "bike_models": 60,
+    "bike_images": 60,
+    "bikes": 648,
+    "rentals": 30011,
+    "reviews": 8012,
+    "favorites": 3753,
+    "coupons": 4
+  },
+  "after": {
+    "users": 1504,
+    "stations": 21,
+    "bike_types": 12,
+    "bike_models": 60,
+    "bike_images": 60,
+    "bikes": 648,
+    "rentals": 30011,
+    "reviews": 8012,
+    "favorites": 3753,
+    "coupons": 4
+  },
+  "createdRentals": 0,
+  "createdReviews": 0
+}

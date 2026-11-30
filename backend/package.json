@@ -11,6 +11,8 @@
     "test": "tsx --test tests/*.test.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:history": "node scripts/seed-history.mjs",
+    "db:history:verify": "node scripts/verify-history.mjs",
     "db:reset": "prisma migrate reset",
     "db:backup": "tsx scripts/database.ts backup",
     "db:restore": "tsx scripts/database.ts restore"

@@ -569,7 +569,7 @@ export const HomeScreen: React.FC = () => {
                     <View style={styles.heroLiveTag}>
                       <View style={styles.signatureDot} />
                       <Text style={styles.heroLiveTagText}>
-                        6 trạm hoạt động tại TP. Hồ Chí Minh
+                        {stations.length} trạm trong bộ dữ liệu TP. Hồ Chí Minh
                       </Text>
                     </View>
 
@@ -709,7 +709,7 @@ export const HomeScreen: React.FC = () => {
                 <View style={styles.heroLiveTag}>
                   <View style={styles.signatureDot} />
                   <Text style={styles.heroLiveTagText}>
-                    6 trạm tại TP. Hồ Chí Minh
+                    {stations.length} trạm tại TP. Hồ Chí Minh
                   </Text>
                 </View>
 
@@ -1246,9 +1246,9 @@ export const HomeScreen: React.FC = () => {
           {/* CUSTOMER TESTIMONIALS (NO ITALIC) */}
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Phản hồi từ người dùng</Text>
+              <Text style={styles.sectionTitle}>Phản hồi minh họa từ người dùng</Text>
               <Text style={styles.sectionSubTitle}>
-                Trải nghiệm thực tế tại các trạm xe khu vực trung tâm
+                Các tình huống mẫu để trải nghiệm dịch vụ thuê xe
               </Text>
             </View>
           </View>
@@ -1434,7 +1434,7 @@ export const HomeScreen: React.FC = () => {
                     <Text style={styles.footerLink}>Bảng giá thuê xe</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => navigation.navigate("StationsTab")}>
-                    <Text style={styles.footerLink}>Hệ thống 6 trạm TP.HCM</Text>
+                    <Text style={styles.footerLink}>Hệ thống {stations.length} trạm TP.HCM</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>

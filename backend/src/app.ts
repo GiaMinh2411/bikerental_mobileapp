@@ -15,7 +15,6 @@ import {
   transition,
   extendRental,
   rentalInclude,
-  available,
   dates,
 } from "./services/rentals.js";
 import { getAdvice } from "./services/ai.js";

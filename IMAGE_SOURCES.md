@@ -51,3 +51,6 @@ Prompt chung: “Single photorealistic catalog photograph of [subject]. Entire b
 Số lượng: **24/24 ảnh chính**, **24 thumbnail**, **0/16 ảnh phụ** cho 8 mẫu nổi bật. Chưa có bộ góc phụ đã xác minh cùng một chiếc xe; đây là hạng mục còn thiếu. Không có ảnh trạm thực tế vì trạm chỉ là địa điểm minh họa; giao diện trạm dùng tên/địa chỉ và xe, không giả ảnh một địa điểm khác.
 
 `scripts/prepare-images.mjs` là pipeline tối ưu đã dùng; đầu vào local `image-inputs.json` không commit vì đường dẫn máy tạo ảnh. Tài sản WebP hoàn chỉnh được commit trực tiếp, chạy ứng dụng không cần gọi AI hoặc chạy pipeline này.
+# Ảnh trạm bổ sung ngày 30/11/2026
+
+Bốn ảnh trạm mới được tạo bằng built-in image_gen, chỉ minh họa bối cảnh ven sông/công viên/phố/khu dân cư. File `backend/media/station-{riverside,park,urban,residential}.webp` và thumbnail tương ứng. Prompt chính xác tại `docs/history-image-prompts.json`; bản xem tổng tại `backend/media/station-contact-sheet.png`. Các trạm chia sẻ ảnh theo bối cảnh; không coi đây là ảnh chụp từng trạm thực tế. 60 ảnh xe đã có được tái sử dụng, không tạo ảnh góc phụ giả từ crop.

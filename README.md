@@ -1,5 +1,9 @@
 # Bike Rental App
 
+## Dữ liệu lịch sử mô phỏng 2021–2026
+
+Đã bổ sung bộ dữ liệu 60 mẫu xe, 648 xe, 21 trạm, 1.504 tài khoản, 30.011 đơn và 8.012 đánh giá; đủ ảnh xe/trạm cục bộ kèm thumbnail. Đây là dữ liệu mô phỏng. Hướng dẫn tạo lại, tài khoản xem lịch sử, backup và kiểm chứng tại [docs/HISTORY_DATA.md](docs/HISTORY_DATA.md).
+
 ## Bản nâng cấp ngày 12/11/2026
 
 Giữ Expo SDK58, React Navigation, Tamagui, Redux/Axios, Express/Prisma/SQLite. Có tìm kiếm/phân trang theo lịch, mã giảm giá, chống gửi lặp khi đặt/gia hạn, nhận/trả mô phỏng, đánh giá, thông báo nội bộ, hỗ trợ và quản trị. Quy tắc chi tiết ở BUSINESS_RULES.md; kết quả thực tế và giới hạn ở UPGRADE_SUMMARY.md.

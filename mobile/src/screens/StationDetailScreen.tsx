@@ -5,7 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   ActivityIndicator,
-  TouchableOpacity,
+  Image,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,7 +13,7 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { fetchStationDetail } from "../slices/data";
 import { Card, Button, Badge } from "../components/ui";
 import { colors } from "../theme/config";
-import { formatVND } from "../utils/format";
+import { formatVND, getImageUrl } from "../utils/format";
 
 export const StationDetailScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -48,6 +48,15 @@ export const StationDetailScreen: React.FC = () => {
       contentContainerStyle={[styles.container, { alignItems: "center" }]}
     >
       <View style={{ width: "100%", maxWidth: 800 }}>
+        <Image
+          source={{ uri: getImageUrl(currentStation.image_path || "media/station-park.webp") }}
+          style={{ width: "100%", height: 260, borderRadius: 12, marginBottom: 8 }}
+          resizeMode="cover"
+          accessibilityLabel={`Ảnh AI minh họa trạm ${currentStation.name}`}
+        />
+        <Text style={{ color: colors.textSubtle, fontSize: 12, marginBottom: 16 }}>
+          Ảnh AI minh họa bối cảnh trạm, không phải ảnh chụp địa điểm thực tế.
+        </Text>
         {/* STATION HEADER CARD */}
         <Card style={styles.headerCard}>
           <View style={styles.iconWrapper}>

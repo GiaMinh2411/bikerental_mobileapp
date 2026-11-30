@@ -1,146 +1,274 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "sqlite"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
+
 model User {
-  id Int @id @default(autoincrement())
-  full_name String
-  email String @unique
+  id            Int             @id @default(autoincrement())
+  full_name     String
+  email         String          @unique
   password_hash String
-  phone String @default("")
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  rentals Rental[]
-  favorites Favorite[]
-  reviews Review[]
+  phone         String          @default("")
+  role          String          @default("USER")
+  is_demo       Boolean         @default(false)
+  created_at    DateTime        @default(now())
+  updated_at    DateTime        @updatedAt
+  rentals       Rental[]
+  favorites     Favorite[]
+  reviews       Review[]
+  notifications Notification[]
+  tickets       SupportTicket[]
+
   @@map("users")
 }
+
 model Station {
-  id Int @id @default(autoincrement())
-  name String
-  address String
-  latitude Float
-  longitude Float
+  id         Int      @id @default(autoincrement())
+  name       String
+  address    String
+  latitude   Float
+  longitude  Float
   image_path String
+  active     Boolean  @default(true)
   created_at DateTime @default(now())
-  bikes Bike[]
-  pickups Rental[] @relation("Pickup")
-  returns Rental[] @relation("Return")
+  bikes      Bike[]
+  pickups    Rental[] @relation("Pickup")
+  returns    Rental[] @relation("Return")
+
   @@map("stations")
 }
+
 model BikeType {
-  id Int @id @default(autoincrement())
-  name String @unique
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
   description String
-  models BikeModel[]
+  active      Boolean     @default(true)
+  models      BikeModel[]
+
   @@map("bike_types")
 }
+
 model BikeModel {
-  id Int @id @default(autoincrement())
-  type_id Int
-  name String
-  brand String
-  description String
+  id             Int         @id @default(autoincrement())
+  type_id        Int
+  name           String
+  brand          String
+  description    String
   specifications String
-  type BikeType @relation(fields:[type_id],references:[id])
-  images BikeImage[]
-  bikes Bike[]
-  favorites Favorite[]
-  reviews Review[]
+  active         Boolean     @default(true)
+  min_price      Int         @default(0)
+  type           BikeType    @relation(fields: [type_id], references: [id])
+  images         BikeImage[]
+  bikes          Bike[]
+  favorites      Favorite[]
+  reviews        Review[]
+
   @@index([type_id])
   @@map("bike_models")
 }
+
 model BikeImage {
-  id Int @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   bike_model_id Int
-  path String
-  alt_text String
-  sort_order Int
-  model BikeModel @relation(fields:[bike_model_id],references:[id])
-  @@unique([bike_model_id,sort_order])
+  path          String
+  alt_text      String
+  sort_order    Int
+  model         BikeModel @relation(fields: [bike_model_id], references: [id])
+
+  @@unique([bike_model_id, sort_order])
   @@map("bike_images")
 }
+
 model Bike {
-  id Int @id @default(autoincrement())
-  code String @unique
-  bike_model_id Int
-  station_id Int
+  id             Int       @id @default(autoincrement())
+  code           String    @unique
+  bike_model_id  Int
+  station_id     Int
   price_per_hour Int
-  status String @default("ACTIVE")
-  created_at DateTime @default(now())
-  model BikeModel @relation(fields:[bike_model_id],references:[id])
-  station Station @relation(fields:[station_id],references:[id])
-  rentals Rental[]
-  @@index([bike_model_id,station_id,status])
+  status         String    @default("ACTIVE")
+  created_at     DateTime  @default(now())
+  model          BikeModel @relation(fields: [bike_model_id], references: [id])
+  station        Station   @relation(fields: [station_id], references: [id])
+  rentals        Rental[]
+
+  @@index([bike_model_id, station_id, status])
   @@map("bikes")
 }
+
 model Rental {
-  id Int @id @default(autoincrement())
-  user_id Int
-  bike_id Int
-  pickup_station_id Int
-  return_station_id Int?
-  planned_start_at DateTime
-  planned_end_at DateTime
-  actual_start_at DateTime?
-  actual_end_at DateTime?
-  hourly_rate Int
-  estimated_total Int
-  final_total Int?
-  coupon_code String?
   discount_amount Int @default(0)
-  status String @default("BOOKED")
-  payment_status String @default("SIMULATED_PENDING")
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  user User @relation(fields:[user_id],references:[id])
-  bike Bike @relation(fields:[bike_id],references:[id])
-  pickup Station @relation("Pickup",fields:[pickup_station_id],references:[id])
-  return_station Station? @relation("Return",fields:[return_station_id],references:[id])
-  review Review?
-  @@index([bike_id,status,planned_start_at,planned_end_at])
-  @@index([user_id,created_at])
+  id                 Int               @id @default(autoincrement())
+  user_id            Int
+  bike_id            Int
+  pickup_station_id  Int
+  return_station_id  Int?
+  planned_start_at   DateTime
+  planned_end_at     DateTime
+  actual_start_at    DateTime?
+  actual_end_at      DateTime?
+  hourly_rate        Int
+  estimated_total    Int
+  final_total        Int?
+  status             String            @default("BOOKED")
+  payment_status     String            @default("SIMULATED_PENDING")
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+  request_key        String?
+  request_hash       String?
+  policy_version     String            @default("v1-hourly")
+  estimated_subtotal Int               @default(0)
+  estimated_discount Int               @default(0)
+  final_subtotal     Int?
+  final_discount     Int?
+  discount_type      String            @default("NONE")
+  discount_value     Int               @default(0)
+  discount_cap       Int               @default(0)
+  coupon_id          Int?
+  coupon_code        String?
+  is_demo            Boolean           @default(false)
+  user               User              @relation(fields: [user_id], references: [id])
+  bike               Bike              @relation(fields: [bike_id], references: [id])
+  pickup             Station           @relation("Pickup", fields: [pickup_station_id], references: [id])
+  return_station     Station?          @relation("Return", fields: [return_station_id], references: [id])
+  review             Review?
+  events             RentalEvent[]
+  notifications      Notification[]
+  tickets            SupportTicket[]
+  redemption         CouponRedemption?
+  actions            RentalAction[]
+  coupon             Coupon?           @relation(fields: [coupon_id], references: [id])
+
+  @@unique([user_id, request_key])
+  @@index([bike_id, status, planned_start_at, planned_end_at])
+  @@index([user_id, created_at])
   @@map("rentals")
 }
-model Favorite {
-  user_id Int
+
+model Review {
+  id            Int       @id @default(autoincrement())
+  rental_id     Int       @unique
+  user_id       Int
   bike_model_id Int
-  created_at DateTime @default(now())
-  user User @relation(fields:[user_id],references:[id])
-  model BikeModel @relation(fields:[bike_model_id],references:[id])
-  @@id([user_id,bike_model_id])
-  @@map("favorites")
+  rating        Int
+  content       String
+  is_demo       Boolean   @default(false)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  rental        Rental    @relation(fields: [rental_id], references: [id])
+  user          User      @relation(fields: [user_id], references: [id])
+  model         BikeModel @relation(fields: [bike_model_id], references: [id])
+
+  @@index([bike_model_id, created_at, id])
+  @@map("reviews")
 }
+
 model Coupon {
-  id Int @id @default(autoincrement())
-  code String @unique
-  title String
-  description String
-  kind String // PERCENT | FIXED
-  value Int
-  max_discount Int
-  min_subtotal Int @default(0)
+  title String @default("")
+  description String @default("")
   min_hours Int @default(1)
   electric_only Boolean @default(false)
-  active Boolean @default(true)
   created_at DateTime @default(now())
+  id             Int                @id @default(autoincrement())
+  code           String             @unique
+  kind           String
+  value          Int
+  max_discount   Int
+  min_subtotal   Int
+  starts_at      DateTime
+  ends_at        DateTime
+  max_uses       Int
+  per_user_limit Int                @default(1)
+  active         Boolean            @default(true)
+  is_demo        Boolean            @default(true)
+  rentals        Rental[]
+  redemptions    CouponRedemption[]
+
   @@map("coupons")
 }
-model Review {
-  id Int @id @default(autoincrement())
-  rental_id Int @unique
-  user_id Int
-  bike_model_id Int
-  rating Int
-  content String
+
+model CouponRedemption {
+  id        Int    @id @default(autoincrement())
+  coupon_id Int
+  user_id   Int
+  rental_id Int    @unique
+  status    String @default("RESERVED")
+  coupon    Coupon @relation(fields: [coupon_id], references: [id])
+  rental    Rental @relation(fields: [rental_id], references: [id])
+
+  @@index([coupon_id, status, user_id])
+  @@map("coupon_redemptions")
+}
+
+model RentalEvent {
+  id         Int      @id @default(autoincrement())
+  rental_id  Int
+  kind       String
+  note       String
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  rental Rental @relation(fields:[rental_id],references:[id],onDelete:Cascade)
-  user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
-  model BikeModel @relation(fields:[bike_model_id],references:[id],onDelete:Cascade)
-  @@index([bike_model_id,created_at])
-  @@map("reviews")
+  rental     Rental   @relation(fields: [rental_id], references: [id])
+
+  @@index([rental_id, created_at, id])
+  @@map("rental_events")
+}
+
+model RentalAction {
+  id           Int    @id @default(autoincrement())
+  rental_id    Int
+  request_key  String
+  request_hash String
+  result       String
+  rental       Rental @relation(fields: [rental_id], references: [id])
+
+  @@unique([rental_id, request_key])
+  @@map("rental_actions")
+}
+
+model Notification {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  rental_id  Int?
+  kind       String
+  title      String
+  body       String
+  dedupe_key String    @unique
+  read_at    DateTime?
+  created_at DateTime  @default(now())
+  user       User      @relation(fields: [user_id], references: [id])
+  rental     Rental?   @relation(fields: [rental_id], references: [id])
+
+  @@index([user_id, read_at, created_at, id])
+  @@map("notifications")
+}
+
+model SupportTicket {
+  id          Int      @id @default(autoincrement())
+  user_id     Int
+  rental_id   Int
+  kind        String
+  description String
+  status      String   @default("OPEN")
+  response    String   @default("")
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  user        User     @relation(fields: [user_id], references: [id])
+  rental      Rental   @relation(fields: [rental_id], references: [id])
+
+  @@index([user_id, created_at, id])
+  @@index([status, created_at, id])
+  @@map("support_tickets")
+}
+
+model Favorite {
+  user_id       Int
+  bike_model_id Int
+  created_at    DateTime  @default(now())
+  user          User      @relation(fields: [user_id], references: [id])
+  model         BikeModel @relation(fields: [bike_model_id], references: [id])
+
+  @@id([user_id, bike_model_id])
+  @@map("favorites")
 }

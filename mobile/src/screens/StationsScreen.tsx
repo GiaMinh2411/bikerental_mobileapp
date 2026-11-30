@@ -114,7 +114,7 @@ export const StationsScreen: React.FC = () => {
           <View style={{ flex: 1, minWidth: 240 }}>
             <Text style={styles.title}>Hệ thống trạm xe đạp</Text>
             <Text style={styles.subtitle}>
-              6 điểm giao nhận phân bổ dọc trung tâm TP. Hồ Chí Minh, mở cửa
+              {stations.length} điểm giao nhận mô phỏng tại TP. Hồ Chí Minh, mở cửa
               05:00 – 22:00
             </Text>
           </View>
