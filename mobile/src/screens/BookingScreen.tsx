@@ -75,6 +75,23 @@ export const BookingScreen: React.FC = () => {
     dispatch(fetchCoupons());
   }, [dispatch, modelId]);
 
+  useEffect(() => {
+    if (
+      !route.params?.stationId &&
+      !searchContext.stationId &&
+      currentModel?.id === modelId &&
+      currentModel.bikes?.length
+    ) {
+      const hasAtCurrent = currentModel.bikes.some(
+        (b) => b.station_id === selectedStationId && b.status === "ACTIVE"
+      );
+      if (!hasAtCurrent) {
+        const firstActive = currentModel.bikes.find((b) => b.status === "ACTIVE");
+        if (firstActive) setSelectedStationId(firstActive.station_id);
+      }
+    }
+  }, [currentModel, modelId, route.params?.stationId, searchContext.stationId]);
+
   const handleCheckQuote = () => {
     dispatch(clearDataError());
     dispatch(

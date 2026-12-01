@@ -1,0 +1,355 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { app } from "../src/app.js";
+import { db, initialize } from "../src/db.js";
+
+const api = request(app);
+
+after(async () => {
+  await db.$disconnect();
+});
+
+test("auth, registration, duplicate check, profile update & guard checks", async () => {
+  await initialize();
+  const email = `biz-auth-${Date.now()}@bike.example`;
+  let userId: number | null = null;
+
+  try {
+    await api.get("/health").expect(200);
+
+    const reg = await api
+      .post("/auth/register")
+      .send({
+        full_name: "Nguyễn Kiểm Thử",
+        email,
+        password: "Password123!",
+      })
+      .expect(201);
+
+    userId = reg.body.user.id;
+    assert.ok(reg.body.token);
+    assert.equal(reg.body.user.email, email);
+    assert.equal("password_hash" in reg.body.user, false);
+
+    // Duplicate email rejected with 409
+    await api
+      .post("/auth/register")
+      .send({
+        full_name: "Trùng Email",
+        email,
+        password: "Password123!",
+      })
+      .expect(409);
+
+    // Wrong password rejected with 401
+    await api
+      .post("/auth/login")
+      .send({ email, password: "WrongPassword!" })
+      .expect(401);
+
+    const login = await api
+      .post("/auth/login")
+      .send({ email, password: "Password123!" })
+      .expect(200);
+
+    const auth = { Authorization: `Bearer ${login.body.token}` };
+    const me = await api.get("/me").set(auth).expect(200);
+    assert.equal(me.body.email, email);
+
+    const updated = await api
+      .patch("/me")
+      .set(auth)
+      .send({ full_name: "Nguyễn Đã Cập Nhật", phone: "0909123456" })
+      .expect(200);
+    assert.equal(updated.body.full_name, "Nguyễn Đã Cập Nhật");
+    assert.equal(updated.body.phone, "0909123456");
+  } finally {
+    if (userId) {
+      await db.user.deleteMany({ where: { id: userId } });
+    }
+  }
+});
+
+test("catalog categories (self vs electric), stations, search, sorting & media", async () => {
+  await initialize();
+  const types = (await api.get("/types").expect(200)).body;
+  assert.equal(types.length, 8);
+
+  const stations = (await api.get("/stations").expect(200)).body;
+  assert.equal(stations.length, 6);
+
+  const station1 = (await api.get(`/stations/${stations[0].id}`).expect(200)).body;
+  assert.ok(Array.isArray(station1.bikes) && station1.bikes.length > 0);
+  await api.get("/stations/999999").expect(404);
+  await api.get("/stations/abc").expect(400);
+
+  const allModels = (await api.get("/models").expect(200)).body;
+  const selfModels = (await api.get("/models?category=self").expect(200)).body;
+  const electricModels = (await api.get("/models?category=electric").expect(200)).body;
+
+  assert.equal(allModels.length, 33);
+  assert.equal(selfModels.length, 21);
+  assert.equal(electricModels.length, 12);
+  assert.ok(electricModels.every((m: any) => m.type_id === 6));
+  assert.ok(selfModels.every((m: any) => m.type_id !== 6));
+
+  const sortedAsc = (await api.get("/models?sort=price_asc").expect(200)).body;
+  for (let i = 1; i < sortedAsc.length; i++) {
+    assert.ok(sortedAsc[i].matched_rate >= sortedAsc[i - 1].matched_rate);
+  }
+
+  const detail = (await api.get(`/models/${allModels[0].id}`).expect(200)).body;
+  assert.ok(detail.images?.length > 0);
+  const mediaPath = "/" + detail.images[0].path.replace(/^\//, "");
+  await api.get(mediaPath).expect(200);
+});
+
+test("coupons, quote validation, booking, extend, cross-station return & reviews", async () => {
+  await initialize();
+  const login = await api
+    .post("/auth/login")
+    .send({ email: "demo1@bike.example", password: "Demo12345!" })
+    .expect(200);
+  const auth = { Authorization: `Bearer ${login.body.token}` };
+
+  const coupons = (await api.get("/coupons").expect(200)).body;
+  assert.ok(coupons.some((c: any) => c.code === "EBIKE15"));
+
+  const start = new Date(Date.now() + 5 * 60000);
+  const end = new Date(+start + 2 * 3600000);
+  const freeFilter = {
+    rentals: {
+      none: {
+        OR: [
+          { status: "ONGOING" },
+          {
+            status: "BOOKED",
+            planned_start_at: { lt: end },
+            planned_end_at: { gt: start },
+          },
+        ],
+      },
+    },
+  };
+
+  // Find an available active electric bike (type_id === 6) and a self-propelled bike
+  const electricBike = await db.bike.findFirstOrThrow({
+    where: { status: "ACTIVE", model: { type_id: 6 }, ...freeFilter },
+    include: { model: true },
+  });
+  const selfBike = await db.bike.findFirstOrThrow({
+    where: { status: "ACTIVE", model: { type_id: { not: 6 } }, ...freeFilter },
+    include: { model: true },
+  });
+  const otherStation = await db.station.findFirstOrThrow({
+    where: { id: { not: electricBike.station_id } },
+  });
+
+  const originalStationId = electricBike.station_id;
+  const createdRentalIds: number[] = [];
+
+  try {
+    // E-bike coupon rejected on self-propelled bike
+    await api
+      .post("/availability")
+      .send({
+        model_id: selfBike.bike_model_id,
+        station_id: selfBike.station_id,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        coupon_code: "EBIKE15",
+      })
+      .expect(400);
+
+    // Invalid coupon rejected
+    await api
+      .post("/availability")
+      .send({
+        model_id: electricBike.bike_model_id,
+        station_id: electricBike.station_id,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        coupon_code: "KHONGTONTAI",
+      })
+      .expect(400);
+
+    // Valid quote with EBIKE15
+    const quoteRes = await api
+      .post("/availability")
+      .send({
+        model_id: electricBike.bike_model_id,
+        station_id: electricBike.station_id,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        coupon_code: "EBIKE15",
+      })
+      .expect(200);
+    assert.ok(quoteRes.body.discount_amount > 0);
+    assert.equal(
+      quoteRes.body.estimated_total,
+      quoteRes.body.estimated_subtotal - quoteRes.body.discount_amount,
+    );
+
+    // Book with coupon
+    const booked = await api
+      .post("/rentals")
+      .set(auth)
+      .send({
+        model_id: electricBike.bike_model_id,
+        station_id: electricBike.station_id,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        coupon_code: "EBIKE15",
+      })
+      .expect(201);
+    createdRentalIds.push(booked.body.id);
+    assert.equal(booked.body.coupon_code, "EBIKE15");
+    assert.equal(booked.body.discount_amount, quoteRes.body.discount_amount);
+
+    // Cannot review before COMPLETED
+    await api
+      .post(`/rentals/${booked.body.id}/review`)
+      .set(auth)
+      .send({ rating: 5, content: "Chưa trả xe" })
+      .expect(409);
+
+    // Pickup
+    const picked = await api
+      .post(`/rentals/${booked.body.id}/pickup`)
+      .set(auth)
+      .expect(200);
+    assert.equal(picked.body.status, "ONGOING");
+
+    // Extend rental by +2 hours
+    const extended = await api
+      .post(`/rentals/${booked.body.id}/extend`)
+      .set(auth)
+      .send({ hours: 2 })
+      .expect(200);
+    assert.equal(
+      +new Date(extended.body.planned_end_at),
+      +new Date(booked.body.planned_end_at) + 2 * 3600000,
+    );
+    assert.ok(extended.body.estimated_total > booked.body.estimated_total);
+
+    // Cross-station return
+    const returned = await api
+      .post(`/rentals/${booked.body.id}/return`)
+      .set(auth)
+      .send({ return_station_id: otherStation.id })
+      .expect(200);
+    assert.equal(returned.body.status, "COMPLETED");
+    assert.equal(returned.body.return_station_id, otherStation.id);
+    assert.equal(returned.body.payment_status, "SIMULATED_PAID");
+
+    const updatedBike = await db.bike.findUniqueOrThrow({
+      where: { id: returned.body.bike_id },
+    });
+    assert.equal(updatedBike.station_id, otherStation.id);
+
+    // Review submission + update + fetch via model reviews
+    await api
+      .post(`/rentals/${booked.body.id}/review`)
+      .set(auth)
+      .send({ rating: 5, content: "Xe trợ lực chạy êm, trả khác trạm rất tiện." })
+      .expect(200);
+
+    const modelReviews = (
+      await api.get(`/models/${electricBike.bike_model_id}/reviews`).expect(200)
+    ).body;
+    assert.ok(
+      modelReviews.reviews.some(
+        (r: any) => r.rental_id === booked.body.id && r.rating === 5,
+      ),
+    );
+  } finally {
+    if (createdRentalIds.length > 0) {
+      await db.review.deleteMany({
+        where: { rental_id: { in: createdRentalIds } },
+      });
+      await db.rental.deleteMany({
+        where: { id: { in: createdRentalIds } },
+      });
+    }
+    await db.bike.update({
+      where: { id: electricBike.id },
+      data: { station_id: originalStationId },
+    });
+  }
+});
+
+test("partner applications persistence (owner + business) and validation", async () => {
+  await initialize();
+  const createdIds: number[] = [];
+
+  try {
+    await api
+      .post("/partners")
+      .send({ kind: "owner", contact_name: "", phone: "123" })
+      .expect(400);
+
+    const owner = await api
+      .post("/partners")
+      .send({
+        kind: "owner",
+        contact_name: "Lê Kiểm Thử",
+        phone: "0909888777",
+        bike_brand: "Giant",
+        bike_type: "Xe trợ lực điện",
+        expected_rate: "40.000",
+        station_label: "Bến Bạch Đằng, Q.1",
+      })
+      .expect(201);
+    createdIds.push(owner.body.id);
+    assert.equal(owner.body.status, "ĐANG THẨM ĐỊNH");
+
+    const business = await api
+      .post("/partners")
+      .send({
+        kind: "business",
+        business_name: "Công ty Xe Xanh",
+        contact_name: "Phạm Đại Diện",
+        phone: "0912345678",
+        address: "10 Tôn Đức Thắng, Q.1",
+        scale: "20",
+        partnership_type: "both",
+      })
+      .expect(201);
+    createdIds.push(business.body.id);
+    assert.equal(business.body.status, "CHỜ KHẢO SÁT");
+
+    const list = (await api.get("/partners").expect(200)).body;
+    assert.ok(list.items.some((i: any) => i.id === owner.body.id));
+    assert.ok(list.items.some((i: any) => i.id === business.body.id));
+  } finally {
+    if (createdIds.length > 0) {
+      await db.partnerApplication.deleteMany({
+        where: { id: { in: createdIds } },
+      });
+    }
+  }
+});
+
+test("AI advice FAQ & catalog recommendation workflows", async () => {
+  await initialize();
+  const faqPrice = await api
+    .post("/advice")
+    .send({ purpose: "Bảng giá thuê xe bao nhiêu một giờ?" })
+    .expect(200);
+  assert.ok(faqPrice.body.explanation.includes("15.000"));
+  assert.ok(Array.isArray(faqPrice.body.models) && faqPrice.body.models.length > 0);
+
+  const faqLate = await api
+    .post("/advice")
+    .send({ purpose: "Nếu trả xe trễ hạn thì phạt thế nào?" })
+    .expect(200);
+  assert.ok(faqLate.body.explanation.includes("120%"));
+
+  const rec = await api
+    .post("/advice")
+    .send({ purpose: "Xe trợ lực điện đi làm", budget: 80000, station_id: 1 })
+    .expect(200);
+  assert.ok(rec.body.models.length > 0);
+  assert.ok(rec.body.models.every((m: any) => m.matched_rate <= 80000));
+});
