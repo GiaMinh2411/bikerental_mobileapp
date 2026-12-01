@@ -46,21 +46,31 @@ export const ModelsScreen: React.FC = () => {
     [compareIds, models]
   );
 
+  const parseParamId = (val: unknown): number | undefined => {
+    if (val === undefined || val === null || val === "") return undefined;
+    const n = Number(val);
+    return Number.isFinite(n) && n > 0 ? n : undefined;
+  };
+
+  const initialTypeParam = parseParamId(route.params?.selectedType);
+  const initialStationParam = parseParamId(route.params?.selectedStation);
+
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"all" | "self" | "electric">(
-    route.params?.category ||
-    (route.params?.selectedType === 6
-      ? "electric"
-      : route.params?.selectedType
-        ? "self"
-        : "all")
+    route.params?.category === "electric" || route.params?.category === "self" || route.params?.category === "all"
+      ? route.params.category
+      : initialTypeParam === 6
+        ? "electric"
+        : initialTypeParam
+          ? "self"
+          : "all"
   );
   const [selectedType, setSelectedType] = useState<number | undefined>(
-    route.params?.selectedType
+    initialTypeParam
   );
   const [selectedStation, setSelectedStation] = useState<number | undefined>(
-    route.params?.selectedStation
+    initialStationParam
   );
   const [priceRange, setPriceRange] = useState<"all" | "under25" | "25to40" | "above40">(
     "all"
@@ -72,6 +82,11 @@ export const ModelsScreen: React.FC = () => {
   const [isStationModalVisible, setIsStationModalVisible] = useState(false);
 
   useEffect(() => {
+    if (types.length === 0) dispatch(fetchTypes());
+    if (stations.length === 0) dispatch(fetchStations());
+  }, [dispatch, types.length, stations.length]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(query);
     }, 250);
@@ -80,18 +95,20 @@ export const ModelsScreen: React.FC = () => {
 
   useEffect(() => {
     if (route.params) {
+      const nextType = parseParamId(route.params.selectedType);
+      const nextStation = parseParamId(route.params.selectedStation);
       if (route.params.category !== undefined) {
         setSelectedCategory(route.params.category);
-      } else if (route.params.selectedType === 6) {
+      } else if (nextType === 6) {
         setSelectedCategory("electric");
-      } else if (route.params.selectedType !== undefined) {
+      } else if (nextType !== undefined) {
         setSelectedCategory("self");
       } else {
         setSelectedCategory("all");
       }
 
-      setSelectedType(route.params.selectedType);
-      setSelectedStation(route.params.selectedStation);
+      setSelectedType(nextType);
+      setSelectedStation(nextStation);
     }
   }, [route.params]);
 
