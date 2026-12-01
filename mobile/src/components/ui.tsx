@@ -15,6 +15,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radii, fonts } from "../theme/config";
 import { formatVND, getImageUrl } from "../utils/format";
+import { extractModelAttributes, PackageMode } from "../utils/bikeFilters";
 import { BikeModel, RentalStatus, Station } from "../types";
 
 export interface ButtonProps {
@@ -289,6 +290,8 @@ export const BikeCard: React.FC<{
   onToggleFavorite?: () => void;
   isComparing?: boolean;
   onToggleCompare?: () => void;
+  packageMode?: PackageMode;
+  distanceLabel?: string;
   style?: StyleProp<ViewStyle>;
 }> = React.memo(
   ({
@@ -298,16 +301,19 @@ export const BikeCard: React.FC<{
     onToggleFavorite,
     isComparing = false,
     onToggleCompare,
+    packageMode = "hour",
+    distanceLabel,
     style,
   }) => {
-  const minPrice =
-    model.matched_rate !== undefined
-      ? model.matched_rate
-      : model.bikes && model.bikes.length > 0
-        ? Math.min(...model.bikes.map((b) => b.price_per_hour))
-        : 20000;
-
-  const package4hPrice = Math.round(minPrice * 4 * 0.85);
+  const attrs = extractModelAttributes(model);
+  const {
+    minPrice,
+    package4hPrice,
+    packageDayPrice,
+    isElectric,
+    batteryRangeKm,
+    activeBikesCount,
+  } = attrs;
 
   const imagePath =
     model.images && model.images.length > 0
@@ -319,11 +325,6 @@ export const BikeCard: React.FC<{
       ? model.bikes[0].station.name
       : "Trạm Trung tâm";
 
-  const isElectric =
-    model.type_id === 6 ||
-    /điện|trợ lực/i.test(model.type?.name || "") ||
-    /e-bike/i.test(model.name);
-
   const isTandem =
     model.type_id === 8 || /đôi|tandem/i.test(model.type?.name || "");
 
@@ -333,14 +334,11 @@ export const BikeCard: React.FC<{
   const isFolding =
     model.type_id === 5 || /gấp/i.test(model.type?.name || "");
 
-  const activeBikesCount =
-    model.bikes?.filter((b) => b.status === "ACTIVE").length || 2;
-
   let featureTagIcon: keyof typeof Ionicons.glyphMap = "basket-outline";
   let featureTagLabel = "Có giỏ xe";
   if (isElectric) {
     featureTagIcon = "flash-outline";
-    featureTagLabel = "Pin 40–60 km";
+    featureTagLabel = batteryRangeKm ? `Pin ~${batteryRangeKm} km` : "Pin 60 km";
   } else if (isFolding) {
     featureTagIcon = "resize-outline";
     featureTagLabel = "Gấp gọn";
@@ -354,6 +352,19 @@ export const BikeCard: React.FC<{
     featureTagIcon = "settings-outline";
     featureTagLabel = "Bộ đề Shimano";
   }
+
+  const primaryPrice =
+    packageMode === "4h"
+      ? package4hPrice
+      : packageMode === "day"
+        ? packageDayPrice
+        : minPrice;
+  const primaryUnit =
+    packageMode === "4h" ? "/4 giờ" : packageMode === "day" ? "/ngày" : "/giờ";
+  const secondaryLine =
+    packageMode === "hour"
+      ? `${formatVND(package4hPrice)} gói 4 giờ`
+      : `${formatVND(minPrice)}/giờ lẻ`;
 
   const hasRealRating =
     typeof model.review_count === "number" && model.review_count > 0;
@@ -447,6 +458,7 @@ export const BikeCard: React.FC<{
             <View style={styles.signatureDot} />
             <Text style={styles.bikeLocationText} numberOfLines={1}>
               {stationName} · Còn {activeBikesCount} xe
+              {distanceLabel ? ` · ${distanceLabel}` : ""}
             </Text>
           </View>
         </View>
@@ -463,12 +475,10 @@ export const BikeCard: React.FC<{
 
             <View style={styles.priceContainer}>
               <View style={styles.priceRow}>
-                <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
-                <Text style={styles.priceUnit}>/giờ</Text>
+                <Text style={styles.priceAmount}>{formatVND(primaryPrice)}</Text>
+                <Text style={styles.priceUnit}>{primaryUnit}</Text>
               </View>
-              <Text style={styles.subPricePackage}>
-                {formatVND(package4hPrice)} gói 4 giờ
-              </Text>
+              <Text style={styles.subPricePackage}>{secondaryLine}</Text>
             </View>
           </View>
 

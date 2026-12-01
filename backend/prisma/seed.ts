@@ -943,20 +943,53 @@ for (const c of coupons) {
   });
 }
 
-const completedRental = await db.rental.findUnique({
-  where: { id: 3 },
-  include: { bike: true },
-});
-if (completedRental) {
-  await db.review.upsert({
-    where: { rental_id: 3 },
+const demoReviewSeeds = [
+  { rentalId: 3, modelId: 2, rating: 5, content: "Xe chạy êm, khóa QR mở nhanh ngay tại trạm Bến Bạch Đằng." },
+  { rentalId: 5, modelId: 1, rating: 5, content: "Xe thành phố có giỏ rất tiện dạo quanh phố đi bộ Nguyễn Huệ." },
+  { rentalId: 6, modelId: 16, rating: 5, content: "Xe trợ lực điện Giant Entour đạp cực nhẹ, pin khỏe đi cả ngày." },
+  { rentalId: 7, modelId: 17, rating: 4, content: "Xe êm, khung thấp dễ lên xuống, phù hợp đi dạo Thảo Cầm Viên." },
+  { rentalId: 8, modelId: 25, rating: 5, content: "VinFast DrgnFly thiết kế đẹp, tăng tốc mượt mà qua cầu Ba Son." },
+  { rentalId: 9, modelId: 33, rating: 4, content: "HIMO C26 giá hợp lý, pin chạy thoải mái tuyến Quận 1 - Quận 7." },
+  { rentalId: 10, modelId: 6, rating: 4, content: "Xe địa hình giảm xóc tốt, đi công viên Gia Định rất đầm." },
+];
+
+for (const rev of demoReviewSeeds) {
+  const bike = await db.bike.findFirst({
+    where: { bike_model_id: rev.modelId },
+    orderBy: { id: "asc" },
+  });
+  if (!bike) continue;
+  const start = new Date(now - (24 + rev.rentalId) * hour);
+  const end = new Date(+start + 2 * hour);
+  await db.rental.upsert({
+    where: { id: rev.rentalId },
     update: {},
     create: {
-      rental_id: 3,
+      id: rev.rentalId,
       user_id: 1,
-      bike_model_id: completedRental.bike.bike_model_id,
-      rating: 5,
-      content: "Xe chạy êm, khóa QR mở nhanh ngay tại trạm Bến Bạch Đằng.",
+      bike_id: bike.id,
+      pickup_station_id: bike.station_id,
+      return_station_id: bike.station_id,
+      planned_start_at: start,
+      planned_end_at: end,
+      actual_start_at: start,
+      actual_end_at: end,
+      hourly_rate: bike.price_per_hour,
+      estimated_total: 2 * bike.price_per_hour,
+      final_total: 2 * bike.price_per_hour,
+      status: "COMPLETED",
+      payment_status: "SIMULATED_PAID",
+    },
+  });
+  await db.review.upsert({
+    where: { rental_id: rev.rentalId },
+    update: {},
+    create: {
+      rental_id: rev.rentalId,
+      user_id: 1,
+      bike_model_id: rev.modelId,
+      rating: rev.rating,
+      content: rev.content,
     },
   });
 }
