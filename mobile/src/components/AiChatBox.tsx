@@ -403,23 +403,39 @@ export const AiChatBox: React.FC<AiChatBoxProps> = ({
 
       {/* QUICK SUGGESTION CHIPS */}
       <View style={styles.quickPromptsWrapper}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.quickPromptsScroll}
-        >
-          {QUICK_PROMPTS.map((prompt, idx) => (
-            <TouchableOpacity
-              key={idx}
-              accessibilityRole="button"
-              style={styles.quickChip}
-              onPress={() => handleSendQuery(prompt.text)}
-              disabled={isLoading}
-            >
-              <Text style={styles.quickChipText}>{prompt.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        {mode === "embedded" ? (
+          <View style={styles.quickPromptsWrapGrid}>
+            {QUICK_PROMPTS.map((prompt, idx) => (
+              <TouchableOpacity
+                key={idx}
+                accessibilityRole="button"
+                style={styles.quickChip}
+                onPress={() => handleSendQuery(prompt.text)}
+                disabled={isLoading}
+              >
+                <Text style={styles.quickChipText}>{prompt.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.quickPromptsScroll}
+          >
+            {QUICK_PROMPTS.map((prompt, idx) => (
+              <TouchableOpacity
+                key={idx}
+                accessibilityRole="button"
+                style={styles.quickChip}
+                onPress={() => handleSendQuery(prompt.text)}
+                disabled={isLoading}
+              >
+                <Text style={styles.quickChipText}>{prompt.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
       </View>
 
       {/* CHAT INPUT BAR */}
@@ -723,6 +739,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   quickPromptsScroll: {
+    paddingHorizontal: 12,
+    gap: 8,
+  },
+  quickPromptsWrapGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     paddingHorizontal: 12,
     gap: 8,
   },

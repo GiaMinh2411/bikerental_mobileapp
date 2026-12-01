@@ -14,13 +14,9 @@ export const AdviceScreen: React.FC = () => {
       <View style={{ width: "100%", maxWidth: 700 }}>
         {/* HEADER */}
         <View style={styles.header}>
-          <View style={styles.badge}>
-            <Ionicons name="chatbubble-ellipses-outline" size={14} color={colors.primary} />
-            <Text style={styles.badgeText}>Trợ lý AI tư vấn xe</Text>
-          </View>
-          <Text style={styles.title}>Khung chat gợi ý xe thông minh</Text>
+          <Text style={styles.title}>Tư vấn chọn xe đạp</Text>
           <Text style={styles.subtitle}>
-            Trò chuyện trực tiếp cùng trợ lý AI để nhận đề xuất mẫu xe phù hợp nhất theo mục đích và ngân sách của bạn.
+            Mô tả nhu cầu, lộ trình hoặc ngân sách để nhận gợi ý mẫu xe và trạm phù hợp.
           </Text>
         </View>
 

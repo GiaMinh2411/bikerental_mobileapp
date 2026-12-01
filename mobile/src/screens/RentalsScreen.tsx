@@ -24,6 +24,8 @@ export const RentalsScreen: React.FC = () => {
   const { rentals, isLoadingRentals } = useAppSelector((state) => state.data);
   const { token } = useAppSelector((state) => state.session);
   const [activeTab, setActiveTab] = useState<"ongoing" | "history">("ongoing");
+  const [historyFilter, setHistoryFilter] = useState<"ALL" | "COMPLETED" | "CANCELLED">("ALL");
+  const [visibleCount, setVisibleCount] = useState(10);
 
   useEffect(() => {
     if (token) {
@@ -66,9 +68,16 @@ export const RentalsScreen: React.FC = () => {
   const historyRentals = rentals.filter(
     (r) => r.status === "COMPLETED" || r.status === "CANCELLED"
   );
+  const completedCount = historyRentals.filter((r) => r.status === "COMPLETED").length;
+  const cancelledCount = historyRentals.filter((r) => r.status === "CANCELLED").length;
+  const filteredHistory =
+    historyFilter === "ALL"
+      ? historyRentals
+      : historyRentals.filter((r) => r.status === historyFilter);
 
   const displayedList =
-    activeTab === "ongoing" ? ongoingRentals : historyRentals;
+    activeTab === "ongoing" ? ongoingRentals : filteredHistory;
+  const pagedList = displayedList.slice(0, visibleCount);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -126,6 +135,41 @@ export const RentalsScreen: React.FC = () => {
         }
       >
         <View style={{ width: "100%", maxWidth: 700 }}>
+          {activeTab === "history" && historyRentals.length > 0 && (
+            <View style={styles.subFilterRow}>
+              {[
+                { key: "ALL" as const, label: `Tất cả (${historyRentals.length})` },
+                { key: "COMPLETED" as const, label: `Hoàn thành (${completedCount})` },
+                { key: "CANCELLED" as const, label: `Đã hủy (${cancelledCount})` },
+              ].map((opt) => {
+                const active = historyFilter === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    accessibilityRole="button"
+                    style={[
+                      styles.subFilterChip,
+                      active && styles.subFilterChipActive,
+                    ]}
+                    onPress={() => {
+                      setHistoryFilter(opt.key);
+                      setVisibleCount(10);
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.subFilterText,
+                        active && styles.subFilterTextActive,
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+
           {isLoadingRentals && rentals.length === 0 ? (
             <ActivityIndicator
               size="large"
@@ -148,61 +192,74 @@ export const RentalsScreen: React.FC = () => {
               onAction={() => navigation.navigate("ModelsTab")}
             />
           ) : (
-            displayedList.map((rental: Rental) => (
-              <Card
-                key={rental.id}
-                style={styles.rentalCard}
-                onPress={() =>
-                  navigation.navigate("RentalDetail", { id: rental.id })
-                }
-              >
-                <View style={styles.cardHeader}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.rentalCode}>Đơn #{rental.id}</Text>
-                    <Text style={styles.bikeName}>
-                      {rental.bike?.model?.name || "Xe đạp"}
-                    </Text>
-                  </View>
-                  <StatusBadge status={rental.status} />
-                </View>
-
-                <View style={styles.cardBody}>
-                  <View style={styles.infoRow}>
-                    <Ionicons
-                      name="location"
-                      size={16}
-                      color={colors.primary}
-                    />
-                    <Text style={styles.infoText}>
-                      Trạm: {rental.pickup?.name}
-                    </Text>
+            <>
+              {pagedList.map((rental: Rental) => (
+                <Card
+                  key={rental.id}
+                  style={styles.rentalCard}
+                  onPress={() =>
+                    navigation.navigate("RentalDetail", { id: rental.id })
+                  }
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rentalCode}>Đơn #{rental.id}</Text>
+                      <Text style={styles.bikeName}>
+                        {rental.bike?.model?.name || "Xe đạp"}
+                      </Text>
+                    </View>
+                    <StatusBadge status={rental.status} />
                   </View>
 
-                  <View style={styles.infoRow}>
-                    <Ionicons name="time" size={16} color={colors.primary} />
-                    <Text style={styles.infoText}>
-                      {formatDateTime(rental.planned_start_at)} →{" "}
-                      {formatDateTime(rental.planned_end_at)}
+                  <View style={styles.cardBody}>
+                    <View style={styles.infoRow}>
+                      <Ionicons
+                        name="location"
+                        size={16}
+                        color={colors.primary}
+                      />
+                      <Text style={styles.infoText}>
+                        Trạm: {rental.pickup?.name}
+                      </Text>
+                    </View>
+
+                    <View style={styles.infoRow}>
+                      <Ionicons name="time" size={16} color={colors.primary} />
+                      <Text style={styles.infoText}>
+                        {formatDateTime(rental.planned_start_at)} →{" "}
+                        {formatDateTime(rental.planned_end_at)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.cardFooter}>
+                    <Text style={styles.priceLabel}>
+                      {rental.status === "COMPLETED"
+                        ? "Chi phí thực tế:"
+                        : "Dự kiến:"}
+                    </Text>
+                    <Text style={styles.priceValue}>
+                      {formatVND(
+                        rental.status === "COMPLETED" && rental.final_total !== null
+                          ? rental.final_total
+                          : rental.estimated_total
+                      )}
                     </Text>
                   </View>
-                </View>
-
-                <View style={styles.cardFooter}>
-                  <Text style={styles.priceLabel}>
-                    {rental.status === "COMPLETED"
-                      ? "Chi phí thực tế:"
-                      : "Dự kiến:"}
+                </Card>
+              ))}
+              {displayedList.length > visibleCount && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.loadMoreBtn}
+                  onPress={() => setVisibleCount((prev) => prev + 10)}
+                >
+                  <Text style={styles.loadMoreText}>
+                    Xem thêm ({displayedList.length - visibleCount} đơn còn lại)
                   </Text>
-                  <Text style={styles.priceValue}>
-                    {formatVND(
-                      rental.status === "COMPLETED" && rental.final_total !== null
-                        ? rental.final_total
-                        : rental.estimated_total
-                    )}
-                  </Text>
-                </View>
-              </Card>
-            ))
+                </TouchableOpacity>
+              )}
+            </>
           )}
         </View>
       </ScrollView>
@@ -252,6 +309,46 @@ const styles = StyleSheet.create({
   listContainer: {
     padding: 16,
     paddingBottom: 40,
+  },
+  subFilterRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 12,
+  },
+  subFilterChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  subFilterChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  subFilterText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  subFilterTextActive: {
+    color: colors.white,
+  },
+  loadMoreBtn: {
+    marginTop: 4,
+    paddingVertical: 11,
+    borderRadius: 10,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+  },
+  loadMoreText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.primary,
   },
   rentalCard: {
     padding: 16,

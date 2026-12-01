@@ -390,6 +390,42 @@ app.post("/rentals/:id/:action", auth, async (req, res) => {
     ),
   );
 });
+
+const partnerSchema = z.object({
+  kind: z.enum(["owner", "business"]),
+  contact_name: z.string().trim().min(1).max(120),
+  phone: z.string().trim().min(6).max(30),
+  business_name: z.string().trim().max(160).optional().default(""),
+  bike_brand: z.string().trim().max(80).optional().default(""),
+  bike_type: z.string().trim().max(80).optional().default(""),
+  bike_condition: z.string().trim().max(80).optional().default(""),
+  expected_rate: z.string().trim().max(40).optional().default(""),
+  station_label: z.string().trim().max(120).optional().default(""),
+  accessories: z.string().trim().max(200).optional().default(""),
+  address: z.string().trim().max(240).optional().default(""),
+  scale: z.string().trim().max(40).optional().default(""),
+  partnership_type: z.string().trim().max(40).optional().default(""),
+});
+
+app.get("/partners", async (_req, res) => {
+  const items = await db.partnerApplication.findMany({
+    orderBy: [{ created_at: "desc" }, { id: "desc" }],
+    take: 30,
+  });
+  res.json({ items });
+});
+
+app.post("/partners", async (req, res) => {
+  const data = partnerSchema.parse(req.body);
+  const created = await db.partnerApplication.create({
+    data: {
+      ...data,
+      status: data.kind === "owner" ? "ĐANG THẨM ĐỊNH" : "CHỜ KHẢO SÁT",
+    },
+  });
+  res.status(201).json(created);
+});
+
 app.post(
   "/advice",
   optionalAuth,

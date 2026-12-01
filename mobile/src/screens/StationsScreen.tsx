@@ -21,6 +21,7 @@ export const StationsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const dispatch = useAppDispatch();
   const { width } = useWindowDimensions();
+  const isCompact = width < 520;
 
   const { stations, isLoadingStations } = useAppSelector(
     (state) => state.data
@@ -129,7 +130,7 @@ export const StationsScreen: React.FC = () => {
               onPress={handleFindNearest}
             />
 
-            <View style={styles.modeSwitch}>
+            <View style={[styles.modeSwitch, isCompact && styles.modeSwitchCompact]}>
               {[
                 { key: "split", label: "Bản đồ & Thẻ" },
                 { key: "map", label: "Bản đồ" },
@@ -142,11 +143,13 @@ export const StationsScreen: React.FC = () => {
                     accessibilityRole="button"
                     style={[
                       styles.modeBtn,
+                      isCompact && styles.modeBtnCompact,
                       active && styles.modeBtnActive,
                     ]}
                     onPress={() => setViewMode(m.key as any)}
                   >
                     <Text
+                      numberOfLines={1}
                       style={[
                         styles.modeBtnText,
                         active && styles.modeBtnTextActive,
@@ -257,12 +260,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  modeSwitchCompact: {
+    width: "100%",
+  },
   modeBtn: {
     height: 28,
     paddingHorizontal: 10,
     borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
+  },
+  modeBtnCompact: {
+    flex: 1,
+    paddingHorizontal: 6,
   },
   modeBtnActive: {
     backgroundColor: colors.cardBg,

@@ -178,9 +178,9 @@ model Coupon {
   value          Int
   max_discount   Int
   min_subtotal   Int
-  starts_at      DateTime
-  ends_at        DateTime
-  max_uses       Int
+  starts_at      DateTime           @default(now())
+  ends_at        DateTime           @default(now())
+  max_uses       Int                @default(1000)
   per_user_limit Int                @default(1)
   active         Boolean            @default(true)
   is_demo        Boolean            @default(true)
@@ -271,4 +271,26 @@ model Favorite {
 
   @@id([user_id, bike_model_id])
   @@map("favorites")
+}
+
+model PartnerApplication {
+  id               Int      @id @default(autoincrement())
+  kind             String
+  contact_name     String
+  phone            String
+  business_name    String   @default("")
+  bike_brand       String   @default("")
+  bike_type        String   @default("")
+  bike_condition   String   @default("")
+  expected_rate    String   @default("")
+  station_label    String   @default("")
+  accessories      String   @default("")
+  address          String   @default("")
+  scale            String   @default("")
+  partnership_type String   @default("")
+  status           String   @default("PENDING")
+  created_at       DateTime @default(now())
+
+  @@index([kind, created_at, id])
+  @@map("partner_applications")
 }

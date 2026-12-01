@@ -992,22 +992,20 @@ export const ModelsScreen: React.FC = () => {
               mẫu xe đạp sẵn sàng
             </Text>
 
-            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-              {isTabletOrDesktop && (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Xem bản đồ trạm xe"
-                  onPress={() => navigation.navigate("StationsTab")}
-                  style={styles.sortPillBtn}
-                >
-                  <Ionicons
-                    name="map-outline"
-                    size={13}
-                    color={colors.primary}
-                  />
-                  <Text style={styles.sortPillBtnText}>Bản đồ 6 trạm</Text>
-                </TouchableOpacity>
-              )}
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Xem bản đồ trạm xe"
+                onPress={() => navigation.navigate("StationsTab")}
+                style={styles.sortPillBtn}
+              >
+                <Ionicons
+                  name="map-outline"
+                  size={13}
+                  color={colors.primary}
+                />
+                <Text style={styles.sortPillBtnText}>Bản đồ 6 trạm</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
                 accessibilityRole="button"
@@ -1140,21 +1138,7 @@ export const ModelsScreen: React.FC = () => {
             </View>
           </View>
         </View>
-      ) : (
-        !isTabletOrDesktop && (
-          <View style={styles.floatingMapWrapper}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Xem bản đồ trạm xe"
-              style={styles.floatingMapBtn}
-              onPress={() => navigation.navigate("StationsTab")}
-            >
-              <Ionicons name="map" size={15} color={colors.white} />
-              <Text style={styles.floatingMapBtnText}>Bản đồ 6 trạm</Text>
-            </TouchableOpacity>
-          </View>
-        )
-      )}
+      ) : null}
 
       {/* 5. ADVANCED FILTERS DRAWER / MODAL */}
       <Modal

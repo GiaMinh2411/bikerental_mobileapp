@@ -569,7 +569,7 @@ export const HomeScreen: React.FC = () => {
                     <View style={styles.heroLiveTag}>
                       <View style={styles.signatureDot} />
                       <Text style={styles.heroLiveTagText}>
-                        {stations.length} trạm trong bộ dữ liệu TP. Hồ Chí Minh
+                        {stations.length || 6} trạm tại TP. Hồ Chí Minh
                       </Text>
                     </View>
 
@@ -651,7 +651,7 @@ export const HomeScreen: React.FC = () => {
 
                           <TouchableOpacity
                             accessibilityRole="button"
-                            style={[styles.searchField, { flex: 1.25 }]}
+                            style={[styles.searchField, { flex: 1.65 }]}
                             onPress={() => setIsTimeModalOpen(true)}
                           >
                             <Ionicons
@@ -661,7 +661,10 @@ export const HomeScreen: React.FC = () => {
                             />
                             <View style={{ flex: 1, marginLeft: 8 }}>
                               <Text style={styles.fieldLabel}>Thời gian thuê</Text>
-                              <Text style={styles.fieldValue} numberOfLines={1}>
+                              <Text
+                                style={[styles.fieldValue, { fontSize: 13 }]}
+                                numberOfLines={1}
+                              >
                                 {rentalTimeDisplay}
                               </Text>
                             </View>
@@ -2245,7 +2248,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   heroLeftColumn: {
-    maxWidth: 520,
+    maxWidth: 560,
   },
   heroLiveTag: {
     flexDirection: "row",

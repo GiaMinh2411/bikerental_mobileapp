@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
+  useWindowDimensions,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,6 +22,8 @@ export const ModelDetailScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const dispatch = useAppDispatch();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 900;
   const modelId = Number(route.params?.id);
 
   const { currentModel, favorites, isActionLoading } = useAppSelector(
@@ -86,212 +89,239 @@ export const ModelDetailScreen: React.FC = () => {
   const defaultStationId =
     availableStations.length > 0 ? availableStations[0].id : 1;
 
+  const imageSection = (
+    <View style={styles.imageCard}>
+      <Image
+        source={{ uri: getImageUrl(images[selectedImageIndex]?.path) }}
+        style={[styles.mainImage, isDesktop && styles.mainImageDesktop]}
+        resizeMode="contain"
+      />
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Yêu thích xe này"
+        style={styles.favFloatingBtn}
+        onPress={() => {
+          if (!token) {
+            navigation.navigate("Auth", {
+              promptMessage:
+                "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
+            });
+            return;
+          }
+          dispatch(
+            toggleFavorite({ model: currentModel, isFavorite: isFav })
+          );
+        }}
+      >
+        <Ionicons
+          name={isFav ? "heart" : "heart-outline"}
+          size={26}
+          color={isFav ? colors.error : colors.textSubtle}
+        />
+      </TouchableOpacity>
+
+      {images.length > 1 && (
+        <View style={styles.thumbnailRow}>
+          {images.map((img, idx) => (
+            <TouchableOpacity
+              key={img.id || idx}
+              accessibilityRole="button"
+              onPress={() => setSelectedImageIndex(idx)}
+              style={[
+                styles.thumbnailBtn,
+                selectedImageIndex === idx && styles.thumbnailBtnActive,
+              ]}
+            >
+              <Image
+                source={{ uri: getImageUrl(img.path) }}
+                style={styles.thumbnailImg}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+
+  const infoSection = (
+    <Card style={styles.infoCard}>
+      <View style={styles.titleRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.brandText}>{currentModel.brand}</Text>
+          <Text style={styles.titleText}>{currentModel.name}</Text>
+        </View>
+        <Badge label={currentModel.type?.name || "Xe đạp"} />
+      </View>
+
+      {/* MIOTO-STYLE HIGHLIGHT TAGS */}
+      <View style={styles.featurePillsRow}>
+        <View style={styles.featureGreenPill}>
+          <Ionicons name="shield-checkmark" size={13} color="#008E44" />
+          <Text style={styles.featureGreenPillText}>Miễn cọc tiền mặt</Text>
+        </View>
+        <View style={styles.featureMutedPill}>
+          <Ionicons name="qr-code-outline" size={13} color="#475569" />
+          <Text style={styles.featureMutedPillText}>Khóa QR tự động</Text>
+        </View>
+        <View style={styles.featureMutedPill}>
+          <Ionicons name="checkmark-done" size={13} color="#475569" />
+          <Text style={styles.featureMutedPillText}>Kèm nón bảo hiểm</Text>
+        </View>
+      </View>
+
+      <View style={styles.priceRow}>
+        <Text style={styles.priceLabel}>Đơn giá thuê: </Text>
+        <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
+        <Text style={styles.priceUnit}>/giờ</Text>
+      </View>
+
+      {/* PACKAGE DISCOUNTS ROW */}
+      <View style={styles.packagesCard}>
+        <View style={styles.packageItem}>
+          <Text style={styles.packageTitle}>Thuê 1 giờ</Text>
+          <Text style={styles.packagePrice}>{formatVND(minPrice)}</Text>
+        </View>
+        <View style={styles.packageDivider} />
+        <View style={styles.packageItem}>
+          <Text style={styles.packageTitle}>Gói 4 giờ (-15%)</Text>
+          <Text style={[styles.packagePrice, { color: colors.primary }]}>
+            {formatVND(Math.round(minPrice * 4 * 0.85))}
+          </Text>
+        </View>
+        <View style={styles.packageDivider} />
+        <View style={styles.packageItem}>
+          <Text style={styles.packageTitle}>Gói 1 ngày (-25%)</Text>
+          <Text style={[styles.packagePrice, { color: "#EA580C" }]}>
+            {formatVND(Math.round(minPrice * 8 * 0.75))}
+          </Text>
+        </View>
+      </View>
+
+      <Text style={styles.descriptionText}>{currentModel.description}</Text>
+    </Card>
+  );
+
+  const specsSection = (
+    <Card style={styles.infoCard}>
+      <Text style={styles.cardHeader}>Thông số kỹ thuật</Text>
+      <View style={styles.specsGrid}>
+        {Object.entries(parsedSpecs).map(([key, val]) => (
+          <View key={key} style={styles.specItem}>
+            <Text style={styles.specKey}>{key}</Text>
+            <Text style={styles.specValue}>{String(val)}</Text>
+          </View>
+        ))}
+      </View>
+    </Card>
+  );
+
+  const stationsSection = (
+    <Card style={styles.infoCard}>
+      <Text style={styles.cardHeader}>
+        Trạm hiện có mẫu xe này ({availableStations.length})
+      </Text>
+      {availableStations.length === 0 ? (
+        <Text style={styles.emptyStationText}>
+          Hiện mẫu xe này đang được thuê hoặc đang bảo dưỡng tại trạm.
+        </Text>
+      ) : (
+        availableStations.map((station) => (
+          <View key={station.id} style={styles.stationItem}>
+            <Ionicons
+              name="location-sharp"
+              size={20}
+              color={colors.primary}
+            />
+            <View style={{ marginLeft: 10, flex: 1 }}>
+              <Text style={styles.stationItemName}>{station.name}</Text>
+              <Text style={styles.stationItemAddress}>
+                {station.address}
+              </Text>
+            </View>
+          </View>
+        ))
+      )}
+    </Card>
+  );
+
+  const reviewsSection = (
+    <Card style={styles.infoCard}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <Text style={styles.cardHeader}>
+          Đánh giá từ khách hàng ({reviewsData?.count ?? 0})
+        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <Ionicons name="star" size={16} color="#F59E0B" />
+          <Text style={{ fontSize: 15, fontWeight: "700", color: colors.text }}>
+            {reviewsData?.average ? reviewsData.average.toFixed(1) : "5.0"}
+          </Text>
+        </View>
+      </View>
+
+      {reviewsData && reviewsData.reviews.length > 0 ? (
+        reviewsData.reviews.map((rev: any) => (
+          <View
+            key={rev.id}
+            style={{
+              paddingVertical: 10,
+              borderTopWidth: 1,
+              borderTopColor: colors.borderLight,
+            }}
+          >
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>
+                {rev.user?.full_name || "Khách thuê xe"}
+              </Text>
+              <View style={{ flexDirection: "row", gap: 2 }}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Ionicons
+                    key={s}
+                    name="star"
+                    size={12}
+                    color={s <= rev.rating ? "#F59E0B" : colors.border}
+                  />
+                ))}
+              </View>
+            </View>
+            <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: 4, lineHeight: 18 }}>
+              {rev.content}
+            </Text>
+          </View>
+        ))
+      ) : (
+        <Text style={styles.emptyStationText}>
+          Chưa có đánh giá nào cho mẫu xe này. Hãy là người đầu tiên trải nghiệm và để lại nhận xét!
+        </Text>
+      )}
+    </Card>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.contentWrapper}>
-          {/* IMAGE CAROUSEL / DISPLAY */}
-          <View style={styles.imageCard}>
-            <Image
-              source={{ uri: getImageUrl(images[selectedImageIndex]?.path) }}
-              style={styles.mainImage}
-              resizeMode="contain"
-            />
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Yêu thích xe này"
-              style={styles.favFloatingBtn}
-              onPress={() => {
-                if (!token) {
-                  navigation.navigate("Auth", {
-                    promptMessage:
-                      "Vui lòng đăng nhập để lưu xe vào danh sách yêu thích.",
-                  });
-                  return;
-                }
-                dispatch(
-                  toggleFavorite({ model: currentModel, isFavorite: isFav })
-                );
-              }}
-            >
-              <Ionicons
-                name={isFav ? "heart" : "heart-outline"}
-                size={26}
-                color={isFav ? colors.error : colors.textSubtle}
-              />
-            </TouchableOpacity>
-
-            {images.length > 1 && (
-              <View style={styles.thumbnailRow}>
-                {images.map((img, idx) => (
-                  <TouchableOpacity
-                    key={img.id || idx}
-                    accessibilityRole="button"
-                    onPress={() => setSelectedImageIndex(idx)}
-                    style={[
-                      styles.thumbnailBtn,
-                      selectedImageIndex === idx && styles.thumbnailBtnActive,
-                    ]}
-                  >
-                    <Image
-                      source={{ uri: getImageUrl(img.path) }}
-                      style={styles.thumbnailImg}
-                      resizeMode="contain"
-                    />
-                  </TouchableOpacity>
-                ))}
+        <View style={[styles.contentWrapper, isDesktop && { maxWidth: 1080 }]}>
+          {isDesktop ? (
+            <View style={styles.desktopColumns}>
+              <View style={styles.desktopColLeft}>
+                {imageSection}
+                {specsSection}
+                {stationsSection}
               </View>
-            )}
-          </View>
-
-          {/* BASIC INFO */}
-          <Card style={styles.infoCard}>
-            <View style={styles.titleRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.brandText}>{currentModel.brand}</Text>
-                <Text style={styles.titleText}>{currentModel.name}</Text>
-              </View>
-              <Badge label={currentModel.type?.name || "Xe đạp"} />
-            </View>
-
-            {/* MIOTO-STYLE HIGHLIGHT TAGS */}
-            <View style={styles.featurePillsRow}>
-              <View style={styles.featureGreenPill}>
-                <Ionicons name="shield-checkmark" size={13} color="#008E44" />
-                <Text style={styles.featureGreenPillText}>Miễn cọc tiền mặt</Text>
-              </View>
-              <View style={styles.featureMutedPill}>
-                <Ionicons name="qr-code-outline" size={13} color="#475569" />
-                <Text style={styles.featureMutedPillText}>Khóa QR tự động</Text>
-              </View>
-              <View style={styles.featureMutedPill}>
-                <Ionicons name="checkmark-done" size={13} color="#475569" />
-                <Text style={styles.featureMutedPillText}>Kèm nón bảo hiểm</Text>
+              <View style={styles.desktopColRight}>
+                {infoSection}
+                {reviewsSection}
               </View>
             </View>
-
-            <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Giá thuê snapshot: </Text>
-              <Text style={styles.priceAmount}>{formatVND(minPrice)}</Text>
-              <Text style={styles.priceUnit}>/giờ</Text>
-            </View>
-
-            {/* PACKAGE DISCOUNTS ROW */}
-            <View style={styles.packagesCard}>
-              <View style={styles.packageItem}>
-                <Text style={styles.packageTitle}>Thuê 1 giờ</Text>
-                <Text style={styles.packagePrice}>{formatVND(minPrice)}</Text>
-              </View>
-              <View style={styles.packageDivider} />
-              <View style={styles.packageItem}>
-                <Text style={styles.packageTitle}>Gói 4 giờ (-15%)</Text>
-                <Text style={[styles.packagePrice, { color: colors.primary }]}>
-                  {formatVND(Math.round(minPrice * 4 * 0.85))}
-                </Text>
-              </View>
-              <View style={styles.packageDivider} />
-              <View style={styles.packageItem}>
-                <Text style={styles.packageTitle}>Gói 1 ngày (-25%)</Text>
-                <Text style={[styles.packagePrice, { color: "#EA580C" }]}>
-                  {formatVND(Math.round(minPrice * 8 * 0.75))}
-                </Text>
-              </View>
-            </View>
-
-            <Text style={styles.descriptionText}>{currentModel.description}</Text>
-          </Card>
-
-          {/* SPECIFICATIONS */}
-          <Card style={styles.infoCard}>
-            <Text style={styles.cardHeader}>Thông số kỹ thuật</Text>
-            <View style={styles.specsGrid}>
-              {Object.entries(parsedSpecs).map(([key, val]) => (
-                <View key={key} style={styles.specItem}>
-                  <Text style={styles.specKey}>{key}</Text>
-                  <Text style={styles.specValue}>{String(val)}</Text>
-                </View>
-              ))}
-            </View>
-          </Card>
-
-          {/* AVAILABILITY AT STATIONS */}
-          <Card style={styles.infoCard}>
-            <Text style={styles.cardHeader}>
-              Trạm hiện có mẫu xe này ({availableStations.length})
-            </Text>
-            {availableStations.length === 0 ? (
-              <Text style={styles.emptyStationText}>
-                Hiện mẫu xe này đang được thuê hoặc đang bảo dưỡng tại trạm.
-              </Text>
-            ) : (
-              availableStations.map((station) => (
-                <View key={station.id} style={styles.stationItem}>
-                  <Ionicons
-                    name="location-sharp"
-                    size={20}
-                    color={colors.primary}
-                  />
-                  <View style={{ marginLeft: 10, flex: 1 }}>
-                    <Text style={styles.stationItemName}>{station.name}</Text>
-                    <Text style={styles.stationItemAddress}>
-                      {station.address}
-                    </Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </Card>
-
-          {/* CUSTOMER REVIEWS */}
-          <Card style={styles.infoCard}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <Text style={styles.cardHeader}>
-                Đánh giá từ khách hàng ({reviewsData?.count ?? 0})
-              </Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Ionicons name="star" size={16} color="#F59E0B" />
-                <Text style={{ fontSize: 15, fontWeight: "700", color: colors.text }}>
-                  {reviewsData?.average ? reviewsData.average.toFixed(1) : "5.0"}
-                </Text>
-              </View>
-            </View>
-
-            {reviewsData && reviewsData.reviews.length > 0 ? (
-              reviewsData.reviews.map((rev: any) => (
-                <View
-                  key={rev.id}
-                  style={{
-                    paddingVertical: 10,
-                    borderTopWidth: 1,
-                    borderTopColor: colors.borderLight,
-                  }}
-                >
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>
-                      {rev.user?.full_name || "Khách thuê xe"}
-                    </Text>
-                    <View style={{ flexDirection: "row", gap: 2 }}>
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Ionicons
-                          key={s}
-                          name="star"
-                          size={12}
-                          color={s <= rev.rating ? "#F59E0B" : colors.border}
-                        />
-                      ))}
-                    </View>
-                  </View>
-                  <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: 4, lineHeight: 18 }}>
-                    {rev.content}
-                  </Text>
-                </View>
-              ))
-            ) : (
-              <Text style={styles.emptyStationText}>
-                Chưa có đánh giá nào cho mẫu xe này. Hãy là người đầu tiên trải nghiệm và để lại nhận xét!
-              </Text>
-            )}
-          </Card>
+          ) : (
+            <>
+              {imageSection}
+              {infoSection}
+              {specsSection}
+              {stationsSection}
+              {reviewsSection}
+            </>
+          )}
         </View>
       </ScrollView>
 
@@ -348,6 +378,20 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 800,
   },
+  desktopColumns: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 20,
+    width: "100%",
+  },
+  desktopColLeft: {
+    flex: 1.05,
+    minWidth: 0,
+  },
+  desktopColRight: {
+    flex: 1,
+    minWidth: 0,
+  },
   imageCard: {
     backgroundColor: "#F2F1ED",
     borderRadius: 14,
@@ -361,6 +405,9 @@ const styles = StyleSheet.create({
   mainImage: {
     width: "100%",
     aspectRatio: 1.5,
+  },
+  mainImageDesktop: {
+    maxHeight: 380,
   },
   favFloatingBtn: {
     position: "absolute",
@@ -574,7 +621,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    maxWidth: 800,
+    maxWidth: 1080,
     width: "100%",
     alignSelf: "center",
   },

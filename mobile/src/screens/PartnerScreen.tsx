@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  ImageBackground,
+  Image,
   TextInput,
   Alert,
   useWindowDimensions,
@@ -14,6 +14,7 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "../components/ui";
 import { colors } from "../theme/config";
+import api from "../services/api";
 import { getImageUrl, formatVND } from "../utils/format";
 
 const PARTNER_BANNER = getImageUrl("/media/hero-banner.webp");
@@ -48,55 +49,139 @@ export const PartnerScreen: React.FC = () => {
   const [submittedBusinesses, setSubmittedBusinesses] = useState<any[]>([]);
   const [showSuccessCard, setShowSuccessCard] = useState(false);
 
-  const handleOwnerSubmit = () => {
+  useEffect(() => {
+    let active = true;
+    api
+      .get<{ items: any[] }>("/partners")
+      .then((res) => {
+        if (!active || !Array.isArray(res.data?.items)) return;
+        const owners: any[] = [];
+        const businesses: any[] = [];
+        for (const item of res.data.items) {
+          const formattedDate = item.created_at
+            ? new Date(item.created_at).toLocaleDateString("vi-VN")
+            : new Date().toLocaleDateString("vi-VN");
+          if (item.kind === "owner") {
+            owners.push({
+              id: item.id,
+              name: item.contact_name,
+              phone: item.phone,
+              brand: item.bike_brand,
+              type: item.bike_type,
+              rate: item.expected_rate,
+              station: item.station_label,
+              submittedAt: formattedDate,
+            });
+          } else {
+            businesses.push({
+              id: item.id,
+              businessName: item.business_name,
+              contactName: item.contact_name,
+              phone: item.phone,
+              address: item.address,
+              scale: item.scale,
+              submittedAt: formattedDate,
+            });
+          }
+        }
+        setSubmittedOwners(owners);
+        setSubmittedBusinesses(businesses);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleOwnerSubmit = async () => {
     if (!ownerName.trim() || !ownerPhone.trim()) {
-      Alert.alert("Thiếu thông tin", "Vui lòng nhập họ tên và số điện thoại chủ xe nhé!");
+      Alert.alert("Thiếu thông tin", "Vui lòng nhập họ tên và số điện thoại chủ xe.");
       return;
     }
-    const newEntry = {
-      id: Date.now(),
-      name: ownerName,
-      phone: ownerPhone,
-      brand: bikeBrand,
-      type: bikeType,
-      rate: expectedRate,
-      station: stationId === "1" ? "Bến Bạch Đằng, Q.1" : stationId === "2" ? "Thảo Cầm Viên, Q.1" : "Công viên Tao Đàn, Q.1",
-      submittedAt: new Date().toLocaleDateString("vi-VN"),
-    };
-    setSubmittedOwners((prev) => [newEntry, ...prev]);
-    setShowSuccessCard(true);
-    setOwnerName("");
-    setOwnerPhone("");
-    Alert.alert(
-      "Đăng ký xe thành công!",
-      `Chúc mừng bạn! Xe ${bikeBrand} (${bikeType}) đã được gửi lên hệ thống kiểm duyệt. Chuyên viên kỹ thuật sẽ liên hệ trong 24h để kiểm định xe và lắp khóa thông minh QR miễn phí!`
-    );
+    const stationLabel =
+      stationId === "1"
+        ? "Bến Bạch Đằng, Q.1"
+        : stationId === "2"
+          ? "Thảo Cầm Viên, Q.1"
+          : "Công viên Tao Đàn, Q.1";
+    try {
+      const res = await api.post("/partners", {
+        kind: "owner",
+        contact_name: ownerName.trim(),
+        phone: ownerPhone.trim(),
+        bike_brand: bikeBrand,
+        bike_type: bikeType,
+        bike_condition: bikeCondition,
+        expected_rate: expectedRate,
+        station_label: stationLabel,
+        accessories,
+      });
+      const created = res.data;
+      const newEntry = {
+        id: created.id || Date.now(),
+        name: created.contact_name || ownerName.trim(),
+        phone: created.phone || ownerPhone.trim(),
+        brand: created.bike_brand || bikeBrand,
+        type: created.bike_type || bikeType,
+        rate: created.expected_rate || expectedRate,
+        station: created.station_label || stationLabel,
+        submittedAt: created.created_at
+          ? new Date(created.created_at).toLocaleDateString("vi-VN")
+          : new Date().toLocaleDateString("vi-VN"),
+      };
+      setSubmittedOwners((prev) => [newEntry, ...prev]);
+      setShowSuccessCard(true);
+      setOwnerName("");
+      setOwnerPhone("");
+      Alert.alert(
+        "Đăng ký xe thành công",
+        `Xe ${bikeBrand} (${bikeType}) đã được lưu lên hệ thống kiểm duyệt. Chuyên viên kỹ thuật sẽ liên hệ trong 24 giờ.`
+      );
+    } catch (err: any) {
+      Alert.alert("Không thể gửi hồ sơ", err?.message || "Vui lòng thử lại sau.");
+    }
   };
 
-  const handleBusinessSubmit = () => {
+  const handleBusinessSubmit = async () => {
     if (!businessName.trim() || !contactName.trim() || !businessPhone.trim() || !businessAddress.trim()) {
-      Alert.alert("Thiếu thông tin", "Vui lòng điền đầy đủ tên doanh nghiệp, người liên hệ, số điện thoại và địa chỉ nhé!");
+      Alert.alert("Thiếu thông tin", "Vui lòng điền đầy đủ tên doanh nghiệp, người liên hệ, số điện thoại và địa chỉ.");
       return;
     }
-    const newEntry = {
-      id: Date.now(),
-      businessName,
-      contactName,
-      phone: businessPhone,
-      address: businessAddress,
-      scale: businessScale,
-      submittedAt: new Date().toLocaleDateString("vi-VN"),
-    };
-    setSubmittedBusinesses((prev) => [newEntry, ...prev]);
-    setShowSuccessCard(true);
-    setBusinessName("");
-    setContactName("");
-    setBusinessPhone("");
-    setBusinessAddress("");
-    Alert.alert(
-      "Hồ sơ đối tác đã tiếp nhận!",
-      `Bike Rental đã nhận yêu cầu hợp tác từ ${businessName} với quy mô ${businessScale} xe. Đội ngũ phát triển mạng lưới sẽ liên hệ và khảo sát mặt bằng thực tế trong vòng 24 giờ!`
-    );
+    try {
+      const res = await api.post("/partners", {
+        kind: "business",
+        business_name: businessName.trim(),
+        contact_name: contactName.trim(),
+        phone: businessPhone.trim(),
+        address: businessAddress.trim(),
+        scale: businessScale,
+        partnership_type: partnershipType,
+      });
+      const created = res.data;
+      const newEntry = {
+        id: created.id || Date.now(),
+        businessName: created.business_name || businessName.trim(),
+        contactName: created.contact_name || contactName.trim(),
+        phone: created.phone || businessPhone.trim(),
+        address: created.address || businessAddress.trim(),
+        scale: created.scale || businessScale,
+        submittedAt: created.created_at
+          ? new Date(created.created_at).toLocaleDateString("vi-VN")
+          : new Date().toLocaleDateString("vi-VN"),
+      };
+      setSubmittedBusinesses((prev) => [newEntry, ...prev]);
+      setShowSuccessCard(true);
+      setBusinessName("");
+      setContactName("");
+      setBusinessPhone("");
+      setBusinessAddress("");
+      Alert.alert(
+        "Hồ sơ đối tác đã tiếp nhận",
+        `Đã lưu yêu cầu hợp tác từ ${newEntry.businessName} với quy mô ${businessScale} xe. Đội ngũ phát triển mạng lưới sẽ liên hệ trong 24 giờ.`
+      );
+    } catch (err: any) {
+      Alert.alert("Không thể gửi hồ sơ", err?.message || "Vui lòng thử lại sau.");
+    }
   };
 
   return (
@@ -105,40 +190,41 @@ export const PartnerScreen: React.FC = () => {
       contentContainerStyle={styles.scrollContent}
       keyboardShouldPersistTaps="handled"
     >
-      {/* 1. HERO BANNER */}
+      {/* 1. EDITORIAL HERO SECTION */}
       <View style={styles.heroWrapper}>
-        <ImageBackground
-          source={{ uri: PARTNER_BANNER }}
-          style={styles.heroBackground}
-          imageStyle={{ borderRadius: 16 }}
-          resizeMode="cover"
-        >
-          <View style={styles.heroOverlay}>
-            <View style={[styles.heroCard, isDesktop && styles.heroCardDesktop]}>
-              <View style={styles.heroBadge}>
-                <Ionicons name="briefcase-outline" size={14} color={colors.primary} />
-                <Text style={styles.heroBadgeText}>Chương trình đối tác 2026</Text>
-              </View>
+        <View style={[styles.heroBannerSurface, isDesktop && styles.heroBannerSurfaceDesktop]}>
+          <View style={styles.heroCopyCol}>
+            <View style={styles.heroBadge}>
+              <Ionicons name="briefcase-outline" size={14} color={colors.primary} />
+              <Text style={styles.heroBadgeText}>Chương trình đối tác 2026</Text>
+            </View>
 
-              <Text style={styles.heroCardTitle}>
-                <Text style={{ color: colors.primary }}>Cho thuê xe đạp</Text> và hợp tác mở điểm trạm
+            <Text style={styles.heroCardTitle}>
+              <Text style={{ color: colors.primary }}>Cho thuê xe đạp</Text> và hợp tác mở điểm trạm
+            </Text>
+
+            <Text style={styles.heroCardDesc}>
+              Dành cho <Text style={{ fontWeight: "700", color: colors.text }}>Chủ xe cá nhân</Text> muốn ký gửi xe nhàn rỗi (thu nhập 2–5 triệu/tháng) và <Text style={{ fontWeight: "700", color: colors.text }}>Doanh nghiệp / Cửa hàng</Text> muốn kết nối đội xe & mở trạm chia sẻ doanh thu 15%–25%.
+            </Text>
+
+            <View style={styles.heroDivider} />
+
+            <View style={styles.hotlineRow}>
+              <Ionicons name="call" size={16} color={colors.primary} />
+              <Text style={styles.hotlineText}>
+                Hotline Hợp Tác: <Text style={{ fontWeight: "600", color: colors.text }}>1900 6868</Text> (07:00 - 22:00)
               </Text>
-
-              <Text style={styles.heroCardDesc}>
-                Dành cho cả <Text style={{ fontWeight: "700", color: colors.text }}>Chủ xe cá nhân</Text> muốn ký gửi xe nhàn rỗi (thu nhập 2-5tr/tháng) và <Text style={{ fontWeight: "700", color: colors.text }}>Doanh nghiệp / Cửa hàng</Text> muốn kết nối đội xe & mở trạm chia sẻ doanh thu 15% - 25%.
-              </Text>
-
-              <View style={styles.heroDivider} />
-
-              <View style={styles.hotlineRow}>
-                <Ionicons name="call" size={16} color={colors.primary} />
-                <Text style={styles.hotlineText}>
-                  Hotline Hợp Tác: <Text style={{ fontWeight: "600", color: colors.text }}>1900 6868</Text> (07:00 - 22:00)
-                </Text>
-              </View>
             </View>
           </View>
-        </ImageBackground>
+
+          {isDesktop && (
+            <Image
+              source={{ uri: PARTNER_BANNER }}
+              style={styles.heroSidePhoto}
+              resizeMode="cover"
+            />
+          )}
+        </View>
       </View>
 
       <View style={[styles.mainContainer, { maxWidth: 1120, width: "100%", alignSelf: "center" }]}>
@@ -695,31 +781,29 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     alignItems: "center",
   },
-  heroBackground: {
+  heroBannerSurface: {
     width: "100%",
     maxWidth: 1120,
-    minHeight: 280,
-    borderRadius: 20,
-    overflow: "hidden",
-  },
-  heroOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.65)",
+    backgroundColor: colors.cardBg,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: 20,
-    justifyContent: "center",
+    gap: 20,
   },
-  heroCard: {
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    padding: 20,
-    maxWidth: 580,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  heroCardDesktop: {
+  heroBannerSurfaceDesktop: {
+    flexDirection: "row",
+    alignItems: "center",
     padding: 24,
+  },
+  heroCopyCol: {
+    flex: 1,
+  },
+  heroSidePhoto: {
+    width: 340,
+    height: 210,
+    borderRadius: 12,
+    backgroundColor: "#E8ECE9",
   },
   heroBadge: {
     flexDirection: "row",
