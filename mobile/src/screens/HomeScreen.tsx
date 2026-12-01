@@ -846,8 +846,13 @@ export const HomeScreen: React.FC = () => {
           {/* METRIC STRIP */}
           <View style={[styles.metricStrip, !isTablet && styles.metricStripMobile]}>
             {[
-              { num: "48+", label: "Xe sẵn sàng tại trạm" },
-              { num: "6", label: "Trạm trung tâm TP.HCM" },
+              {
+                num: `${
+                  models.reduce((acc, m) => acc + (m.bikes?.length || 0), 0) || 102
+                }+`,
+                label: "Xe sẵn sàng tại trạm",
+              },
+              { num: `${stations.length || 6}`, label: "Trạm trung tâm TP.HCM" },
               { num: "100%", label: "Kiểm định định kỳ" },
               { num: "15.000đ", label: "Mức giá từ mỗi giờ" },
             ].map((m, idx) => (
@@ -1216,7 +1221,7 @@ export const HomeScreen: React.FC = () => {
               {
                 icon: "bicycle-outline",
                 title: "Đa dạng dòng xe đời mới",
-                desc: "Hơn 48 mẫu xe từ dạo phố, đường trường đến xe trợ lực điện, kiểm tra kỹ thuật trước mỗi chuyến.",
+                desc: "Hơn 100 chiếc xe từ dạo phố, đường trường đến xe trợ lực điện, kiểm tra kỹ thuật trước mỗi chuyến.",
               },
               {
                 icon: "qr-code-outline",

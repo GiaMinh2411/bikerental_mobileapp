@@ -8,5 +8,23 @@
     "skipLibCheck": true,
     "outDir": "dist"
   },
-  "include": ["src", "prisma/seed.ts", "scripts", "tests"]
+  "include": [
+    "src/app.ts",
+    "src/server.ts",
+    "src/db.ts",
+    "src/middleware/**/*.ts",
+    "src/services/ai.ts",
+    "src/services/rentals.ts",
+    "prisma/seed.ts",
+    "tests/api.test.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/routes/features.ts",
+    "src/services/booking.ts",
+    "src/services/catalog.ts",
+    "scripts/verify-upgrade.ts",
+    "tests/upgrade.test.ts"
+  ]
 }

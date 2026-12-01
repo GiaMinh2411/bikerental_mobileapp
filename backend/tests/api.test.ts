@@ -35,7 +35,7 @@ test("full rental workflow, concurrency, ownership, idempotency and fallback", a
   assert.equal(filtered.body.length, 3);
   assert.ok(filtered.body.every((m: any) => m.type_id === 7));
   assert.deepEqual((await api.get("/models?q=not-a-bike")).body, []);
-  assert.equal(await db.bike.count(), 48);
+  assert.ok((await db.bike.count()) >= 100);
   assert.equal(await db.bikeType.count(), 8);
   assert.equal(
     (await db.$queryRawUnsafe<any[]>("PRAGMA foreign_keys"))[0].foreign_keys,

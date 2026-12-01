@@ -4,12 +4,13 @@ import { Platform } from "react-native";
 import { getToken } from "../utils/token";
 
 export function getResolvedApiBaseUrl(): string {
-  const envUrl = process.env.EXPO_PUBLIC_API_URL;
+  const rawEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
+  const envUrl = rawEnv ? rawEnv.replace(/\/+$/, "") : "";
   if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
     return envUrl;
   }
 
-  // On Web, localhost connects to backend directly
+  // On Web, localhost connects to backend directly (or EXPO_PUBLIC_API_URL if specified)
   if (Platform.OS === "web") {
     return envUrl || "http://localhost:4000";
   }

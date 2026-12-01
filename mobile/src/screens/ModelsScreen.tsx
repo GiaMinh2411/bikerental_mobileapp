@@ -311,7 +311,7 @@ export const ModelsScreen: React.FC = () => {
                 selectedCategory === "self" && styles.filterPillTextActive,
               ]}
             >
-              Xe tự đạp (21)
+              Xe tự đạp (84 chiếc)
             </Text>
           </TouchableOpacity>
 
@@ -337,7 +337,7 @@ export const ModelsScreen: React.FC = () => {
                 selectedCategory === "electric" && styles.filterPillTextActive,
               ]}
             >
-              Xe trợ lực điện (3)
+              Xe trợ lực điện (18 chiếc)
             </Text>
           </TouchableOpacity>
 

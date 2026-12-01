@@ -73,3 +73,4 @@ const server = createServer(async (req, res) => {
 server.listen(port, "0.0.0.0", () => {
   console.log(`Bike Rental Web ready at http://localhost:${port}`);
 });
+

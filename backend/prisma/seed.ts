@@ -601,14 +601,21 @@ for (const m of realModels) {
     },
   });
 
-  // Each model has 2 active bikes distributed across stations
-  for (let j = 0; j < 2; j++) {
-    const bikeId = (m.id - 1) * 2 + j + 1;
+  // Distribute multiple active bikes across distinct stations:
+  // - Keep original IDs (1..48) for j = 0,1 so existing rentals stay intact
+  // - Add new bikes at IDs (100 + m.id * 10 + j) for j >= 2
+  // - Electric assist models (type_id === 6): 6 bikes across all 6 stations (18 bikes)
+  // - Self-propelled models (type_id !== 6): 4 bikes across 4 distinct stations (84 bikes)
+  // Total = 102 physical bikes (+54 new bikes, keeping 1 bike per model+station)
+  const bikesPerModel = m.type_id === 6 ? 6 : 4;
+  for (let j = 0; j < bikesPerModel; j++) {
+    const bikeId = j < 2 ? (m.id - 1) * 2 + j + 1 : 100 + m.id * 10 + j;
     const stationId = ((m.id + j - 1) % 6) + 1;
+    const code = `BIKE-${String(bikeId).padStart(3, "0")}`;
     await db.bike.upsert({
       where: { id: bikeId },
       update: {
-        code: `BIKE-${String(bikeId).padStart(3, "0")}`,
+        code,
         bike_model_id: m.id,
         station_id: stationId,
         price_per_hour: m.rate,
@@ -616,7 +623,7 @@ for (const m of realModels) {
       },
       create: {
         id: bikeId,
-        code: `BIKE-${String(bikeId).padStart(3, "0")}`,
+        code,
         bike_model_id: m.id,
         station_id: stationId,
         price_per_hour: m.rate,
@@ -677,7 +684,10 @@ const now = Date.now(),
   hour = 3600000;
 for (let i = 1; i <= 4; i++) {
   const status = ["BOOKED", "ONGOING", "COMPLETED", "CANCELLED"][i - 1];
-  const bike = await db.bike.findUniqueOrThrow({ where: { id: i } });
+  const bike = await db.bike.findFirstOrThrow({
+    where: { bike_model_id: i },
+    orderBy: { id: "asc" },
+  });
   const start = new Date(
     now + (i === 1 ? 5 * 60000 : i === 2 ? -30 * 60000 : -24 * hour),
   );
@@ -686,7 +696,7 @@ for (let i = 1; i <= 4; i++) {
     where: { id: i },
     update: {
       user_id: 1,
-      bike_id: i,
+      bike_id: bike.id,
       pickup_station_id: bike.station_id,
       return_station_id: i === 3 ? bike.station_id : null,
       planned_start_at: start,
@@ -702,7 +712,7 @@ for (let i = 1; i <= 4; i++) {
     create: {
       id: i,
       user_id: 1,
-      bike_id: i,
+      bike_id: bike.id,
       pickup_station_id: bike.station_id,
       return_station_id: i === 3 ? bike.station_id : null,
       planned_start_at: start,
@@ -774,12 +784,7 @@ for (const c of coupons) {
   await db.coupon.upsert({
     where: { code: c.code },
     update: c,
-    create: {
-      ...c,
-      starts_at: new Date("2021-01-01T00:00:00Z"),
-      ends_at: new Date("2030-12-31T23:59:59Z"),
-      max_uses: 100000,
-    },
+    create: c,
   });
 }
 

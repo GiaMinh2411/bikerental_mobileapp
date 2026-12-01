@@ -1,5 +1,5 @@
 import React from "react";
-import { View, ActivityIndicator } from "react-native";
+import { Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -98,14 +98,22 @@ function MainTabs() {
   );
 }
 
+const webOrigin =
+  Platform.OS === "web" && typeof window !== "undefined"
+    ? window.location.origin
+    : null;
+
 const linking: any = {
-  prefixes: [
-    "http://localhost:8081",
-    "http://localhost:8085",
-    "http://127.0.0.1:8081",
-    "http://127.0.0.1:8085",
-    "bikerental://",
-  ],
+  prefixes: Array.from(
+    new Set([
+      ...(webOrigin ? [webOrigin] : []),
+      "http://localhost:8081",
+      "http://localhost:8085",
+      "http://127.0.0.1:8081",
+      "http://127.0.0.1:8085",
+      "bikerental://",
+    ])
+  ),
   config: {
     screens: {
       Main: {

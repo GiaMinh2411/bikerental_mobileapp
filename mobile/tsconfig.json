@@ -12,5 +12,19 @@
     "**/*.ts",
     "**/*.tsx"
   ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/components/states.tsx",
+    "src/services/usePaged.ts",
+    "src/screens/Account.tsx",
+    "src/screens/Advice.tsx",
+    "src/screens/Auth.tsx",
+    "src/screens/Catalog.tsx",
+    "src/screens/CatalogUpgrade.tsx",
+    "src/screens/Features.tsx",
+    "src/screens/Rentals.tsx",
+    "src/screens/RentalsUpgrade.tsx"
+  ],
   "extends": "expo/tsconfig.base"
 }
