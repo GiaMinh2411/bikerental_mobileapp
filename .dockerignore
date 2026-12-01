@@ -1,0 +1,17 @@
+.git
+node_modules
+backend/node_modules
+mobile/node_modules
+backend/dist
+mobile/dist
+mobile/dist-review
+mobile/dist-history
+mobile/.expo
+backend/.env
+mobile/.env
+*.db
+*.db-*
+*.log
+docs/screenshots*
+backend/backups
+

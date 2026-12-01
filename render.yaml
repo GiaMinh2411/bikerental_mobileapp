@@ -1,10 +1,10 @@
 services:
   - type: web
-    name: bikerental-api
+    name: bikerental-app
     runtime: node
-    rootDir: backend
-    buildCommand: npm install && npm run build && npm run deploy:prep
-    startCommand: npm start
+    plan: free
+    buildCommand: cd backend && npm install --include=dev && npx prisma generate && npm run build && cd ../mobile && npm install --include=dev && npx expo export --platform web
+    startCommand: cd backend && npx prisma db push --skip-generate && node dist/src/server.js
     healthCheckPath: /health
     envVars:
       - key: PORT
@@ -14,7 +14,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false
+        value: "https://*.vercel.app,https://*.netlify.app,https://*.onrender.com"
+      - key: WEB_DIST_DIR
+        value: "../mobile/dist"
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

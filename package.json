@@ -1,0 +1,17 @@
+{
+  "name": "bike-rental-app",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "cd backend && npm install --include=dev && cd ../mobile && npm install --include=dev",
+    "build": "cd backend && npx prisma generate && npm run build && cd ../mobile && npx expo export --platform web",
+    "start": "cd backend && npm run start:prod",
+    "test": "cd backend && npm test",
+    "deploy:build": "npm run install:all && npm run build",
+    "deploy:start": "npm start"
+  }
+}
+

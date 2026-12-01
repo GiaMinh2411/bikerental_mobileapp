@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import path from "node:path";
+import { existsSync } from "node:fs";
 import { db } from "./db.js";
 import { auth, optionalAuth, secret } from "./middleware/auth.js";
 import {
@@ -20,23 +21,60 @@ import {
 import { getAdvice } from "./services/ai.js";
 import { adminRouter } from "./routes/admin.js";
 export const app = express();
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.set("trust proxy", 1);
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: false,
+  }),
+);
+const isOriginAllowed = (origin?: string) => {
+  if (!origin) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  const raw = process.env.CORS_ORIGINS ?? "http://localhost:8081,http://localhost:8085";
+  const entries = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (entries.includes("*")) return true;
+  return entries.some((pattern) => {
+    if (pattern === origin) return true;
+    if (pattern.includes("*")) {
+      const escaped = pattern
+        .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, "[^.]+");
+      return new RegExp(`^${escaped}$`).test(origin);
+    }
+    return false;
+  });
+};
 app.use(
   cors({
-    origin: (origin, cb) =>
-      cb(
-        null,
-        !origin ||
-          /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-          (process.env.CORS_ORIGINS ?? "http://localhost:8081,http://localhost:8085")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .includes(origin),
-      ),
+    origin: (origin, cb) => cb(null, isOriginAllowed(origin)),
   }),
 );
 app.use(express.json({ limit: "32kb" }));
+
+const webDist = path.resolve(process.env.WEB_DIST_DIR || "../mobile/dist");
+const webIndex = path.join(webDist, "index.html");
+if (existsSync(webIndex)) {
+  app.use(
+    express.static(webDist, {
+      index: false,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    }),
+  );
+  app.use((req, res, next) => {
+    if (
+      req.method === "GET" &&
+      req.path !== "/health" &&
+      !req.path.startsWith("/media/") &&
+      (req.headers.accept ?? "").includes("text/html")
+    ) {
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(webIndex);
+      return;
+    }
+    next();
+  });
+}
 app.use((req, _res, next) => {
   const invalid = req.path
     .split("/")

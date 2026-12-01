@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/src/server.js",
+    "start:prod": "prisma db push --skip-generate && node dist/src/server.js",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -16,7 +17,7 @@
     "db:reset": "prisma migrate reset",
     "db:backup": "tsx scripts/database.ts backup",
     "db:restore": "tsx scripts/database.ts restore",
-    "deploy:prep": "prisma generate && prisma db push && tsx prisma/seed.ts"
+    "deploy:prep": "prisma generate && prisma db push && npm run build && tsx prisma/seed.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

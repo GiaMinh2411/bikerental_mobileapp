@@ -1,6 +1,9 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { db, initialize } from "../src/db.js";
 import bcrypt from "bcryptjs";
 
+export async function seedDatabase() {
 await initialize();
 
 // 8 REAL BIKE TYPES
@@ -1024,5 +1027,13 @@ console.log({
   coupons: await db.coupon.count(),
   reviews: await db.review.count(),
 });
+}
 
-await db.$disconnect();
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (isDirectRun) {
+  await seedDatabase();
+  await db.$disconnect();
+}

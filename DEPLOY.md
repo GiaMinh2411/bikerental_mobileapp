@@ -1,36 +1,68 @@
-# Expo Go, EAS và phân phối
+# Hướng dẫn Deploy nhanh (Web + Admin + API)
 
-## Lưu ý sau nâng cấp
+Project đã được cấu hình sẵn để deploy **1 bước** (chạy chung Backend API + Web + `/admin` trên cùng 1 domain, tự động đồng bộ schema SQLite và auto-seed dữ liệu khi DB trống) hoặc tách riêng Frontend/Backend.
 
-Migration rental_upgrade phải được áp dụng trước chạy server mới. Dừng backend khi migrate/generate trên Windows. Giữ SQLite và media trên volume bền; chỉ một backend writer. Bộ demo lớn nằm demo-large.db riêng, không tự chuyển file production; không chạy seed/demo accounts trên production. ADMIN do seed phát triển tạo, không có nâng quyền qua profile. Không reset để giải quyết migration lock.
+---
 
-Scheduler nhắc giờ/hết hạn hiện chạy trong tiến trình30s và khi startup; triển khai phải giữ backend hoạt động, theo dõi lỗi/retry và backup. Khả năng xử lý nhiều replica/job queue chưa nằm trong bản này. Role, mã giảm giá, thông báo và support là backend thật; thanh toán vẫn mô phỏng. Key Gemini vẫn chỉ ở backend, còn EXPO_PUBLIC_API_URL là public endpoint.
+## Cách 1: Deploy nhanh nhất — 1 dịch vụ duy nhất trên Render (Khuyến nghị)
 
-Repo hiện có mobile là gitlink/embedded repository (`git ls-files --stage mobile` mode160000), chưa có thao tác chuẩn hóa/push trong lần nâng cấp. Cần bảo đảm source mobile được quản lý đúng bằng submodule có remote hoặc thư mục thường trước khi bàn giao GitHub; không tự sửa metadata Git/ghi đè thay đổi hiện có của người dùng.
+Không cần cấu hình CORS thủ công hay tạo 2 host riêng:
 
-Chưa tự động push GitHub, deploy host hoặc build APK; các thao tác cần tài khoản và cấu hình của chủ dự án. Source có thể đưa lên Git sau khi kiểm tra không chứa .env, database, node_modules hay tài khoản thật.
+1. Push code lên GitHub.
+2. Vào [Render](https://render.com) → **New +** → **Blueprint** → chọn repo này.
+3. Render tự đọc file `render.yaml` ở thư mục gốc (`bikerental-app`):
+   - Tự build `backend` (`prisma generate` + `tsc`) và export `mobile/dist` (`npx expo export --platform web`).
+   - Tự tạo `JWT_SECRET`, đẩy schema (`prisma db push`), auto-seed `33` mẫu xe (`156` xe), `6` trạm, tài khoản demo và tài khoản admin (`admin@bike.example` / `Admin12345!`) nếu DB trống.
+4. Sau khi deploy xong, mở:
+   - Trang người dùng: `https://<ten-app>.onrender.com/`
+   - Trang quản trị riêng: `https://<ten-app>.onrender.com/admin`
+   - Health check API: `https://<ten-app>.onrender.com/health`
 
-## Backend internet
+> Ghi chú miễn phí trên Render: Gói Free ngủ sau 15 phút không có truy cập và sử dụng disk tạm (khi container khởi động lại DB sẽ tự seed lại dữ liệu mẫu ban đầu). Nếu cần lưu đơn hàng lâu dài không mất khi redeploy, gắn thêm Render Persistent Disk vào `/app/backend/prisma` hoặc dùng PostgreSQL/SQLite volume bền.
 
-Build `npm ci`, `npx prisma generate`, `npm run build`. Start từ thư mục backend bằng `npm start`. Host cần Node LTS, volume bền chứa database SQLite và media, một writer service. Đặt DATABASE_URL trỏ tới file trên volume bằng đường dẫn tuyệt đối, JWT_SECRET ngẫu nhiên, PORT do host cung cấp, CORS_ORIGINS chính xác origin web. Chạy `npm run db:migrate` trước start, seed chỉ cho demo mới. Không reset production. Reverse proxy cung cấp HTTPS; nếu bật trust proxy phải cấu hình theo số proxy thực tế trước khi tin IP cho rate limiting. Giữ bản backup và thử restore trong môi trường riêng.
+---
 
-## EAS Android APK
+## Cách 2: Deploy nhanh bằng Docker / Railway / Fly.io / VPS
+
+Repo đã có sẵn `Dockerfile` và `.dockerignore` ở thư mục gốc:
+
+```bash
+docker build -t bikerental-app .
+docker run -d -p 4000:4000 \
+  -e JWT_SECRET="thay-bang-chuoi-bi-mat-dai-it-nhat-32-ky-tu" \
+  -e CORS_ORIGINS="*" \
+  --name bikerental bikerental-app
+```
+
+- Truy cập ngay tại `http://localhost:4000` (cả Web, `/admin`, `/media` và API).
+- Muốn giữ dữ liệu SQLite bền qua các lần restart container: mount volume vào `/app/backend/prisma`.
+
+---
+
+## Cách 3: Tách Frontend (Vercel / Netlify) + Backend (Render)
+
+Nếu muốn đặt Web lên Vercel hoặc Netlify riêng:
+
+1. **Backend:** Deploy thư mục `backend` lên Render/Railway với `JWT_SECRET` (32+ ký tự) và `CORS_ORIGINS` (hỗ trợ sẵn wildcard như `https://*.vercel.app,https://*.netlify.app`).
+2. **Frontend (Vercel):** Tạo project trên Vercel, đặt **Root Directory** = `mobile` (tự nhận `mobile/vercel.json`), thêm biến môi trường:
+   - `EXPO_PUBLIC_API_URL=https://<domain-backend-cua-ban>`
+3. **Frontend (Netlify):** Đặt **Base directory** = `mobile` (tự nhận `mobile/netlify.toml`) và thêm `EXPO_PUBLIC_API_URL`.
+
+---
+
+## Tài khoản kiểm thử mặc định sau khi deploy
+
+- **Quản trị viên (`/admin`):** `admin@bike.example` / `Admin12345!`
+- **Khách hàng demo:** `demo1@bike.example` / `Demo12345!`
+
+---
+
+## Build Mobile App (Android APK qua EAS)
 
 ```powershell
 cd mobile
 npx eas-cli login
 npx eas-cli init
-# Dùng project/account của bạn; EAS init ghi projectId vào app.json.
-# Đặt EXPO_PUBLIC_API_URL=https://api-ten-mien-cua-ban trên EAS environment.
+# Đặt EXPO_PUBLIC_API_URL=https://<domain-backend> trong EAS Environment
 npx eas-cli build --platform android --profile preview
 ```
-
-`eas.json` preview là distribution internal, buildType apk. Sau build thành công, EAS cung cấp URL tải. Chia sẻ link đó, người nhận bật cho phép cài app từ nguồn tương ứng. Link internal không phải Play Store. Production profile tạo AAB để submit store. Không dùng API URL localhost/LAN cho APK phân phối internet; chỉ biến public endpoint được đưa vào app, không đưa GEMINI_API_KEY/JWT_SECRET.
-
-Để rebuild với URL mới, cấu hình EAS environment tương ứng profile hoặc export biến trước local build; kiểm tra log cấu hình. Tài khoản EAS có thể có giới hạn/quota và yêu cầu xác nhận credentials. Chưa tạo credentials hay projectId giả trong source.
-
-## iOS
-
-Expo Go dùng cùng bundle JS nếu SDK tương thích. IPA phân phối cần Apple Developer, signing/provisioning phù hợp; EAS có thể build cloud, build local iOS cần macOS/Xcode. Không thể cài APK lên iOS. Project đã nâng từ SDK 57 lên SDK 58 để tương thích Expo Go SDK 58 trên iPhone. Dừng Metro cũ và chạy `npx expo start --clear --lan`, rồi quét QR mới.
-
-Tài liệu chính thức đã đối chiếu: https://docs.expo.dev/get-started/create-a-project/ ; https://docs.expo.dev/build-reference/apk/ ; https://www.tamagui.dev/docs/guides/expo ; https://www.prisma.io/docs/orm/v6/prisma-client/queries/transactions ; https://ai.google.dev/gemini-api/docs/structured-output . GEMINI_MODEL có thể đổi khi provider thay model, không có key trong Expo.

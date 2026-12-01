@@ -10,8 +10,14 @@ export function getResolvedApiBaseUrl(): string {
     return envUrl;
   }
 
-  // On Web, localhost connects to backend directly (or EXPO_PUBLIC_API_URL if specified)
+  // On Web production domains, default to same-origin when backend serves the web bundle
   if (Platform.OS === "web") {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      const host = window.location.hostname;
+      if (host !== "localhost" && host !== "127.0.0.1") {
+        return window.location.origin;
+      }
+    }
     return envUrl || "http://localhost:4000";
   }
 
