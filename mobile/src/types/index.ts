@@ -3,6 +3,7 @@ export interface User {
   full_name: string;
   email: string;
   phone: string;
+  role?: "USER" | "ADMIN" | string;
   created_at: string;
   updated_at: string;
 }

@@ -24,6 +24,7 @@ import { AdviceScreen } from "../screens/AdviceScreen";
 import { AccountScreen } from "../screens/AccountScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { PartnerScreen } from "../screens/PartnerScreen";
+import { AdminScreen } from "../screens/AdminScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -136,6 +137,7 @@ const linking: any = {
       Advice: "advice",
       Settings: "settings",
       Partner: "partner",
+      Admin: "admin",
     },
   },
 };
@@ -217,6 +219,11 @@ export function RootNavigator() {
           name="Partner"
           component={PartnerScreen}
           options={{ title: "Hợp tác mở trạm xe đạp" }}
+        />
+        <Stack.Screen
+          name="Admin"
+          component={AdminScreen}
+          options={{ headerShown: false, title: "Quản trị Bike Rental" }}
         />
       </Stack.Navigator>
     </NavigationContainer>

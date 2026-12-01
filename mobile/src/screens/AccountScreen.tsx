@@ -207,6 +207,26 @@ export const AccountScreen: React.FC = () => {
           />
         </Card>
 
+        {/* ADMIN CONTROL ENTRY (ADMIN ROLE ONLY) */}
+        {user?.role === "ADMIN" && (
+          <Card style={{ marginBottom: 16 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
+              <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
+              <Text style={{ fontSize: 16, fontWeight: "600", color: colors.text, marginLeft: 8 }}>
+                Khu vực Quản trị (Admin)
+              </Text>
+            </View>
+            <Text style={{ fontSize: 13, color: colors.textMuted, marginBottom: 12, lineHeight: 18 }}>
+              Truy cập trang điều hành riêng để quản lý đơn thuê, đội xe, duyệt hồ sơ đối tác và mã ưu đãi.
+            </Text>
+            <Button
+              title="Mở trang Quản trị"
+              icon="arrow-forward"
+              onPress={() => navigation.navigate("Admin")}
+            />
+          </Card>
+        )}
+
         {/* SETTINGS AND LOGOUT */}
         <Card style={styles.actionsCard}>
           <Button

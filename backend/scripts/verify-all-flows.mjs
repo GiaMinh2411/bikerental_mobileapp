@@ -162,12 +162,34 @@ try {
     await checkOverflow(page, `mobile-${path}`);
   }
 
+  // 10. Separate Admin (/admin) login, overview, tabs & role guard check
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/admin`, { waitUntil: "networkidle" });
+  await page.getByText("Đăng nhập Quản trị viên").waitFor();
+  await page.getByRole("button", { name: "Đăng nhập Quản trị", exact: true }).click();
+  await page.getByText("Quản trị Bike Rental").waitFor({ timeout: 15000 });
+  await page.getByText("Doanh thu mô phỏng").waitFor();
+  await checkOverflow(page, "admin-desktop");
+  await page.getByText(/Đơn thuê \(/).first().click();
+  await page.waitForTimeout(200);
+  await page.getByText(/Đội xe \(/).first().click();
+  await page.waitForTimeout(200);
+  await page.getByText(/Đối tác \(/).first().click();
+  await page.getByText("E2E Chủ Xe Test").first().waitFor();
+  await page.getByText(/Mã ưu đãi \(/).first().click();
+  await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  await checkOverflow(page, "admin-mobile");
+  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await page.getByText("Đăng nhập Quản trị viên").waitFor();
+
   assert.deepEqual(errors, []);
   const partners = await fetch(`${API_URL}/partners`).then((r) => r.json());
   assert.ok(partners.items.some((p) => p.contact_name === "E2E Chủ Xe Test"));
   assert.ok(partners.items.some((p) => p.business_name === "E2E Doanh Nghiệp Test"));
 
-  console.log("PASS ALL UI BUSINESS FLOWS: catalog filters, compare modal, advanced drawer, auth, coupon quote, book, pickup, extend, return, review, cancel, history sub-filters, stations, partner owner+business persistence, AI advice, logout, mobile 390px, 0 overflow, 0 page errors.");
+  console.log("PASS ALL UI BUSINESS FLOWS: catalog filters, compare modal, advanced drawer, auth, coupon quote, book, pickup, extend, return, review, cancel, history sub-filters, stations, partner owner+business persistence, AI advice, logout, standalone /admin dashboard, mobile 390px, 0 overflow, 0 page errors.");
 } finally {
   await prisma.partnerApplication
     .deleteMany({

@@ -13,10 +13,12 @@
     "src/server.ts",
     "src/db.ts",
     "src/middleware/**/*.ts",
+    "src/routes/admin.ts",
     "src/services/ai.ts",
     "src/services/rentals.ts",
     "prisma/seed.ts",
-    "tests/api.test.ts"
+    "tests/api.test.ts",
+    "tests/business-flows.test.ts"
   ],
   "exclude": [
     "dist",

@@ -18,6 +18,7 @@ import {
   dates,
 } from "./services/rentals.js";
 import { getAdvice } from "./services/ai.js";
+import { adminRouter } from "./routes/admin.js";
 export const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(
@@ -65,6 +66,7 @@ const publicUser = {
   full_name: true,
   email: true,
   phone: true,
+  role: true,
   created_at: true,
   updated_at: true,
 };
@@ -425,6 +427,8 @@ app.post("/partners", async (req, res) => {
   });
   res.status(201).json(created);
 });
+
+app.use("/admin", auth, adminRouter);
 
 app.post(
   "/advice",

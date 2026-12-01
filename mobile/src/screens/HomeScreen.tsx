@@ -511,6 +511,17 @@ export const HomeScreen: React.FC = () => {
                   >
                     <Text style={styles.navLinkText}>Tư vấn AI</Text>
                   </TouchableOpacity>
+                  {user?.role === "ADMIN" && (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      onPress={() => navigation.navigate("Admin")}
+                      style={styles.navLinkItem}
+                    >
+                      <Text style={[styles.navLinkText, { color: colors.primary, fontWeight: "600" }]}>
+                        Quản trị
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
 

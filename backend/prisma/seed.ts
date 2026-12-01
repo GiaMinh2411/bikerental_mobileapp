@@ -834,6 +834,25 @@ for (const u of demoUsers) {
   });
 }
 
+// 1 DEDICATED ADMIN ACCOUNT
+const adminPasswordHash = await bcrypt.hash("Admin12345!", 12);
+await db.user.upsert({
+  where: { email: "admin@bike.example" },
+  update: {
+    full_name: "Quản trị viên Bike Rental",
+    phone: "0900000001",
+    role: "ADMIN",
+    password_hash: adminPasswordHash,
+  },
+  create: {
+    email: "admin@bike.example",
+    full_name: "Quản trị viên Bike Rental",
+    phone: "0900000001",
+    role: "ADMIN",
+    password_hash: adminPasswordHash,
+  },
+});
+
 // STABLE RENTALS FOR DEMO PURPOSES
 const now = Date.now(),
   hour = 3600000;

@@ -50,11 +50,14 @@ export const AuthScreen: React.FC = () => {
     }
 
     if (loginUser.fulfilled.match(result) || registerUser.fulfilled.match(result)) {
+      const loggedInRole = (result.payload as any)?.user?.role;
       if (route.params?.returnTo === "Booking" && route.params?.modelId) {
         navigation.replace("Booking", {
           modelId: route.params.modelId,
           stationId: route.params.stationId,
         });
+      } else if (loggedInRole === "ADMIN") {
+        navigation.replace("Admin");
       } else if (navigation.canGoBack()) {
         navigation.goBack();
       } else {
@@ -63,10 +66,10 @@ export const AuthScreen: React.FC = () => {
     }
   };
 
-  const setDemoAccount = (demoEmail: string) => {
+  const setDemoAccount = (demoEmail: string, demoPass = "Demo12345!") => {
     setMode("login");
     setEmail(demoEmail);
-    setPassword("Demo12345!");
+    setPassword(demoPass);
     dispatch(clearError());
   };
 
@@ -205,8 +208,17 @@ export const AuthScreen: React.FC = () => {
               >
                 <Text style={styles.demoChipText}>Demo 3</Text>
               </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={[styles.demoChip, { borderColor: "rgba(0, 132, 61, 0.35)", backgroundColor: colors.primaryLighter }]}
+                onPress={() => setDemoAccount("admin@bike.example", "Admin12345!")}
+              >
+                <Text style={[styles.demoChipText, { color: colors.primary }]}>Admin (Quản trị)</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={styles.demoNote}>Mật khẩu chung: Demo12345!</Text>
+            <Text style={styles.demoNote}>
+              Mật khẩu khách: Demo12345! · Admin: Admin12345!
+            </Text>
           </View>
 
           <Button

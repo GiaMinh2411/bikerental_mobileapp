@@ -451,3 +451,163 @@ test("early pickup respects an earlier reservation on the same bike", async () =
     }
   }
 });
+
+test("admin RBAC, stats, fleet management, rental override, partner approval & coupon toggle", async () => {
+  await initialize();
+  const userLogin = await api
+    .post("/auth/login")
+    .send({ email: "demo1@bike.example", password: "Demo12345!" })
+    .expect(200);
+  const adminLogin = await api
+    .post("/auth/login")
+    .send({ email: "admin@bike.example", password: "Admin12345!" })
+    .expect(200);
+
+  assert.equal(userLogin.body.user.role, "USER");
+  assert.equal(adminLogin.body.user.role, "ADMIN");
+
+  const userAuth = { Authorization: `Bearer ${userLogin.body.token}` };
+  const adminAuth = { Authorization: `Bearer ${adminLogin.body.token}` };
+
+  // Non-admin user blocked with 403; unauthenticated blocked with 401
+  await api.get("/admin/stats").expect(401);
+  await api.get("/admin/stats").set(userAuth).expect(403);
+  await api.patch("/admin/bikes/1").set(userAuth).send({ status: "MAINTENANCE" }).expect(403);
+
+  // Admin overview stats
+  const stats = (await api.get("/admin/stats").set(adminAuth).expect(200)).body;
+  assert.equal(stats.totalStations, 6);
+  assert.equal(stats.totalModels, 33);
+  assert.ok(stats.totalBikes >= 156);
+  assert.equal(stats.stationStats.length, 6);
+
+  // Pick a free bike to test status/price/station update + restore
+  const testBike = await db.bike.findFirstOrThrow({
+    where: {
+      status: "ACTIVE",
+      rentals: { none: { status: { in: ["BOOKED", "ONGOING"] } } },
+    },
+  });
+  const altStation = await db.station.findFirstOrThrow({
+    where: { id: { not: testBike.station_id } },
+  });
+
+  // Create a partner application & coupon to test approve/toggle & clean up
+  const partner = (
+    await api
+      .post("/partners")
+      .send({
+        kind: "owner",
+        contact_name: "Admin Test Partner",
+        phone: "0900112233",
+        bike_brand: "Giant",
+        bike_type: "Thành phố",
+      })
+      .expect(201)
+  ).body;
+
+  const couponCode = `ADM${Date.now().toString().slice(-6)}`;
+  const coupon = (
+    await api
+      .post("/admin/coupons")
+      .set(adminAuth)
+      .send({
+        code: couponCode,
+        title: "Test Coupon",
+        kind: "PERCENT",
+        value: 10,
+        max_discount: 20000,
+      })
+      .expect(201)
+  ).body;
+
+  const testRentalIds: number[] = [];
+  try {
+    // Admin updates bike status, price, station
+    const patchedBike = (
+      await api
+        .patch(`/admin/bikes/${testBike.id}`)
+        .set(adminAuth)
+        .send({
+          status: "MAINTENANCE",
+          station_id: altStation.id,
+          price_per_hour: testBike.price_per_hour + 5000,
+        })
+        .expect(200)
+    ).body;
+    assert.equal(patchedBike.status, "MAINTENANCE");
+    assert.equal(patchedBike.station_id, altStation.id);
+
+    // Restore bike to ACTIVE for rental override test
+    await api
+      .patch(`/admin/bikes/${testBike.id}`)
+      .set(adminAuth)
+      .send({
+        status: "ACTIVE",
+        station_id: testBike.station_id,
+        price_per_hour: testBike.price_per_hour,
+      })
+      .expect(200);
+
+    // Admin approves partner
+    const approved = (
+      await api
+        .patch(`/admin/partners/${partner.id}`)
+        .set(adminAuth)
+        .send({ status: "ĐÃ DUYỆT" })
+        .expect(200)
+    ).body;
+    assert.equal(approved.status, "ĐÃ DUYỆT");
+
+    // Admin toggles coupon off
+    const toggledCoupon = (
+      await api
+        .patch(`/admin/coupons/${coupon.id}`)
+        .set(adminAuth)
+        .send({ active: false })
+        .expect(200)
+    ).body;
+    assert.equal(toggledCoupon.active, false);
+
+    // User creates rental -> Admin performs pickup & return override
+    const start = new Date(Date.now() + 2 * 60000);
+    const end = new Date(+start + 3600000);
+    const booked = (
+      await api
+        .post("/rentals")
+        .set(userAuth)
+        .send({
+          model_id: testBike.bike_model_id,
+          station_id: testBike.station_id,
+          start: start.toISOString(),
+          end: end.toISOString(),
+        })
+        .expect(201)
+    ).body;
+    testRentalIds.push(booked.id);
+
+    const adminPickup = (
+      await api.post(`/admin/rentals/${booked.id}/pickup`).set(adminAuth).expect(200)
+    ).body;
+    assert.equal(adminPickup.status, "ONGOING");
+
+    const adminReturn = (
+      await api.post(`/admin/rentals/${booked.id}/return`).set(adminAuth).expect(200)
+    ).body;
+    assert.equal(adminReturn.status, "COMPLETED");
+  } finally {
+    await db.bike.update({
+      where: { id: testBike.id },
+      data: {
+        status: "ACTIVE",
+        station_id: testBike.station_id,
+        price_per_hour: testBike.price_per_hour,
+      },
+    });
+    if (testRentalIds.length > 0) {
+      await db.rental.deleteMany({ where: { id: { in: testRentalIds } } });
+    }
+    await db.partnerApplication.deleteMany({ where: { id: partner.id } });
+    await db.coupon.deleteMany({ where: { id: coupon.id } });
+  }
+});
