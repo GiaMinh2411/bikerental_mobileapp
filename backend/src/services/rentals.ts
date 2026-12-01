@@ -215,7 +215,7 @@ export async function extendRental(
       where: {
         id: { not: r.id },
         bike_id: r.bike_id,
-        status: "BOOKED",
+        status: { in: ["BOOKED", "ONGOING"] },
         planned_start_at: { lt: newEnd },
         planned_end_at: { gt: r.planned_end_at },
       },
@@ -274,12 +274,27 @@ export async function transition(
       const occupied = await tx.rental.count({
         where: { bike_id: r.bike_id, status: "ONGOING" },
       });
+      const earlierBooked = await tx.rental.count({
+        where: {
+          id: { not: r.id },
+          bike_id: r.bike_id,
+          status: "BOOKED",
+          planned_start_at: { lt: r.planned_start_at },
+          planned_end_at: { gt: now },
+        },
+      });
       if (
         occupied ||
+        earlierBooked ||
         r.bike.status !== "ACTIVE" ||
         r.bike.station_id !== r.pickup_station_id
       )
-        throw new AppError(409, "Xe chưa sẵn sàng tại trạm.");
+        throw new AppError(
+          409,
+          earlierBooked
+            ? "Xe đang có lịch đặt trước đó chưa hoàn tất."
+            : "Xe chưa sẵn sàng tại trạm.",
+        );
       return tx.rental.update({
         where: { id },
         data: { status: "ONGOING", actual_start_at: now },

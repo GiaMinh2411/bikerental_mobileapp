@@ -353,3 +353,101 @@ test("AI advice FAQ & catalog recommendation workflows", async () => {
   assert.ok(rec.body.models.length > 0);
   assert.ok(rec.body.models.every((m: any) => m.matched_rate <= 80000));
 });
+
+test("early pickup respects an earlier reservation on the same bike", async () => {
+  await initialize();
+  const login = await api
+    .post("/auth/login")
+    .send({ email: "demo1@bike.example", password: "Demo12345!" })
+    .expect(200);
+  const auth = { Authorization: `Bearer ${login.body.token}` };
+
+  // Find a model+station where exactly 1 bike is free right now so consecutive bookings use the same bike
+  const now = Date.now();
+  const s1 = new Date(now + 60000);
+  const mid = new Date(+s1 + 4 * 60000);
+  const e2 = new Date(+mid + 3600000);
+
+  const b = await db.bike.findFirstOrThrow({
+    where: {
+      status: "ACTIVE",
+      rentals: {
+        none: {
+          OR: [
+            { status: "ONGOING" },
+            {
+              status: "BOOKED",
+              planned_start_at: { lt: e2 },
+              planned_end_at: { gt: s1 },
+            },
+          ],
+        },
+      },
+    },
+  });
+
+  // Ensure no second bike of the same model at the same station steals the 2nd booking
+  const siblings = await db.bike.findMany({
+    where: {
+      bike_model_id: b.bike_model_id,
+      station_id: b.station_id,
+      id: { not: b.id },
+      status: "ACTIVE",
+    },
+    select: { id: true },
+  });
+  const siblingIds = siblings.map((s) => s.id);
+  const ids: number[] = [];
+
+  try {
+    if (siblingIds.length > 0) {
+      await db.bike.updateMany({
+        where: { id: { in: siblingIds } },
+        data: { status: "MAINTENANCE" },
+      });
+    }
+
+    const first = await api
+      .post("/rentals")
+      .set(auth)
+      .send({
+        model_id: b.bike_model_id,
+        station_id: b.station_id,
+        start: s1.toISOString(),
+        end: mid.toISOString(),
+      })
+      .expect(201);
+    ids.push(first.body.id);
+
+    const second = await api
+      .post("/rentals")
+      .set(auth)
+      .send({
+        model_id: b.bike_model_id,
+        station_id: b.station_id,
+        start: mid.toISOString(),
+        end: e2.toISOString(),
+      })
+      .expect(201);
+    ids.push(second.body.id);
+    assert.equal(second.body.bike_id, first.body.bike_id);
+
+    // Picking up the 2nd reservation early while the 1st is still BOOKED must return 409
+    await api.post(`/rentals/${second.body.id}/pickup`).set(auth).expect(409);
+
+    // After cancelling the 1st reservation, early pickup of the 2nd succeeds
+    await api.post(`/rentals/${first.body.id}/cancel`).set(auth).expect(200);
+    await api.post(`/rentals/${second.body.id}/pickup`).set(auth).expect(200);
+    await api.post(`/rentals/${second.body.id}/return`).set(auth).expect(200);
+  } finally {
+    if (siblingIds.length > 0) {
+      await db.bike.updateMany({
+        where: { id: { in: siblingIds } },
+        data: { status: "ACTIVE" },
+      });
+    }
+    if (ids.length > 0) {
+      await db.rental.deleteMany({ where: { id: { in: ids } } });
+    }
+  }
+});

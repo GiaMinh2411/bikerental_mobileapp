@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { PrismaClient } from "@prisma/client";
 
+const prisma = new PrismaClient();
 const APP_URL = "http://localhost:8081";
 const API_URL = "http://localhost:4000";
 
@@ -167,6 +169,17 @@ try {
 
   console.log("PASS ALL UI BUSINESS FLOWS: catalog filters, compare modal, advanced drawer, auth, coupon quote, book, pickup, extend, return, review, cancel, history sub-filters, stations, partner owner+business persistence, AI advice, logout, mobile 390px, 0 overflow, 0 page errors.");
 } finally {
+  await prisma.partnerApplication
+    .deleteMany({
+      where: {
+        OR: [
+          { contact_name: "E2E Chủ Xe Test" },
+          { business_name: "E2E Doanh Nghiệp Test" },
+        ],
+      },
+    })
+    .catch(() => {});
+  await prisma.$disconnect();
   await browser.close();
 }
 

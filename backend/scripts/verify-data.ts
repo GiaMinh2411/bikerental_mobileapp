@@ -18,8 +18,8 @@ for (const m of models) {
     await stat(image.path.replace(".webp", "-thumb.webp"));
   }
 }
-assert.equal(models.length, 24);
-assert.equal(hashes.size, 24);
+assert.equal(models.length, 33);
+assert.equal(hashes.size, 33);
 const overlaps = await db.rental.findMany({
   where: { status: { in: ["BOOKED", "ONGOING"] } },
 });
