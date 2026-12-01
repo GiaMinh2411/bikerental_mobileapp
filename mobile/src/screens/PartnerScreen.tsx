@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   Alert,
   useWindowDimensions,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "../components/ui";
 import { colors } from "../theme/config";
@@ -49,49 +49,57 @@ export const PartnerScreen: React.FC = () => {
   const [submittedBusinesses, setSubmittedBusinesses] = useState<any[]>([]);
   const [showSuccessCard, setShowSuccessCard] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    api
-      .get<{ items: any[] }>("/partners")
-      .then((res) => {
-        if (!active || !Array.isArray(res.data?.items)) return;
-        const owners: any[] = [];
-        const businesses: any[] = [];
-        for (const item of res.data.items) {
-          const formattedDate = item.created_at
-            ? new Date(item.created_at).toLocaleDateString("vi-VN")
-            : new Date().toLocaleDateString("vi-VN");
-          if (item.kind === "owner") {
-            owners.push({
-              id: item.id,
-              name: item.contact_name,
-              phone: item.phone,
-              brand: item.bike_brand,
-              type: item.bike_type,
-              rate: item.expected_rate,
-              station: item.station_label,
-              submittedAt: formattedDate,
-            });
-          } else {
-            businesses.push({
-              id: item.id,
-              businessName: item.business_name,
-              contactName: item.contact_name,
-              phone: item.phone,
-              address: item.address,
-              scale: item.scale,
-              submittedAt: formattedDate,
-            });
-          }
+  const loadPartners = useCallback(async () => {
+    try {
+      const res = await api.get<{ items: any[] }>("/partners");
+      if (!Array.isArray(res.data?.items)) return;
+      const owners: any[] = [];
+      const businesses: any[] = [];
+      for (const item of res.data.items) {
+        const formattedDate = item.created_at
+          ? new Date(item.created_at).toLocaleDateString("vi-VN")
+          : new Date().toLocaleDateString("vi-VN");
+        if (item.kind === "owner") {
+          owners.push({
+            id: item.id,
+            name: item.contact_name,
+            phone: item.phone,
+            brand: item.bike_brand,
+            type: item.bike_type,
+            rate: item.expected_rate,
+            station: item.station_label,
+            status: item.status || "ĐANG THẨM ĐỊNH",
+            submittedAt: formattedDate,
+          });
+        } else {
+          businesses.push({
+            id: item.id,
+            businessName: item.business_name,
+            contactName: item.contact_name,
+            phone: item.phone,
+            address: item.address,
+            scale: item.scale,
+            status: item.status || "CHỜ KHẢO SÁT",
+            submittedAt: formattedDate,
+          });
         }
-        setSubmittedOwners(owners);
-        setSubmittedBusinesses(businesses);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+      }
+      setSubmittedOwners(owners);
+      setSubmittedBusinesses(businesses);
+    } catch {
+      // ignore offline load failure
+    }
   }, []);
+
+  useEffect(() => {
+    void loadPartners();
+  }, [loadPartners]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadPartners();
+    }, [loadPartners])
+  );
 
   const handleOwnerSubmit = async () => {
     if (!ownerName.trim() || !ownerPhone.trim()) {
@@ -125,6 +133,7 @@ export const PartnerScreen: React.FC = () => {
         type: created.bike_type || bikeType,
         rate: created.expected_rate || expectedRate,
         station: created.station_label || stationLabel,
+        status: created.status || "ĐANG THẨM ĐỊNH",
         submittedAt: created.created_at
           ? new Date(created.created_at).toLocaleDateString("vi-VN")
           : new Date().toLocaleDateString("vi-VN"),
@@ -165,6 +174,7 @@ export const PartnerScreen: React.FC = () => {
         phone: created.phone || businessPhone.trim(),
         address: created.address || businessAddress.trim(),
         scale: created.scale || businessScale,
+        status: created.status || "CHỜ KHẢO SÁT",
         submittedAt: created.created_at
           ? new Date(created.created_at).toLocaleDateString("vi-VN")
           : new Date().toLocaleDateString("vi-VN"),
@@ -695,42 +705,98 @@ export const PartnerScreen: React.FC = () => {
         {/* 5. RECENT SUBMISSIONS / ACTIVITY LOG */}
         {(submittedOwners.length > 0 || submittedBusinesses.length > 0) && (
           <View style={styles.submittedSection}>
-            <Text style={styles.submittedTitle}>Danh sách hồ sơ bạn đã gửi</Text>
-            {submittedOwners.map((item) => (
-              <Card key={item.id} style={styles.submittedCard}>
-                <View style={styles.submittedHeader}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Ionicons name="bicycle" size={16} color={colors.primary} />
-                    <Text style={styles.submittedName}>{item.brand} · {item.type}</Text>
+            <View style={styles.submittedHeaderRow}>
+              <Text style={styles.submittedTitle}>Danh sách hồ sơ bạn đã gửi</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.refreshPartnerBtn}
+                onPress={() => void loadPartners()}
+              >
+                <Ionicons name="refresh-outline" size={14} color={colors.primary} />
+                <Text style={styles.refreshPartnerText}>Cập nhật trạng thái</Text>
+              </TouchableOpacity>
+            </View>
+            {submittedOwners.map((item) => {
+              const isApproved = item.status === "ĐÃ DUYỆT";
+              const isRejected = item.status === "TỪ CHỐI";
+              return (
+                <Card key={item.id} style={styles.submittedCard}>
+                  <View style={styles.submittedHeader}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <Ionicons name="bicycle" size={16} color={colors.primary} />
+                      <Text style={styles.submittedName}>{item.brand} · {item.type}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.submittedBadge,
+                        isApproved && styles.submittedBadgeApproved,
+                        isRejected && styles.submittedBadgeRejected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.submittedBadgeText,
+                          isApproved && styles.submittedBadgeTextApproved,
+                          isRejected && styles.submittedBadgeTextRejected,
+                        ]}
+                      >
+                        {item.status || "ĐANG THẨM ĐỊNH"}
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.submittedBadge}>
-                    <Text style={styles.submittedBadgeText}>ĐANG THẨM ĐỊNH</Text>
-                  </View>
-                </View>
-                <Text style={styles.submittedDetail}>
-                  Chủ xe: {item.name} ({item.phone}) · Trạm ký gửi: {item.station} · Giá đề xuất: {item.rate} đ/h
-                </Text>
-                <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
-              </Card>
-            ))}
+                  <Text style={styles.submittedDetail}>
+                    Chủ xe: {item.name} ({item.phone}) · Trạm ký gửi: {item.station} · Giá đề xuất: {item.rate} đ/h
+                  </Text>
+                  {isApproved && (
+                    <Text style={styles.activatedHint}>
+                      Đã kích hoạt xe ký gửi mã PRT-{item.id} vào đội xe hoạt động trên hệ thống.
+                    </Text>
+                  )}
+                  <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
+                </Card>
+              );
+            })}
 
-            {submittedBusinesses.map((item) => (
-              <Card key={item.id} style={styles.submittedCard}>
-                <View style={styles.submittedHeader}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Ionicons name="business" size={16} color={colors.primary} />
-                    <Text style={styles.submittedName}>{item.businessName}</Text>
+            {submittedBusinesses.map((item) => {
+              const isApproved = item.status === "ĐÃ DUYỆT";
+              const isRejected = item.status === "TỪ CHỐI";
+              return (
+                <Card key={item.id} style={styles.submittedCard}>
+                  <View style={styles.submittedHeader}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <Ionicons name="business" size={16} color={colors.primary} />
+                      <Text style={styles.submittedName}>{item.businessName}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.submittedBadge,
+                        isApproved && styles.submittedBadgeApproved,
+                        isRejected && styles.submittedBadgeRejected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.submittedBadgeText,
+                          isApproved && styles.submittedBadgeTextApproved,
+                          isRejected && styles.submittedBadgeTextRejected,
+                        ]}
+                      >
+                        {item.status || "CHỜ KHẢO SÁT"}
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.submittedBadge}>
-                    <Text style={styles.submittedBadgeText}>CHỜ KHẢO SÁT</Text>
-                  </View>
-                </View>
-                <Text style={styles.submittedDetail}>
-                  Đại diện: {item.contactName} ({item.phone}) · Địa chỉ: {item.address} · Quy mô: {item.scale} xe
-                </Text>
-                <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
-              </Card>
-            ))}
+                  <Text style={styles.submittedDetail}>
+                    Đại diện: {item.contactName} ({item.phone}) · Địa chỉ: {item.address} · Quy mô: {item.scale} xe
+                  </Text>
+                  {isApproved && (
+                    <Text style={styles.activatedHint}>
+                      Trạm đối tác và đội xe đã được kích hoạt trên bản đồ hệ thống.
+                    </Text>
+                  )}
+                  <Text style={styles.submittedDate}>Thời gian gửi: {item.submittedAt}</Text>
+                </Card>
+              );
+            })}
           </View>
         )}
 
@@ -1093,11 +1159,33 @@ const styles = StyleSheet.create({
   submittedSection: {
     marginBottom: 24,
   },
+  submittedHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+    gap: 8,
+  },
   submittedTitle: {
     fontSize: 16,
     fontWeight: "600",
     color: colors.text,
-    marginBottom: 10,
+  },
+  refreshPartnerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: colors.primaryLighter,
+    borderWidth: 1,
+    borderColor: "rgba(0, 132, 61, 0.25)",
+  },
+  refreshPartnerText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.primary,
   },
   submittedCard: {
     padding: 14,
@@ -1123,10 +1211,28 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 8,
   },
+  submittedBadgeApproved: {
+    backgroundColor: "#E8F7EE",
+  },
+  submittedBadgeRejected: {
+    backgroundColor: "#FEF2F2",
+  },
   submittedBadgeText: {
     fontSize: 10,
     fontWeight: "600",
     color: "#D97706",
+  },
+  submittedBadgeTextApproved: {
+    color: colors.primary,
+  },
+  submittedBadgeTextRejected: {
+    color: colors.error,
+  },
+  activatedHint: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.primary,
+    marginTop: 6,
   },
   submittedDetail: {
     fontSize: 12,

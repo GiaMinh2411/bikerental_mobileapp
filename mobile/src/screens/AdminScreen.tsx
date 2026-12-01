@@ -175,8 +175,13 @@ export const AdminScreen: React.FC = () => {
     setActionBusyId(`partner-${id}-${status}`);
     setFeedback(null);
     try {
-      await api.patch(`/admin/partners/${id}`, { status });
-      setFeedback({ type: "ok", text: `Hồ sơ #${id} đã chuyển thành ${status}.` });
+      const res = await api.patch(`/admin/partners/${id}`, { status });
+      setFeedback({
+        type: "ok",
+        text: res.data?.activationNote
+          ? `Hồ sơ #${id} đã chuyển thành ${status}. ${res.data.activationNote}`
+          : `Hồ sơ #${id} đã chuyển thành ${status}.`,
+      });
       await loadAll();
     } catch (err: any) {
       setFeedback({ type: "err", text: err?.message || "Không thể duyệt hồ sơ." });

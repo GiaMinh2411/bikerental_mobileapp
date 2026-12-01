@@ -549,7 +549,7 @@ test("admin RBAC, stats, fleet management, rental override, partner approval & c
       })
       .expect(200);
 
-    // Admin approves partner
+    // Admin approves owner partner -> activates real bike PRT-<id>
     const approved = (
       await api
         .patch(`/admin/partners/${partner.id}`)
@@ -558,6 +558,62 @@ test("admin RBAC, stats, fleet management, rental override, partner approval & c
         .expect(200)
     ).body;
     assert.equal(approved.status, "ĐÃ DUYỆT");
+    assert.ok(approved.activationNote.includes(`PRT-${partner.id}`));
+    const activatedBike = await db.bike.findUnique({
+      where: { code: `PRT-${partner.id}` },
+    });
+    assert.ok(activatedBike && activatedBike.status === "ACTIVE");
+
+    // Admin approves business partner -> opens station + bikes, then rejects -> sets maintenance
+    const bizPartner = (
+      await api
+        .post("/partners")
+        .send({
+          kind: "business",
+          business_name: "Trạm Test Đối Tác",
+          contact_name: "Lê Test",
+          phone: "0909333444",
+          address: "99 Lê Lợi, Q.1",
+          scale: "2",
+          partnership_type: "both",
+        })
+        .expect(201)
+    ).body;
+    const bizApproved = (
+      await api
+        .patch(`/admin/partners/${bizPartner.id}`)
+        .set(adminAuth)
+        .send({ status: "ĐÃ DUYỆT" })
+        .expect(200)
+    ).body;
+    assert.equal(bizApproved.status, "ĐÃ DUYỆT");
+    const bizStation = await db.station.findFirst({
+      where: { name: "Trạm Test Đối Tác" },
+    });
+    assert.ok(bizStation);
+    const bizBikes = await db.bike.findMany({
+      where: { code: { startsWith: `BIZ-${bizPartner.id}-` } },
+    });
+    assert.equal(bizBikes.length, 2);
+
+    await api
+      .patch(`/admin/partners/${bizPartner.id}`)
+      .set(adminAuth)
+      .send({ status: "TỪ CHỐI" })
+      .expect(200);
+    const bizBikesAfterReject = await db.bike.findMany({
+      where: { code: { startsWith: `BIZ-${bizPartner.id}-` } },
+    });
+    assert.ok(bizBikesAfterReject.every((bk) => bk.status === "MAINTENANCE"));
+
+    // Clean up business partner resources immediately
+    await db.bike.deleteMany({
+      where: { code: { startsWith: `BIZ-${bizPartner.id}-` } },
+    });
+    if (bizStation) {
+      await db.station.deleteMany({ where: { id: bizStation.id } });
+    }
+    await db.partnerApplication.deleteMany({ where: { id: bizPartner.id } });
 
     // Admin toggles coupon off
     const toggledCoupon = (
@@ -607,6 +663,7 @@ test("admin RBAC, stats, fleet management, rental override, partner approval & c
     if (testRentalIds.length > 0) {
       await db.rental.deleteMany({ where: { id: { in: testRentalIds } } });
     }
+    await db.bike.deleteMany({ where: { code: `PRT-${partner.id}` } });
     await db.partnerApplication.deleteMany({ where: { id: partner.id } });
     await db.coupon.deleteMany({ where: { id: coupon.id } });
   }

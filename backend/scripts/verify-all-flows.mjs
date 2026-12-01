@@ -176,6 +176,8 @@ try {
   await page.waitForTimeout(200);
   await page.getByText(/Đối tác \(/).first().click();
   await page.getByText("E2E Chủ Xe Test").first().waitFor();
+  await page.getByRole("button", { name: "Duyệt hồ sơ", exact: true }).first().click();
+  await page.getByText(/Đã kích hoạt|đã chuyển thành ĐÃ DUYỆT/).first().waitFor({ timeout: 10000 });
   await page.getByText(/Mã ưu đãi \(/).first().click();
   await page.waitForTimeout(200);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -184,13 +186,46 @@ try {
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await page.getByText("Đăng nhập Quản trị viên").waitFor();
 
+  // Verify customer /partner page shows ĐÃ DUYỆT status & activation note
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/partner`, { waitUntil: "networkidle" });
+  await page.getByText("ĐÃ DUYỆT").first().waitFor({ timeout: 10000 });
+  await page.getByText(/Đã kích hoạt xe ký gửi mã PRT-|Trạm đối tác và đội xe đã được kích hoạt/).first().waitFor({ timeout: 10000 });
+
   assert.deepEqual(errors, []);
   const partners = await fetch(`${API_URL}/partners`).then((r) => r.json());
   assert.ok(partners.items.some((p) => p.contact_name === "E2E Chủ Xe Test"));
   assert.ok(partners.items.some((p) => p.business_name === "E2E Doanh Nghiệp Test"));
 
-  console.log("PASS ALL UI BUSINESS FLOWS: catalog filters, compare modal, advanced drawer, auth, coupon quote, book, pickup, extend, return, review, cancel, history sub-filters, stations, partner owner+business persistence, AI advice, logout, standalone /admin dashboard, mobile 390px, 0 overflow, 0 page errors.");
+  console.log("PASS ALL UI BUSINESS FLOWS: catalog filters, compare modal, advanced drawer, auth, coupon quote, book, pickup, extend, return, review, cancel, history sub-filters, stations, partner owner+business persistence & approval activation, AI advice, logout, standalone /admin dashboard, mobile 390px, 0 overflow, 0 page errors.");
 } finally {
+  const testPartners = await prisma.partnerApplication
+    .findMany({
+      where: {
+        OR: [
+          { contact_name: "E2E Chủ Xe Test" },
+          { business_name: "E2E Doanh Nghiệp Test" },
+        ],
+      },
+      select: { id: true },
+    })
+    .catch(() => []);
+  const pIds = testPartners.map((p) => p.id);
+  if (pIds.length > 0) {
+    await prisma.bike
+      .deleteMany({
+        where: {
+          OR: [
+            { code: { in: pIds.map((id) => `PRT-${id}`) } },
+            ...pIds.map((id) => ({ code: { startsWith: `BIZ-${id}-` } })),
+          ],
+        },
+      })
+      .catch(() => {});
+  }
+  await prisma.station
+    .deleteMany({ where: { name: "E2E Doanh Nghiệp Test" } })
+    .catch(() => {});
   await prisma.partnerApplication
     .deleteMany({
       where: {

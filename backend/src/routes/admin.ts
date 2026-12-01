@@ -1,6 +1,6 @@
 import { Router, RequestHandler } from "express";
 import { z } from "zod";
-import { db } from "../db.js";
+import { db, transaction } from "../db.js";
 import { AppError, rentalInclude, transition } from "../services/rentals.js";
 
 export const adminRouter = Router();
@@ -262,11 +262,136 @@ adminRouter.patch("/partners/:id", async (req, res) => {
   const existing = await db.partnerApplication.findUnique({ where: { id } });
   if (!existing) throw new AppError(404, "Không tìm thấy hồ sơ đối tác.");
 
-  const updated = await db.partnerApplication.update({
-    where: { id },
-    data: { status: data.status },
+  const result = await transaction(async (tx) => {
+    const updated = await tx.partnerApplication.update({
+      where: { id },
+      data: { status: data.status },
+    });
+
+    let activationNote = "";
+
+    if (data.status === "ĐÃ DUYỆT") {
+      if (existing.kind === "owner") {
+        const parsedRate = Number(String(existing.expected_rate || "").replace(/[^\d]/g, ""));
+        const rate =
+          Number.isFinite(parsedRate) && parsedRate >= 10000 && parsedRate <= 200000
+            ? parsedRate
+            : 25000;
+
+        const stations = await tx.station.findMany({ orderBy: { id: "asc" } });
+        const matchedStation =
+          stations.find((s) =>
+            (existing.station_label || "").toLowerCase().includes(s.name.toLowerCase()),
+          ) || stations[0];
+
+        const models = await tx.bikeModel.findMany({
+          include: { type: true },
+          orderBy: { id: "asc" },
+        });
+        const wantType = (existing.bike_type || "").toLowerCase();
+        const wantBrand = (existing.bike_brand || "").toLowerCase();
+        const matchedModel =
+          models.find(
+            (m) =>
+              (!wantBrand || m.brand.toLowerCase().includes(wantBrand)) &&
+              (!wantType ||
+                m.type.name.toLowerCase().includes(wantType) ||
+                (wantType.includes("mtb") && m.type_id === 2) ||
+                (wantType.includes("road") && m.type_id === 3) ||
+                (wantType.includes("điện") && m.type_id === 6)),
+          ) ||
+          models.find((m) =>
+            wantType.includes("điện") ? m.type_id === 6 : m.type.name.toLowerCase().includes(wantType),
+          ) ||
+          models[0];
+
+        if (matchedStation && matchedModel) {
+          const bikeCode = `PRT-${existing.id}`;
+          await tx.bike.upsert({
+            where: { code: bikeCode },
+            update: {
+              bike_model_id: matchedModel.id,
+              station_id: matchedStation.id,
+              price_per_hour: rate,
+              status: "ACTIVE",
+            },
+            create: {
+              code: bikeCode,
+              bike_model_id: matchedModel.id,
+              station_id: matchedStation.id,
+              price_per_hour: rate,
+              status: "ACTIVE",
+            },
+          });
+          activationNote = `Đã kích hoạt xe ${bikeCode} (${matchedModel.name}) tại trạm ${matchedStation.name}.`;
+        }
+      } else {
+        const stationName = existing.business_name || `Trạm đối tác #${existing.id}`;
+        const stationAddress = existing.address || "TP. Hồ Chí Minh";
+        let partnerStation = await tx.station.findFirst({
+          where: { name: stationName },
+        });
+        if (!partnerStation) {
+          partnerStation = await tx.station.create({
+            data: {
+              name: stationName,
+              address: stationAddress,
+              latitude: 10.776 + ((existing.id % 9) - 4) * 0.004,
+              longitude: 106.698 + ((existing.id % 7) - 3) * 0.004,
+              image_path: "media/station-urban.webp",
+            },
+          });
+        }
+
+        const scaleCount = Math.min(
+          Math.max(Number(String(existing.scale || "5").replace(/[^\d]/g, "")) || 5, 1),
+          10,
+        );
+        const models = await tx.bikeModel.findMany({
+          include: { bikes: { take: 1 } },
+          orderBy: { id: "asc" },
+          take: 10,
+        });
+        let added = 0;
+        if (existing.partnership_type !== "station" && models.length > 0) {
+          for (let i = 1; i <= scaleCount; i++) {
+            const m = models[(i - 1) % models.length];
+            const bikeCode = `BIZ-${existing.id}-${i}`;
+            const price = m.bikes[0]?.price_per_hour ?? 25000;
+            await tx.bike.upsert({
+              where: { code: bikeCode },
+              update: {
+                station_id: partnerStation.id,
+                status: "ACTIVE",
+              },
+              create: {
+                code: bikeCode,
+                bike_model_id: m.id,
+                station_id: partnerStation.id,
+                price_per_hour: price,
+                status: "ACTIVE",
+              },
+            });
+            added++;
+          }
+        }
+        activationNote = `Đã mở trạm ${partnerStation.name}${added > 0 ? ` và kích hoạt ${added} xe` : ""}.`;
+      }
+    } else {
+      const codePrefix = existing.kind === "owner" ? `PRT-${existing.id}` : `BIZ-${existing.id}-`;
+      await tx.bike.updateMany({
+        where: {
+          code: existing.kind === "owner" ? codePrefix : { startsWith: codePrefix },
+          rentals: { none: { status: "ONGOING" } },
+        },
+        data: { status: "MAINTENANCE" },
+      });
+    }
+
+    return { ...updated, activationNote };
   });
-  res.json(updated);
+
+  res.json(result);
 });
 
 adminRouter.get("/coupons", async (_req, res) => {
