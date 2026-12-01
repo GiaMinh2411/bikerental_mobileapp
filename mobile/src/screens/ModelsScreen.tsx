@@ -227,22 +227,23 @@ export const ModelsScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* 2. HORIZONTAL FILTER PILLS ROW (MIOTO BENCHMARK) */}
+      {/* 2. HORIZONTAL FILTER PILLS ROW */}
       <View style={styles.filterPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterPillsScroll}
-        >
-          {/* RESET BUTTON */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Đặt lại bộ lọc"
-            style={styles.resetFilterBtn}
-            onPress={resetAllFilters}
+        <View style={{ maxWidth: 1120, width: "100%", alignSelf: "center" }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterPillsScroll}
           >
-            <Ionicons name="refresh" size={14} color={colors.textMuted} />
-          </TouchableOpacity>
+            {/* RESET BUTTON */}
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Đặt lại bộ lọc"
+              style={styles.resetFilterBtn}
+              onPress={resetAllFilters}
+            >
+              <Ionicons name="refresh" size={14} color={colors.textMuted} />
+            </TouchableOpacity>
 
           {/* CATEGORY SWITCHER (TẤT CẢ / TỰ ĐẠP / TRỢ LỰC ĐIỆN) */}
           <TouchableOpacity
@@ -387,7 +388,8 @@ export const ModelsScreen: React.FC = () => {
             <Ionicons name="shield-checkmark-outline" size={13} color={colors.primary} />
             <Text style={styles.verifiedFilterPillText}>Miễn cọc tiền mặt</Text>
           </View>
-        </ScrollView>
+          </ScrollView>
+        </View>
       </View>
 
       {/* 3. SEARCH INPUT & SUB-TYPE CHIPS ROW */}
@@ -839,12 +841,14 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 8,
     maxWidth: 260,
+    flexShrink: 1,
   },
   locationPillText: {
     fontSize: 13,
     fontWeight: "600",
     color: colors.primary,
     marginLeft: 6,
+    flexShrink: 1,
   },
   timePill: {
     flexDirection: "row",
@@ -855,27 +859,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 36,
     borderRadius: 8,
+    maxWidth: "100%",
+    flexShrink: 1,
   },
   timePillText: {
     fontSize: 13,
     fontWeight: "500",
     color: colors.textMuted,
     marginLeft: 6,
+    flexShrink: 1,
   },
   filterPillsContainer: {
     backgroundColor: colors.cardBg,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderLight,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   filterPillsScroll: {
-    paddingHorizontal: 16,
     gap: 8,
     alignItems: "center",
   },
   resetFilterBtn: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: 8,
     backgroundColor: colors.background,
     borderWidth: 1,
@@ -886,11 +893,12 @@ const styles = StyleSheet.create({
   filterPill: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 12,
-    height: 32,
+    height: 34,
     borderRadius: 8,
     gap: 6,
   },
@@ -910,13 +918,14 @@ const styles = StyleSheet.create({
   verifiedFilterPill: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primaryLighter,
     borderWidth: 1,
     borderColor: "rgba(0, 132, 61, 0.2)",
-    paddingHorizontal: 10,
-    height: 32,
+    paddingHorizontal: 12,
+    height: 34,
     borderRadius: 8,
-    gap: 4,
+    gap: 6,
   },
   verifiedFilterPillText: {
     fontSize: 12,
@@ -933,19 +942,22 @@ const styles = StyleSheet.create({
   },
   typeChipRow: {
     gap: 8,
-    paddingBottom: 8,
+    paddingBottom: 10,
+    alignItems: "center",
   },
   subTypeChip: {
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+    height: 34,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
   subTypeChipActive: {
-    backgroundColor: colors.text,
-    borderColor: colors.text,
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
   },
   subTypeChipText: {
     fontSize: 12,
@@ -953,14 +965,16 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   subTypeChipTextActive: {
-    color: colors.white,
+    color: colors.primary,
     fontWeight: "600",
   },
   resultsHeaderRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 4,
+    gap: 8,
+    paddingTop: 2,
   },
   resultsCountText: {
     fontSize: 13,
@@ -970,11 +984,12 @@ const styles = StyleSheet.create({
   sortPillBtn: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    height: 34,
     borderRadius: 8,
     gap: 6,
   },

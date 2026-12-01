@@ -249,6 +249,8 @@ const styles = StyleSheet.create({
   },
   modeSwitch: {
     flexDirection: "row",
+    alignItems: "center",
+    height: 36,
     backgroundColor: colors.surfaceRaised,
     padding: 3,
     borderRadius: radii.control,
@@ -256,9 +258,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   modeBtn: {
+    height: 28,
     paddingHorizontal: 10,
-    paddingVertical: 6,
     borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
   },
   modeBtnActive: {
     backgroundColor: colors.cardBg,

@@ -721,7 +721,7 @@ export const HomeScreen: React.FC = () => {
                 </Text>
 
                 <View style={styles.searchCard}>
-                  <View style={styles.segmentedRow}>
+                  <View style={[styles.segmentedRow, { width: "100%" }]}>
                     <TouchableOpacity
                       accessibilityRole="button"
                       style={[
@@ -854,9 +854,10 @@ export const HomeScreen: React.FC = () => {
               <View
                 key={idx}
                 style={[
-                  styles.metricItem,
-                  !isTablet && styles.metricItemMobile,
+                  isTablet ? styles.metricItemDesktop : styles.metricItemMobile,
                   isTablet && idx > 0 && styles.metricItemBorderLeft,
+                  !isTablet && idx % 2 === 1 && styles.metricItemBorderLeft,
+                  !isTablet && idx >= 2 && styles.metricItemBorderTop,
                 ]}
               >
                 <Text style={styles.metricValue}>{m.num}</Text>
@@ -890,7 +891,7 @@ export const HomeScreen: React.FC = () => {
               size="sm"
               variant="secondary"
               onPress={() => setIsAiChatOpen(true)}
-              style={!isTablet ? { marginTop: 12, alignSelf: "flex-start" } : { marginLeft: 16 }}
+              style={!isTablet ? { marginTop: 12, width: "100%" } : { marginLeft: 16 }}
             />
           </View>
 
@@ -1158,7 +1159,13 @@ export const HomeScreen: React.FC = () => {
                 desc: "Đưa xe về trạm, xác nhận trả xe và hoàn tất thanh toán mô phỏng minh bạch.",
               },
             ].map((item, idx) => (
-              <Card key={idx} style={styles.stepCard}>
+              <Card
+                key={idx}
+                style={[
+                  styles.stepCard,
+                  { width: isTablet ? "48.8%" : "100%" },
+                ]}
+              >
                 <Text style={styles.stepMonoNum}>{item.step}</Text>
                 <Text style={styles.stepTitle}>{item.title}</Text>
                 <Text style={styles.stepDesc}>{item.desc}</Text>
@@ -1185,7 +1192,11 @@ export const HomeScreen: React.FC = () => {
                 icon="arrow-forward"
                 iconPosition="right"
                 onPress={() => navigation.navigate("Partner")}
-                style={{ alignSelf: "flex-start", marginTop: 14 }}
+                style={
+                  isTablet
+                    ? { alignSelf: "flex-start", marginTop: 14 }
+                    : { width: "100%", marginTop: 14 }
+                }
               />
             </View>
           </View>
@@ -2310,8 +2321,10 @@ const styles = StyleSheet.create({
   },
   segmentBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    height: 34,
     borderRadius: radii.tag,
+    alignItems: "center",
+    justifyContent: "center",
   },
   segmentBtnActive: {
     backgroundColor: colors.cardBg,
@@ -2388,21 +2401,26 @@ const styles = StyleSheet.create({
   },
   metricStripMobile: {
     flexWrap: "wrap",
-    paddingVertical: 12,
+    paddingVertical: 4,
   },
-  metricItem: {
+  metricItemDesktop: {
     flex: 1,
     paddingHorizontal: 20,
   },
   metricItemMobile: {
-    flex: 0,
     width: "50%",
-    paddingVertical: 8,
+    flexShrink: 0,
+    flexGrow: 0,
+    paddingVertical: 12,
     paddingHorizontal: 16,
   },
   metricItemBorderLeft: {
     borderLeftWidth: 1,
     borderLeftColor: colors.borderLight,
+  },
+  metricItemBorderTop: {
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
   },
   metricValue: {
     fontSize: 24,
@@ -2625,7 +2643,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   stepCard: {
-    width: "48.8%",
     padding: 20,
     marginBottom: 12,
   },

@@ -71,8 +71,8 @@ export const Button: React.FC<ButtonProps> = ({
     return "transparent";
   };
 
-  const minHeight = size === "sm" ? 36 : size === "lg" ? 48 : 44;
-  const paddingHorizontal = size === "sm" ? 16 : size === "lg" ? 20 : 16;
+  const height = size === "sm" ? 36 : size === "lg" ? 48 : 42;
+  const paddingHorizontal = size === "sm" ? 14 : size === "lg" ? 20 : 16;
   const fontSize = size === "sm" ? 13 : size === "lg" ? 15 : 14;
 
   return (
@@ -86,7 +86,8 @@ export const Button: React.FC<ButtonProps> = ({
       style={({ pressed }) => [
         styles.buttonBase,
         {
-          minHeight,
+          height,
+          minHeight: height,
           paddingHorizontal,
           backgroundColor: getBackgroundColor(pressed),
           borderColor: getBorderColor(),
@@ -106,10 +107,12 @@ export const Button: React.FC<ButtonProps> = ({
               name={icon}
               size={16}
               color={getTextColor()}
-              style={{ marginRight: 8 }}
+              style={{ marginRight: 6, flexShrink: 0 }}
             />
           )}
           <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={[
               styles.buttonText,
               { color: getTextColor(), fontSize },
@@ -123,7 +126,7 @@ export const Button: React.FC<ButtonProps> = ({
               name={icon}
               size={16}
               color={getTextColor()}
-              style={{ marginLeft: 8 }}
+              style={{ marginLeft: 6, flexShrink: 0 }}
             />
           )}
         </View>
@@ -645,10 +648,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    maxWidth: "100%",
   },
   buttonText: {
     fontWeight: "600",
     textAlign: "center",
+    flexShrink: 1,
   },
   inputContainer: {
     marginBottom: 16,
@@ -739,9 +744,10 @@ const styles = StyleSheet.create({
     left: 8,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 4,
-    paddingHorizontal: 8,
-    height: 28,
+    paddingHorizontal: 10,
+    height: 32,
     borderRadius: radii.tag,
     backgroundColor: "rgba(255, 255, 255, 0.92)",
     borderWidth: 1,
@@ -813,8 +819,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.textSubtle,
     marginTop: 2,
-    fontWeight: "400",
-    fontFamily: fonts.mono,
+    fontWeight: "500",
+    fontVariant: ["tabular-nums"],
   },
   bikeInfo: {
     marginTop: 12,
@@ -875,9 +881,9 @@ const styles = StyleSheet.create({
   },
   priceAmount: {
     fontSize: 17,
-    fontWeight: "600",
+    fontWeight: "700",
     color: colors.text,
-    fontFamily: fonts.mono,
+    fontVariant: ["tabular-nums"],
   },
   priceUnit: {
     fontSize: 12,
