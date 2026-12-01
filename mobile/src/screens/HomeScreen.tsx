@@ -848,7 +848,7 @@ export const HomeScreen: React.FC = () => {
             {[
               {
                 num: `${
-                  models.reduce((acc, m) => acc + (m.bikes?.length || 0), 0) || 102
+                  models.reduce((acc, m) => acc + (m.bikes?.length || 0), 0) || 156
                 }+`,
                 label: "Xe sẵn sàng tại trạm",
               },

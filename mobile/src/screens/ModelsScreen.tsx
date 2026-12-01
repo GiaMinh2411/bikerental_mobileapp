@@ -311,7 +311,7 @@ export const ModelsScreen: React.FC = () => {
                 selectedCategory === "self" && styles.filterPillTextActive,
               ]}
             >
-              Xe tự đạp (84 chiếc)
+              Xe tự đạp (21 mẫu)
             </Text>
           </TouchableOpacity>
 
@@ -337,7 +337,7 @@ export const ModelsScreen: React.FC = () => {
                 selectedCategory === "electric" && styles.filterPillTextActive,
               ]}
             >
-              Xe trợ lực điện (18 chiếc)
+              Xe trợ lực điện (12 mẫu)
             </Text>
           </TouchableOpacity>
 
@@ -776,7 +776,7 @@ export const ModelsScreen: React.FC = () => {
                     TP. Hồ Chí Minh (Tất cả trạm)
                   </Text>
                   <Text style={styles.stationOptionAddress}>
-                    Xem toàn bộ 24 mẫu xe sẵn sàng khắp 6 trạm
+                    Xem toàn bộ 33 mẫu xe sẵn sàng khắp 6 trạm
                   </Text>
                 </View>
                 {selectedStation === undefined && (

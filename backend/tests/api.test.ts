@@ -27,7 +27,7 @@ test("full rental workflow, concurrency, ownership, idempotency and fallback", a
       Authorization: `Bearer ${jwt.sign({}, secret(), { subject: "1", expiresIn: -1 })}`,
     })
     .expect(401);
-  assert.equal((await api.get("/models")).body.length, 24);
+  assert.equal((await api.get("/models")).body.length, 33);
   assert.equal((await api.get("/stations")).body.length, 6);
   const filtered = await api
     .get("/models?type=7&max=20000&sort=price_desc")
