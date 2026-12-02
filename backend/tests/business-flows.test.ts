@@ -352,6 +352,58 @@ test("AI advice FAQ & catalog recommendation workflows", async () => {
     .expect(200);
   assert.ok(rec.body.models.length > 0);
   assert.ok(rec.body.models.every((m: any) => m.matched_rate <= 80000));
+
+  // Verify Gemini 2.5 API integration (mocked transport) for basic Q&A + model pick
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevModel = process.env.GEMINI_MODEL;
+  const origFetch = globalThis.fetch;
+  try {
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    process.env.GEMINI_MODEL = "gemini-2.5-flash";
+
+    let capturedUrl = "";
+    let capturedBody: any = null;
+    globalThis.fetch = (async (url: any, init: any) => {
+      capturedUrl = String(url);
+      capturedBody = JSON.parse(String(init?.body || "{}"));
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      reply: "Chào bạn! Hệ thống mở cửa từ 05:00 đến 22:00 với giá từ 15.000 đ/giờ.",
+                      ids: [],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const basicRes = await api
+      .post("/advice")
+      .send({ purpose: "Xin chào, mấy giờ mở cửa?" })
+      .expect(200);
+
+    assert.ok(capturedUrl.includes("gemini-2.5-flash:generateContent"));
+    assert.equal(capturedBody?.generationConfig?.thinkingConfig?.thinkingBudget, 0);
+    assert.equal(basicRes.body.mode, "Gợi ý AI");
+    assert.equal(basicRes.body.models.length, 0);
+    assert.ok(basicRes.body.explanation.includes("05:00"));
+  } finally {
+    globalThis.fetch = origFetch;
+    if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = prevKey;
+    if (prevModel === undefined) delete process.env.GEMINI_MODEL;
+    else process.env.GEMINI_MODEL = prevModel;
+  }
 });
 
 test("early pickup respects an earlier reservation on the same bike", async () => {

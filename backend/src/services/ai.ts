@@ -171,73 +171,131 @@ export async function getAdvice(
       "Chào bạn! Mình là Trợ lý AI Bike Rental 🚴. Về câu hỏi của bạn, mình luôn sẵn sàng đồng hành cùng bạn trên mọi hành trình giao thông xanh! Hệ thống phục vụ thuê xe từ 15k/h tại 6 trạm TP.HCM với đầy đủ các dòng xe: dạo phố, thể thao, xe đôi, xe trợ lực điện. Dưới đây là các mẫu xe nổi bật bạn có thể tham khảo ngay:";
   }
 
-  // 5. If GEMINI_API_KEY is configured, call Gemini API for advanced conversational response
-  if (process.env.GEMINI_API_KEY && candidates.length > 0) {
+  // 5. If GEMINI_API_KEY is configured, call Gemini 2.5 API for natural conversational Q&A + recommendations
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const modelName = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  if (apiKey) {
     try {
-      const catalogBrief = candidates.map((m: any) => ({
+      const [stations, coupons] = await Promise.all([
+        db.station.findMany({
+          select: { id: true, name: true, address: true },
+          orderBy: { id: "asc" },
+        }),
+        db.coupon.findMany({
+          where: { active: true },
+          select: { code: true, title: true, electric_only: true },
+        }),
+      ]);
+
+      const catalogBrief = allModels.slice(0, 35).map((m: any) => ({
         id: m.id,
         name: m.name,
         brand: m.brand,
         type: m.type?.name || "Xe đạp",
-        price: m.matched_rate,
+        price:
+          m.bikes && m.bikes.length > 0
+            ? Math.min(...m.bikes.map((b: any) => b.price_per_hour))
+            : 20000,
       }));
 
-      const systemInstruction = `Bạn là Trợ lý AI chính thức của ứng dụng Bike Rental - Hệ thống thuê xe đạp công cộng thông minh tại TP. Hồ Chí Minh.
-Nhiệm vụ: Trả lời tự nhiên, thân thiện và chính xác bằng tiếng Việt.
-Trọng tâm: Dịch vụ thuê xe đạp (giá từ 15k-60k/h, 6 trạm Q1/Q4/Q7/Gò Vấp, 8 loại xe gồm xe thành phố, địa hình, đua, touring, gấp, trợ lực điện, trẻ em, xe đôi).
-Nếu người dùng hỏi chào hỏi, bảng giá, trạm xe, cách thuê, trả trễ, tư vấn dòng xe... hãy giải đáp rõ ràng trong 2-3 câu ngắn gọn.
-Nếu người dùng hỏi ngoài lề (toán, thời tiết, code...), hãy giải đáp ngắn rồi khéo léo kết nối lại việc thuê xe đạp xanh.
-Luôn chọn từ 1 đến 3 ID xe phù hợp nhất từ danh sách catalog.
-Trả về định dạng JSON: {"reply": "Câu trả lời thân thiện của bạn", "ids": [id1, id2]}`;
+      const systemInstruction = `Bạn là Trợ lý AI của ứng dụng Bike Rental tại TP. Hồ Chí Minh.
+Trả lời ngắn gọn, tự nhiên, lịch sự bằng tiếng Việt (2–4 câu), không dùng markdown rườm rà.
+Thông tin hệ thống:
+- Giờ mở cửa: 05:00 – 22:00 hàng ngày. Có thể lấy xe ở 1 trạm và trả ở trạm khác.
+- Giá thuê: 15.000 – 60.000 đ/giờ (tối thiểu 1 giờ, làm tròn lên theo giờ; quá hạn tính phụ phí). Không cần giữ CCCD gốc hay cọc tiền mặt.
+- Danh sách trạm: ${stations.map((st: any) => `${st.name} (${st.address})`).join("; ")}.
+- Mã ưu đãi: ${coupons.map((c: any) => `${c.code}: ${c.title}`).join("; ")}.
+Quy tắc trả về JSON:
+- Luôn trả JSON đúng schema {"reply": string, "ids": number[]}.
+- Nếu người dùng chỉ chào hỏi hoặc hỏi thông tin cơ bản (giá, trạm, cách thuê, trả trễ, mã giảm giá, thanh toán, câu hỏi chung), hãy giải đáp rõ ràng và để "ids": [].
+- Chỉ điền 1 đến 3 id mẫu xe từ Danh sách xe khi người dùng muốn tìm/gợi ý xe phù hợp.`;
 
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL ?? "gemini-2.5-flash"}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
         {
           method: "POST",
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(15000),
           headers: {
             "Content-Type": "application/json",
-            "x-goog-api-key": process.env.GEMINI_API_KEY,
+            "x-goog-api-key": apiKey,
           },
           body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: systemInstruction }],
+            },
             contents: [
               {
+                role: "user",
                 parts: [
                   {
-                    text: `${systemInstruction}\n\nNgười dùng hỏi: "${rawText || "Tư vấn xe"}"\nCatalog xe: ${JSON.stringify(catalogBrief)}`,
+                    text: `Câu hỏi/Nhu cầu của khách: "${rawText || "Tư vấn thuê xe đạp"}"\nNgân sách tối đa: ${budget} đ/giờ\nTrạm ưu tiên ID: ${stationId}\nDanh sách xe: ${JSON.stringify(catalogBrief)}`,
                   },
                 ],
               },
             ],
-            generationConfig: { responseMimeType: "application/json" },
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  reply: { type: "STRING" },
+                  ids: { type: "ARRAY", items: { type: "INTEGER" } },
+                },
+                required: ["reply", "ids"],
+              },
+              temperature: 0.4,
+              maxOutputTokens: 500,
+              thinkingConfig: { thinkingBudget: 0 },
+            },
           }),
         }
       );
 
       if (response.ok) {
         const raw: any = await response.json();
+        const rawTextOut = (raw?.candidates?.[0]?.content?.parts || [])
+          .map((p: any) => p?.text || "")
+          .join("")
+          .trim()
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/```$/i, "")
+          .trim();
+
         const parsed = z
           .object({
-            reply: z.string().optional(),
-            ids: z.array(z.number().int()).optional(),
+            reply: z.string(),
+            ids: z.array(z.coerce.number().int()).optional().default([]),
           })
-          .parse(JSON.parse(raw.candidates[0].content.parts[0].text));
+          .parse(JSON.parse(rawTextOut));
 
-        if (parsed.reply && parsed.reply.trim().length > 5) {
+        if (parsed.reply.trim()) {
           explanation = parsed.reply.trim();
         }
-        if (parsed.ids && parsed.ids.length > 0) {
-          const valid = candidates.filter((m: any) =>
-            parsed.ids!.includes(m.id)
-          );
+        const pickedIds = parsed.ids.slice(0, 3);
+        if (pickedIds.length === 0) {
+          chosen = [];
+        } else {
+          const valid = allModels
+            .filter((m: any) => pickedIds.includes(m.id))
+            .map((m: any) => ({
+              ...m,
+              matched_rate:
+                m.bikes && m.bikes.length > 0
+                  ? Math.min(...m.bikes.map((b: any) => b.price_per_hour))
+                  : 20000,
+            }));
           if (valid.length > 0) {
             chosen = valid;
           }
         }
         mode = "Gợi ý AI";
+      } else {
+        const errBody = await response.text().catch(() => "");
+        console.warn(`Gemini ${modelName} HTTP ${response.status}: ${errBody.slice(0, 200)}`);
       }
-    } catch {
-      // Fallback cleanly to our expert rule engine
+    } catch (err: any) {
+      console.warn(`Gemini ${modelName} fallback:`, err?.message || err);
     }
   }
 
