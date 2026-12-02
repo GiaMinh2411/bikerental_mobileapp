@@ -121,10 +121,25 @@ export const StationMap: React.FC<StationMapProps> = ({
             [centerLat, centerLng],
             14
           );
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap",
-            maxZoom: 19,
-          }).addTo(map);
+          const primaryTiles = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+            {
+              attribution: "&copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors",
+              maxZoom: 19,
+            }
+          ).addTo(map);
+          let switchedFallback = false;
+          primaryTiles.on("tileerror", () => {
+            if (switchedFallback) return;
+            switchedFallback = true;
+            L.tileLayer(
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+              {
+                attribution: "&copy; Esri",
+                maxZoom: 19,
+              }
+            ).addTo(map);
+          });
           mapRef.current = map;
         }
         setLeafletReady(true);
